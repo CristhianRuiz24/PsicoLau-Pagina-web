@@ -1,9 +1,9 @@
 // panel/js/agenda/form/modal.js
 // RF-04: Control del modal de Agendar / Editar Cita, tipos de registro, campos condicionales y recurrencias
 
-import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js';
-import { actualizarDatalistPacientes, calcularTotalGrupal, limpiarEstadoAutocompletado } from './autocomplete.js';
-import { asegurarModal } from '../utils/modalLoader.js';
+import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.02';
+import { actualizarDatalistPacientes, calcularTotalGrupal, limpiarEstadoAutocompletado } from './autocomplete.js?v=1.02';
+import { asegurarModal } from '../utils/modalLoader.js?v=1.02';
 
 export async function mostrarModalDirecto() {
   await asegurarModal('modalNuevaCita', '/panel/partials/modals/modal-nueva-cita.html');

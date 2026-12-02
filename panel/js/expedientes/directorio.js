@@ -1,21 +1,9 @@
 // panel/js/expedientes/directorio.js
 // RF-10: Directorio general de expedientes clínicos, filtrado interactivo y eliminación de fichas de pacientes
 
-import { getAuthHeaders, getApiUrl } from './utils/api.js';
-import { asegurarModal } from '../agenda/utils/modalLoader.js';
-
-function escapeHtmlText(str) {
-  if (typeof window !== 'undefined' && typeof window.escapeHtml === 'function') {
-    return window.escapeHtml(str);
-  }
-  if (str === null || str === undefined) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
+import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.02';
+import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.02';
+import { escapeHtmlText } from '../utils/escapeHtml.js?v=1.02';
 
 export async function cargarDirectorioEnSegundoPlano() {
   try {
@@ -63,7 +51,7 @@ export async function abrirDirectorioExpedientes() {
       renderDirectorioPacientes(window.directorioPacientesCache);
     } else {
       if (container) {
-        container.innerHTML = `<div style="text-align: center; padding: 2rem; color: #ef4444;"><i class="fa-solid fa-circle-exclamation"></i> ${data.message || 'Error al cargar directorio'}</div>`;
+        container.innerHTML = `<div style="text-align: center; padding: 2rem; color: #ef4444;"><i class="fa-solid fa-circle-exclamation"></i> ${escapeHtmlText(data.message || 'Error al cargar directorio')}</div>`;
       }
     }
   } catch (error) {
@@ -99,7 +87,7 @@ export function renderDirectorioPacientes(pacientes, query = '') {
       <div style="text-align: center; padding: 2.5rem 1rem; color: #64748b;">
         <i class="fa-solid fa-folder-open" style="font-size: 2.4rem; color: #cbd5e1; margin-bottom: 0.8rem;"></i>
         <p style="font-weight: 600; font-size: 1rem; margin-bottom: 0.2rem;">No se encontraron pacientes</p>
-        <p style="font-size: 0.85rem; color: #94a3b8;">${query ? `No hay coincidencias para "${query}"` : 'Aún no hay pacientes registrados en el sistema.'}</p>
+        <p style="font-size: 0.85rem; color: #94a3b8;">${query ? `No hay coincidencias para "${escapeHtmlText(query)}"` : 'Aún no hay pacientes registrados en el sistema.'}</p>
       </div>
     `;
     return;
@@ -107,21 +95,22 @@ export function renderDirectorioPacientes(pacientes, query = '') {
 
   let html = '';
   listaLimpia.forEach(p => {
-    const numExp = p._count ? p._count.expedientes : 0;
-    const numCitas = p._count ? p._count.citas : 0;
+    const pacienteId = Number(p.id);
+    const numExp = Number(p._count ? p._count.expedientes : 0) || 0;
+    const numCitas = Number(p._count ? p._count.citas : 0) || 0;
     const tieneEmail = p.email && !p.email.startsWith('sin-email-');
     const ultimaSesion = p.expedientes && p.expedientes.length > 0 
       ? new Date(p.expedientes[0].fechaSesion).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })
       : null;
 
     html += `
-      <div class="directorio-card" onclick="abrirExpedientePorId(${p.id})">
+      <div class="directorio-card" onclick="abrirExpedientePorId(${pacienteId})">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
           <div style="flex: 1; min-width: 0;">
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
               <h4 style="margin: 0; font-size: 1.05rem; color: #1e293b; font-weight: 700;">
                 <i class="fa-solid fa-user-check" style="color: var(--turquesa); margin-right: 4px; font-size: 0.95rem;"></i>
-                ${p.nombre}
+                ${escapeHtmlText(p.nombre)}
               </h4>
               <span class="pill-exp-count ${numExp > 0 ? 'has-notes' : 'no-notes'}">
                 <i class="fa-solid fa-notes-medical"></i> ${numExp} ${numExp === 1 ? 'nota clínica' : 'notas clínicas'}
@@ -129,8 +118,8 @@ export function renderDirectorioPacientes(pacientes, query = '') {
             </div>
 
             <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.45rem; font-size: 0.83rem; color: #64748b;">
-              ${p.telefono ? `<span><i class="fa-brands fa-whatsapp" style="color: #16a34a; margin-right: 3px;"></i> ${p.telefono}</span>` : ''}
-              ${tieneEmail ? `<span><i class="fa-regular fa-envelope" style="color: var(--turquesa); margin-right: 3px;"></i> ${p.email}</span>` : ''}
+              ${p.telefono ? `<span><i class="fa-brands fa-whatsapp" style="color: #16a34a; margin-right: 3px;"></i> ${escapeHtmlText(p.telefono)}</span>` : ''}
+              ${tieneEmail ? `<span><i class="fa-regular fa-envelope" style="color: var(--turquesa); margin-right: 3px;"></i> ${escapeHtmlText(p.email)}</span>` : ''}
               <span><i class="fa-solid fa-calendar-check" style="color: #6366f1; margin-right: 3px;"></i> ${numCitas} citas agendadas</span>
               ${p.enlaceZoom ? `<span style="color: #2563eb; font-weight: 600;"><i class="fa-solid fa-video" style="margin-right: 3px;"></i> Zoom vinculado</span>` : ''}
             </div>
@@ -143,16 +132,16 @@ export function renderDirectorioPacientes(pacientes, query = '') {
           </div>
 
           <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-            <button type="button" class="btn btn-ver-expediente-directorio" onclick="event.stopPropagation(); abrirExpedientePorId(${p.id});">
+            <button type="button" class="btn btn-ver-expediente-directorio" onclick="event.stopPropagation(); abrirExpedientePorId(${pacienteId});">
               <span>Abrir Expediente</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
             ${numCitas === 0 ? `
-              <button type="button" class="btn btn-borrar-paciente-directorio" onclick="event.stopPropagation(); eliminarPacienteDirectorio(${p.id}, '${escapeHtmlText(p.nombre)}', ${numCitas});" title="Eliminar paciente y expediente (sin citas agendadas)">
+              <button type="button" class="btn btn-borrar-paciente-directorio" data-nombre="${escapeHtmlText(p.nombre)}" onclick="event.stopPropagation(); eliminarPacienteDirectorio(${pacienteId}, this.dataset.nombre, ${numCitas});" title="Eliminar paciente y expediente (sin citas agendadas)">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             ` : `
-              <button type="button" class="btn btn-borrar-paciente-directorio is-disabled" onclick="event.stopPropagation(); alert('No se puede eliminar a \\'${escapeHtmlText(p.nombre)}\\' porque tiene ${numCitas} cita(s) agendada(s) en el calendario.\\n\\nPara eliminar este expediente, primero cancela o elimina sus citas en la agenda.');" title="No se puede borrar: paciente con citas agendadas">
+              <button type="button" class="btn btn-borrar-paciente-directorio is-disabled" data-nombre="${escapeHtmlText(p.nombre)}" onclick="event.stopPropagation(); eliminarPacienteDirectorio(${pacienteId}, this.dataset.nombre, ${numCitas});" title="No se puede borrar: paciente con citas agendadas">
                 <i class="fa-solid fa-lock" style="font-size: 0.75rem; color: #94a3b8;"></i>
               </button>
             `}

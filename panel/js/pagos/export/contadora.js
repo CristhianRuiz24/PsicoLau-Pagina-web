@@ -1,7 +1,7 @@
 // --- Exportador Categorizado para Contabilidad (WhatsApp / Portapapeles) ---
 
-import { detectarTipoCita, obtenerMontoSesion, obtenerCitasReportePeriodo } from '../utils/contabilidad.js';
-import { getMesReporte, getAnioReporte } from '../utils/periodo.js';
+import { detectarTipoCita, obtenerMontoSesion, obtenerCitasReportePeriodo } from '../utils/contabilidad.js?v=1.02';
+import { getMesReporte, getAnioReporte } from '../utils/periodo.js?v=1.02';
 
 const MESES_NOMBRES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',

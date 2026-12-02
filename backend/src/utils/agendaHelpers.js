@@ -221,8 +221,10 @@ const obtenerCitasFuturasDeSerie = async (citaActual, dbClient) => {
       });
 
       // Filtrar las que compartan el total de la serie ej "(Sesión Y/totalSerie)"
-      const regexCompat = new RegExp(`\\(Sesión\\s+\\d+\\/${totalSerie}\\)`, 'i');
-      return candidatas.filter(c => regexCompat.test(c.categoria || ''));
+      return candidatas.filter((c) => {
+        const matchCand = (c.categoria || '').match(/\(Sesión\s+\d+\/(\d+)\)/i);
+        return matchCand ? parseInt(matchCand[1], 10) === totalSerie : false;
+      });
     }
   }
 

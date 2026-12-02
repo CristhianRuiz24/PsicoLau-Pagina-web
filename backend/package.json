@@ -6,9 +6,10 @@
   "scripts": {
     "build": "prisma generate && prisma db push",
     "start": "node src/index.js",
-    "dev": "nodemon src/index.js",
+    "dev": "node --watch src/index.js",
     "test": "node scripts/runTests.js",
-    "lint": "eslint src/ scripts/"
+    "test:validators": "node scripts/testValidators.js",
+    "lint": "eslint src/ scripts/ ../panel/js/ ../js/ ../scripts/"
   },
   "dependencies": {
     "@prisma/client": "^5.10.0",
@@ -24,7 +25,7 @@
   },
   "devDependencies": {
     "eslint": "^10.10.0",
-    "nodemon": "^3.1.0",
+    "eslint-plugin-security": "^4.2.1",
     "prisma": "^5.10.0"
   }
 }

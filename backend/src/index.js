@@ -63,6 +63,24 @@ if (process.env.FRONTEND_URL) {
 
 const isProduction = process.env.NODE_ENV === 'production';
 
+function esOrigenDevPermitido(normalizedOrigin) {
+  try {
+    const parsed = new URL(normalizedOrigin);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') return true;
+    if (/^192\.168\.\d+\.\d+$/.test(host) || /^10\.\d+\.\d+\.\d+$/.test(host)) return true;
+    const m172 = host.match(/^172\.(\d+)\.\d+\.\d+$/);
+    if (m172) {
+      const segundoOcteto = Number(m172[1]);
+      return segundoOcteto >= 16 && segundoOcteto <= 31;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 // Configuración de CORS (estricta en producción, restringida a local/LAN en desarrollo)
 app.use(cors({
   origin: function (origin, callback) {
@@ -82,9 +100,8 @@ app.use(cors({
       return callback(corsErr);
     }
 
-    // En desarrollo: permitir localhost, 127.0.0.1, IPs LAN (192.168.x, 10.x, 172.16-31.x) y file://
-    const devAllowed = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:\d+)?$/;
-    if (baseAllowedOrigins.includes(normalizedOrigin) || devAllowed.test(normalizedOrigin)) {
+    // En desarrollo: permitir localhost, 127.0.0.1 e IPs LAN (192.168.x, 10.x, 172.16-31.x)
+    if (baseAllowedOrigins.includes(normalizedOrigin) || esOrigenDevPermitido(normalizedOrigin)) {
       return callback(null, true);
     }
     const corsErr = new Error('No permitido por CORS (desarrollo)');

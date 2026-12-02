@@ -1,7 +1,7 @@
 // panel/js/agenda/render/weeklyTable.js
 // RF-02: Renderizado de la matriz semanal (EasyTable), franjas horarias, estadísticas y navegación de semanas
 
-import { renderAppointmentCard } from './appointmentCard.js';
+import { renderAppointmentCard } from './appointmentCard.js?v=1.02';
 
 export const horasSlots = [
   { hora: 7, label: '07:00 a.m.' },

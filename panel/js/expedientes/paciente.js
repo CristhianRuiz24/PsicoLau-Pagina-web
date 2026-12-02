@@ -1,10 +1,11 @@
 // panel/js/expedientes/paciente.js
 // RF-11: Gestión del expediente clínico individual del paciente (apertura, cabecera cifrada, maximizar y navegación)
 
-import { getAuthHeaders, getApiUrl } from './utils/api.js';
-import { renderListaNotasExpediente, escapeHtmlText } from './render/notasList.js';
-import { abrirDirectorioExpedientes, cerrarDirectorioExpedientes } from './directorio.js';
-import { asegurarModal } from '../agenda/utils/modalLoader.js';
+import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.02';
+import { renderListaNotasExpediente } from './render/notasList.js?v=1.02';
+import { escapeHtmlText, sanitizarUrlSegura } from '../utils/escapeHtml.js?v=1.02';
+import { abrirDirectorioExpedientes, cerrarDirectorioExpedientes } from './directorio.js?v=1.02';
+import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.02';
 
 let pacienteActivoExpediente = null;
 let notasCacheExpediente = [];
@@ -68,7 +69,7 @@ export async function abrirExpedientePorId(pacienteId) {
       renderListaNotasExpediente(data.data || []);
     } else {
       if (listaContainer) {
-        listaContainer.innerHTML = `<div style="text-align: center; padding: 2rem; color: #ef4444;"><i class="fa-solid fa-circle-exclamation"></i> ${data.message || 'Error al obtener expediente'}</div>`;
+        listaContainer.innerHTML = `<div style="text-align: center; padding: 2rem; color: #ef4444;"><i class="fa-solid fa-circle-exclamation"></i> ${escapeHtmlText(data.message || 'Error al obtener expediente')}</div>`;
       }
     }
   } catch (error) {
@@ -120,7 +121,10 @@ export function actualizarCabeceraExpediente(paciente, totalNotas) {
     }
     infoHtml += `<span class="exp-info-chip"><i class="fa-solid fa-calendar-check" style="color: #6366f1; margin-right: 4px;"></i> ${totalCitas} citas</span>`;
     if (paciente.enlaceZoom) {
-      infoHtml += `<span class="exp-info-chip"><a href="${paciente.enlaceZoom.startsWith('http') ? paciente.enlaceZoom : 'https://' + paciente.enlaceZoom}" target="_blank" style="color: #2563eb; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-video"></i> Sala Zoom</a></span>`;
+      const urlSegura = sanitizarUrlSegura(paciente.enlaceZoom);
+      if (urlSegura) {
+        infoHtml += `<span class="exp-info-chip"><a href="${escapeHtmlText(urlSegura)}" target="_blank" rel="noopener noreferrer" style="color: #2563eb; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-video"></i> Sala Zoom</a></span>`;
+      }
     }
     infoHtml += `</div>`;
     infoEl.innerHTML = infoHtml;
@@ -135,7 +139,7 @@ export function actualizarCabeceraExpediente(paciente, totalNotas) {
       `;
     } else {
       contenedorBtnEliminar.innerHTML = `
-        <button type="button" class="btn" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; width: auto; padding: 0.45rem 1rem; font-size: 0.84rem; font-weight: 600;" onclick="eliminarPacienteDirectorio(${paciente.id}, '${escapeHtmlText(paciente.nombre)}', 0)" title="Eliminar paciente y expediente permanentemente">
+        <button type="button" class="btn" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; width: auto; padding: 0.45rem 1rem; font-size: 0.84rem; font-weight: 600;" data-nombre="${escapeHtmlText(paciente.nombre)}" onclick="eliminarPacienteDirectorio(${Number(paciente.id)}, this.dataset.nombre, 0)" title="Eliminar paciente y expediente permanentemente">
           <i class="fa-solid fa-trash-can" style="margin-right: 4px;"></i> Eliminar Expediente de este Paciente
         </button>
       `;

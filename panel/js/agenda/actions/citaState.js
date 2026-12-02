@@ -1,12 +1,12 @@
 // panel/js/agenda/actions/citaState.js
 // RF-06: Gestión de estados de cita (completar, cancelar, reactivar), Zoom, WhatsApp, edición y eliminación (individual y series)
 
-import { renderSwatches } from '../utils/colors.js';
-import { parsearTelefono } from '../utils/phone.js';
-import { renderEasyTable } from '../render/weeklyTable.js';
-import { abrirModal, cerrarModal, mostrarModalDirecto, seleccionarTipoRegistro, seleccionarEstadoModal, setModoFormulario } from '../form/modal.js';
-import { actualizarDatalistPacientes } from '../form/autocomplete.js';
-import { asegurarModal } from '../utils/modalLoader.js';
+import { renderSwatches } from '../utils/colors.js?v=1.02';
+import { parsearTelefono } from '../utils/phone.js?v=1.02';
+import { renderEasyTable } from '../render/weeklyTable.js?v=1.02';
+import { abrirModal, cerrarModal, mostrarModalDirecto, seleccionarTipoRegistro, seleccionarEstadoModal, setModoFormulario } from '../form/modal.js?v=1.02';
+import { actualizarDatalistPacientes } from '../form/autocomplete.js?v=1.02';
+import { asegurarModal } from '../utils/modalLoader.js?v=1.02';
 
 export function abrirZoomSesion(citaId, event) {
   if (event) event.stopPropagation();

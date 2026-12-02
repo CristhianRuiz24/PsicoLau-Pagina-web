@@ -6,11 +6,13 @@ aplicarlo solo, lo anota aquí para que tú decidas si lo promueves.
 
 ## Propuestas pendientes
 
-- [ ] **Sanitización Estricta de Errores por Diseño (Secure by Default / OWASP CWE-209)**: Ninguna respuesta HTTP de error (500/503) del backend debe incluir la propiedad `stack`, consultas SQL, nombres de esquemas ni rutas locales de archivos bajo ninguna circunstancia, independientemente del valor de `NODE_ENV`. Las trazas completas pertenecen exclusivamente a `logger.error` para auditoría interna. En frontend, todo mensaje de error debe sanitizarse antes de insertarse en el DOM mediante `sanitizarMensajeError` con inyección segura (`textContent`), sustituyendo fugas técnicas por mensajes institucionales empáticos.
-
-- [ ] **Desacoplamiento de Liveness Probe y Database Keep-Alive Probe**: En arquitecturas con bases de datos en la nube sujetas a suspensión por inactividad (ej. Supabase Free Tier) y monitores externos (UptimeRobot), se debe desacoplar siempre `GET /api/health` (liveness probe ultraligero e incondicional en memoria, para que runners de pruebas y despliegues no fallen si la BD está temporalmente inalcanzable) de `GET /api/health/db` (readiness & keep-alive con `await prisma.$queryRaw\`SELECT 1\`` para reactivar el contador de inactividad 24/7 y generar alertas reales inmediatas ante caídas de datos).
+*Ninguna por el momento.*
 
 ## Reglas promovidas y aplicadas
+
+- [x] **Desacoplamiento de Liveness Probe y Database Keep-Alive Probe**: Promovida a [`AGENTS.md`](../AGENTS.md) (§6.14). En arquitecturas con bases de datos en la nube sujetas a suspensión por inactividad (ej. Supabase Free Tier) y monitores externos (UptimeRobot), se debe desacoplar siempre `GET /api/health` (liveness probe ultraligero e incondicional en memoria) de `GET /api/health/db` (readiness & keep-alive con `await prisma.$queryRaw\`SELECT 1\`` para reactivar el contador de inactividad 24/7 y generar alertas reales ante caídas de datos). — [Aprobado y promovido: 2026-12-02]
+
+- [x] **Sanitización Estricta de Errores por Diseño (Secure by Default / OWASP CWE-209)**: Promovida a [`AGENTS.md`](../AGENTS.md) (§6.13). Ninguna respuesta HTTP de error (500/503) del backend debe incluir `stack`, consultas SQL, nombres de esquemas ni rutas locales independientemente de `NODE_ENV`. En frontend, todo error se sanitiza con `sanitizarMensajeError` e inyección segura (`textContent`). — [Aprobado y promovido: 2026-12-02]
 
 - [x] **Validación Semántica Obligatoria de Consentimiento Informado en Formularios Web**: Promovida a [`AGENTS.md`](../AGENTS.md) (§6.12). Todo formulario que capture datos de contacto, solicitud de cita o consulta psicológica debe validar la aceptación expresa del Aviso de Privacidad (`privacyCheck: true`) con defensa en profundidad (en el DOM del cliente mediante atributo `required` y en el esquema del servidor con `z.literal(true)`), rechazando con HTTP 400 cualquier solicitud sin consentimiento antes de persistir o remitir información, garantizando certeza y trazabilidad jurídica bajo la LFPDPPP. — [Aprobado y promovido: 2026-09-13]
 

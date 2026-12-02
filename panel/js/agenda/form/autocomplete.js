@@ -1,8 +1,8 @@
 // panel/js/agenda/form/autocomplete.js
 // RF-05: Autocompletado inteligente de pacientes, detección de tarifas, Zoom, colores y cálculo de terapia grupal
 
-import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js';
-import { parsearTelefono } from '../utils/phone.js';
+import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.02';
+import { parsearTelefono } from '../utils/phone.js?v=1.02';
 
 let datosAutocompletados = null;
 

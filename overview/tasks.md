@@ -7,7 +7,18 @@
 ## En Progreso
 *Ninguna.*
 
-## Completadas Recientemente (Ventana Activa: Specs 020 a 024)
+## Completadas Recientemente (Ventana Activa: Specs 020 a 026)
+
+- [x] **[Spec 026: Formulario de Contacto Asistido por WhatsApp (Sin Envío por Correo)](../specs/026-formulario-contacto-whatsapp/spec.md)** (2026-12-02):
+  - **T1**: Eliminados `#email` y `#phone` de `contacto.html`, conservados `#name`, `#reason` (5 opciones clínicas), `#mensaje` y `#privacyCheck` (LFPDPPP) con subtítulo orientador y `#btnSubmitContact` en `.btn` (`#1E94A8` + SVG WhatsApp); migrado `js/main.js` a `https://wa.me/5216633641973?text=...` con `window.open(..., 'noopener,noreferrer')` y confirmación segura mediante `createElement`/`textContent` (cero `innerHTML`), más cache-busting uniforme `?v=1.02`.
+  - **T2**: Creada y aprobada la suite en memoria `backend/scripts/testContactoWhatsAppSpec026.js` (`8/8` PASS, prueba adversaria XSS con `ASR = 0%`) y emitido dictamen **`✅ APROBADO`** por `auditor-calidad`.
+
+- [x] **[Spec 025: Blindaje XSS en Expedientes, Impresión Compatible con CSP, Anti-Caché PHI, Guardias CI y Cache-Busting Uniforme](../specs/025-blindaje-xss-impresion-csp-guardias-ci/spec.md)** (2026-12-02):
+  - **T1**: Creado `panel/js/utils/escapeHtml.js` (`escapeHtml`, `escapeHtmlText`, `sanitizarUrlSegura`), eliminada duplicación en `notasList.js` y blindadas todas las interpolaciones `innerHTML`, URLs de videollamada (`rel="noopener noreferrer"`) y manejadores `onclick` (`data-nombre`) en `directorio.js` y `paciente.js`.
+  - **T2**: Migrada la impresión de notas clínicas en `panel/js/expedientes/ui/detalleSesion.js` a `abrirVentanaImpresion` vía `window.open` sin `<iframe>` (cumpliendo `frame-src 'none'`), con aviso accesible ante bloqueo de pop-ups, y añadido `Cache-Control: no-store, no-cache, must-revalidate, private` en `/panel` y `/panel/*` de `_headers`.
+  - **T3**: Implementados `scripts/checkSecretsGuard.js` (`--history` + conexión a `quickCheck.js`), `eslint.config.js` universal con `eslint-plugin-security`, `node --watch src/index.js` eliminando `nodemon` y suite unitaria en memoria `backend/scripts/testValidators.js` (18/18 PASS, `ASR = 0%`).
+  - **T4**: Creados `scripts/bumpVersion.js` y `scripts/testCacheBusting.js`, unificando 109 referencias locales en 47 archivos (10 páginas públicas + `/panel`) a `?v=1.01`.
+  - **T5**: Creada y aprobada la suite integral `backend/scripts/testBlindajeSpec025.js` (10/10 PASS en memoria) con dictamen formal **`✅ APROBADO`** de `auditor-calidad`.
 
 - [x] **[Spec 024: Blindaje de Errores de Servidor, Sanitización de Respuestas y Resiliencia en UI](../specs/024-sanitizacion-errores-resiliencia-ui/spec.md)** (2026-11-10):
   - **T1**: Creado `backend/src/middlewares/errorHandler.js` con mapeo tipado de errores de Prisma/PostgreSQL a HTTP 503 sin trazas (`stack: undefined`), preservación de errores 4xx legítimos (Zod, P2002, 401), liveness probe ultraligero `GET /api/health` e implementado `GET /api/health/db` para diagnóstico y keep-alive de PostgreSQL con `SELECT 1`.

@@ -4,9 +4,21 @@
 
 ---
 
-## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 024)
+## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 026)
 
-1. **Spec 024: Blindaje de Errores de Servidor, Sanitización de Respuestas y Resiliencia en UI (2026-11-10)**:
+1. **Spec 026: Formulario de Contacto Asistido por WhatsApp (2026-12-02)**:
+   - **T1 (`contacto.html` + `js/main.js`)**: Simplificado `#contact-form` eliminando correo y teléfono, conservando `#name`, `#reason`, `#mensaje` y `#privacyCheck` obligatorio (LFPDPPP) con CTA `#btnSubmitContact` en paleta oficial (`#1E94A8` + SVG WhatsApp); migrado el envío en `js/main.js` hacia `https://wa.me/5216633641973?text=...` con `window.open(..., 'noopener,noreferrer')`, confirmación segura construida con `createElement`/`textContent` (cero `innerHTML` con datos de usuario) + enlace manual de respaldo, conservando `POST /api/contacto` intacto en backend y aplicando `?v=1.02` uniforme en los 47 archivos.
+   - **T2 (Suite Spec 026 y Auditoría)**: Creada `backend/scripts/testContactoWhatsAppSpec026.js` (`8/8` PASS en `node:vm`, `ASR = 0%`) con dictamen **`✅ APROBADO`** de `auditor-calidad`.
+
+2. **Spec 025: Blindaje XSS en Expedientes, Impresión Compatible con CSP, Anti-Caché PHI, Guardias CI y Cache-Busting Uniforme (2026-12-02)**:
+   - **Reglas y Análisis Comparativo**: Promovidas las reglas §6.13 (Sanitización CWE-209) y §6.14 (Desacoplamiento Liveness/Keep-Alive) en `AGENTS.md`, verificado en vivo el despliegue de Spec 024 (`e661357`/`cff5c65`) y completada la comparativa arquitectónica frente a `demo/` (Spec 231).
+   - **T1 (`escapeHtml.js` + XSS)**: Centralizada la sanitización HTML y validación de URLs (`sanitizarUrlSegura`) en `panel/js/utils/escapeHtml.js`; blindados `directorio.js`, `paciente.js` y `notasList.js` cerrando interpolaciones crudas y vectores en `onclick` mediante `data-nombre`.
+   - **T2 (Impresión CSP + Anti-Caché PHI)**: Reemplazado `#iframeImpresionExpediente` por `abrirVentanaImpresion` (`window.open`) con aviso accesible si se bloquean pop-ups en `detalleSesion.js`, y añadida `Cache-Control: no-store, no-cache, must-revalidate, private` en `/panel` y `/panel/*` de `_headers`.
+   - **T3 (Guardias CI y Validadores en Memoria)**: Creado `scripts/checkSecretsGuard.js` (`--history` sobre 242 archivos + historial Git completo con 0 fugas), conectado a `quickCheck.js`, configurado ESLint universal con `eslint-plugin-security` (`0/0`), retirado `nodemon` en favor de `node --watch` y creada `backend/scripts/testValidators.js` (`18/18` PASS sin BD).
+   - **T4 (Cache-Busting `?v=1.01`)**: Creados `scripts/bumpVersion.js` y `scripts/testCacheBusting.js`, unificando 109 referencias en las 10 páginas públicas y `/panel` (`6/6` PASS).
+   - **T5 (Suite Integral y Auditoría)**: Creada `backend/scripts/testBlindajeSpec025.js` (`10/10` PASS en memoria) y emitido dictamen formal **`✅ APROBADO`** por `auditor-calidad`.
+
+2. **Spec 024: Blindaje de Errores de Servidor, Sanitización de Respuestas y Resiliencia en UI (2026-11-10)**:
    - **Diagnóstico y Recuperación de Supabase**: Se investigó en modo solo lectura por qué Laura no podía acceder al panel clínico. Se diagnosticó que Supabase pausó la base de datos de producción (`pokzqvttgzzpkjzsdghl`) tras 7 días de inactividad de consultas, y que UptimeRobot se mantenía en verde porque `/api/health` respondía en memoria sin tocar PostgreSQL. La base de datos fue reactivada de forma inmediata.
    - **T1 (Middleware Backend & Keep-Alive PostgreSQL)**: Creado `backend/src/middlewares/errorHandler.js` con mapeo tipado de errores de Prisma/PostgreSQL a HTTP 503 sin trazas internas (`stack: undefined`), preservación de errores 4xx legítimos (Zod, P2002, 401) y guarda `res.headersSent`. Creado `GET /api/health/db` con `await prisma.$queryRaw`SELECT 1`` para mantener despierto a Supabase 24/7 y restaurado `GET /api/health` como liveness probe en memoria (200 OK) evitando bloqueos en el test runner.
    - **T2 (Helper Transversal de Sanitización en Frontend)**: Creado `panel/js/errorHelper.js` (módulo ESM) con `sanitizarMensajeError` (intercepta fugas de infraestructura y cadenas >120 chars) y `renderizarErrorConReintento` con inyección segura (`textContent`), junto a estilos CSS para `.btn-reintentar` en paleta oficial `#1E94A8`.
@@ -40,16 +52,12 @@
 
 ## En qué quedó
 
-- **SPEC 024 IMPLEMENTADA, AUDITADA Y VERIFICADA AL 100%**:
-  - Middleware de errores sanitizado (`backend/src/middlewares/errorHandler.js`) que previene fugas de trazas internas o de infraestructura (CWE-209 mitigado).
-  - Liveness probe ultraligero (`GET /api/health`) y diagnóstico/keep-alive con PostgreSQL (`GET /api/health/db`).
-  - Helper transversal de frontend (`panel/js/errorHelper.js`) y estilos de reintento (`panel/css/components/login.css`).
-  - Pantalla de login (`panel/index.html` y `panel/js/login.js`) resiliente ante fallos de servidor y red con botón interactivo "Reintentar".
-  - 33/33 pruebas de la spec aprobadas al 100%, 33 módulos ESM validados con 0 errores y linter con 0 advertencias.
-  - La base de datos de producción de Supabase (`pokzqvttgzzpkjzsdghl`) está restaurada y operando con normalidad.
-  - El agente DevOps ha completado las compuertas de pre-vuelo y el repositorio está listo para commit y despliegue a producción previa confirmación humana.
+- **SPECS 025 Y 026 IMPLEMENTADAS, AUDITADAS (`✅ APROBADO`), VERIFICADAS Y DESPLEGADAS EN `origin/main`**:
+  - `34/34` módulos ESM (`test:syntax`), `73/73` imports (`test:imports`), `6/6` pruebas `test:cachebust` (`v=1.02` en 47 archivos / 109 referencias), `test:secrets --history` (`0` fugas en 246 archivos e historial Git), `18/18` en `test:validators`, `10/10` en `testBlindajeSpec025.js`, `8/8` en `testContactoWhatsAppSpec026.js` y `npm run lint` con `0` errores / `0` advertencias.
+  - Suite completa contra Supabase Dev validada al 100% (`110/110` PASS en `34` archivos).
+  - Specs 025 y 026 enviadas a `origin/main` para despliegue en `psicolau.com` (Cloudflare Pages) y `api.psicolau.com` (Render).
 
 ## Próximo paso
 
-- Confirmar y autorizar el despliegue a producción (`psicolau.com` y `api.psicolau.com`).
-- En UptimeRobot: opcionalmente actualizar el monitor existente hacia `https://api.psicolau.com/api/health/db` para que el ping periódico de 10 min toque activamente PostgreSQL y mantenga despierto a Supabase de forma permanente.
+- En UptimeRobot: confirmar/actualizar el monitor existente hacia `https://api.psicolau.com/api/health/db`.
+- Abrir una nueva sesión limpia con `$boot` para evaluar el arranque de la siguiente mejora (Ola 2 / Spec 027).

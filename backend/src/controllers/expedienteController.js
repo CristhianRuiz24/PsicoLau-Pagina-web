@@ -13,36 +13,34 @@ const CAMPOS_CLINICOS = [
   'pendientesProximaSesion',
   'resumenBreve'
 ];
+const CAMPOS_CLINICOS_SET = new Set(CAMPOS_CLINICOS);
 
 /**
  * Helper para descifrar un registro de Expediente en memoria.
  */
 const descifrarExpediente = (exp) => {
   if (!exp) return null;
-  const copia = { ...exp };
-  for (const campo of CAMPOS_CLINICOS) {
-    if (copia[campo]) {
-      copia[campo] = descifrar(copia[campo]);
-    }
-  }
-  return copia;
+  const entries = Object.entries(exp).map(([campo, valor]) => [
+    campo,
+    (CAMPOS_CLINICOS_SET.has(campo) && valor) ? descifrar(valor) : valor
+  ]);
+  return Object.fromEntries(entries);
 };
 
 /**
  * Helper para preparar y cifrar el payload de un Expediente antes de persistir.
  */
 const cifrarPayloadExpediente = (body) => {
-  const payload = {};
-  for (const campo of CAMPOS_CLINICOS) {
-    if (campo in body) {
-      const valor = body[campo];
-      // Si el valor es null o string vacío, guardamos null
-      payload[campo] = (valor !== null && valor !== undefined && String(valor).trim() !== '') 
-        ? cifrar(String(valor).trim()) 
-        : null;
-    }
+  const entries = [];
+  for (const [campo, valor] of Object.entries(body)) {
+    if (!CAMPOS_CLINICOS_SET.has(campo)) continue;
+    // Si el valor es null o string vacío, guardamos null
+    const valorCifrado = (valor !== null && valor !== undefined && String(valor).trim() !== '')
+      ? cifrar(String(valor).trim())
+      : null;
+    entries.push([campo, valorCifrado]);
   }
-  return payload;
+  return Object.fromEntries(entries);
 };
 
 /**
@@ -282,9 +280,8 @@ const buscarEnExpediente = async (req, res) => {
     }
 
     // Búsqueda en los 8 campos clínicos descifrados
-    return CAMPOS_CLINICOS.some(campo => {
-      const valor = nota[campo];
-      if (valor && typeof valor === 'string') {
+    return Object.entries(nota).some(([campo, valor]) => {
+      if (CAMPOS_CLINICOS_SET.has(campo) && valor && typeof valor === 'string') {
         return normalizar(valor).includes(qNorm);
       }
       return false;

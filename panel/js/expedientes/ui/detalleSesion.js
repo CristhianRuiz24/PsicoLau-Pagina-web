@@ -1,10 +1,10 @@
 // panel/js/expedientes/ui/detalleSesion.js
 // RF-14: Vista cómoda y ampliada de sesión individual, edición in-situ, impresión PDF y descarga .txt
 
-import { getAuthHeaders, getApiUrl } from '../utils/api.js';
-import { escapeHtmlText, renderListaNotasExpediente } from '../render/notasList.js';
-import { getPacienteActivoExpediente, getNotasCacheExpediente } from '../paciente.js';
-import { asegurarModal } from '../../agenda/utils/modalLoader.js';
+import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.02';
+import { escapeHtmlText, renderListaNotasExpediente } from '../render/notasList.js?v=1.02';
+import { getPacienteActivoExpediente, getNotasCacheExpediente } from '../paciente.js?v=1.02';
+import { asegurarModal } from '../../agenda/utils/modalLoader.js?v=1.02';
 
 let notaActivaDetalleId = null;
 let esDetalleMaximizado = false;
@@ -555,6 +555,92 @@ export function generarHtmlNotaIndividualImprimible(p, nota, sesionNumero, fecha
   `;
 }
 
+function mostrarAvisoPopupBloqueado() {
+  const mensaje = 'Tu navegador bloqueó la ventana de impresión. Por favor habilita las ventanas emergentes (pop-ups) para psicolau.com e intenta de nuevo.';
+  if (typeof document === 'undefined') return;
+
+  const modalDetalleExp = document.getElementById('modalDetalleSesionExpediente');
+  const modalDetalleAlias = document.getElementById('modalDetalleSesion');
+  const modalExpediente = document.getElementById('modalExpedientePaciente');
+
+  let contenedor = null;
+  if (modalDetalleExp && modalDetalleExp.style.display !== 'none') {
+    contenedor = document.getElementById('detalleSesionContenido') || modalDetalleExp;
+  } else if (modalDetalleAlias && modalDetalleAlias.style.display !== 'none') {
+    contenedor = modalDetalleAlias;
+  } else if (modalExpediente && modalExpediente.style.display !== 'none') {
+    contenedor = document.getElementById('listaNotasExpediente') || modalExpediente;
+  }
+
+  if (!contenedor) {
+    if (typeof window !== 'undefined' && typeof window.alert === 'function') {
+      window.alert(mensaje);
+    }
+    return;
+  }
+
+  let banner = document.getElementById('bannerPopupBloqueadoImpresion');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'bannerPopupBloqueadoImpresion';
+    banner.setAttribute('role', 'alert');
+    banner.setAttribute('aria-live', 'polite');
+    banner.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; background: #fff7ed; border: 1px solid #fdba74; border-left: 4px solid #ea580c; color: #9a3412; padding: 0.85rem 1rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.9rem; line-height: 1.4;';
+
+    const textoEl = document.createElement('span');
+    textoEl.id = 'bannerPopupBloqueadoTexto';
+    textoEl.style.fontWeight = '600';
+
+    const btnCerrar = document.createElement('button');
+    btnCerrar.type = 'button';
+    btnCerrar.setAttribute('aria-label', 'Cerrar aviso');
+    btnCerrar.textContent = '×';
+    btnCerrar.style.cssText = 'background: transparent; border: none; color: #9a3412; font-size: 1.25rem; line-height: 1; cursor: pointer; padding: 0.25rem 0.45rem; min-width: 44px; min-height: 44px;';
+    btnCerrar.addEventListener('click', () => {
+      if (banner.parentNode) banner.parentNode.removeChild(banner);
+    });
+
+    banner.appendChild(textoEl);
+    banner.appendChild(btnCerrar);
+  }
+
+  const textoEl = banner.querySelector('#bannerPopupBloqueadoTexto');
+  if (textoEl) textoEl.textContent = mensaje;
+
+  if (banner.parentNode !== contenedor) {
+    contenedor.prepend(banner);
+  }
+}
+
+export function abrirVentanaImpresion(htmlDoc) {
+  if (typeof window === 'undefined' || typeof window.open !== 'function') {
+    return false;
+  }
+
+  const ventana = window.open('', '_blank', 'width=900,height=750');
+  if (!ventana) {
+    mostrarAvisoPopupBloqueado();
+    return false;
+  }
+
+  ventana.document.open();
+  ventana.document.write(htmlDoc);
+  ventana.document.close();
+
+  setTimeout(() => {
+    try {
+      if (!ventana.closed) {
+        ventana.focus();
+        ventana.print();
+      }
+    } catch (err) {
+      console.error('Error al invocar impresión en ventana emergente:', err);
+    }
+  }, 350);
+
+  return true;
+}
+
 export function imprimirNotaIndividual(notaId) {
   const paciente = getPacienteActivoExpediente();
   const notas = getNotasCacheExpediente();
@@ -568,29 +654,7 @@ export function imprimirNotaIndividual(notaId) {
   const fechaHoy = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
 
   const htmlDoc = generarHtmlNotaIndividualImprimible(paciente, nota, sesionNumero, fechaHoy);
-
-  let iframe = document.getElementById('iframeImpresionExpediente');
-  if (!iframe) {
-    iframe = document.createElement('iframe');
-    iframe.id = 'iframeImpresionExpediente';
-    iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = '0';
-    document.body.appendChild(iframe);
-  }
-
-  const doc = iframe.contentWindow.document;
-  doc.open();
-  doc.write(htmlDoc);
-  doc.close();
-
-  setTimeout(() => {
-    iframe.contentWindow.focus();
-    iframe.contentWindow.print();
-  }, 350);
+  abrirVentanaImpresion(htmlDoc);
 }
 
 export function imprimirNotaActualDetalle() {
@@ -668,6 +732,7 @@ if (typeof window !== 'undefined') {
   window.cancelarEdicionInSituDetalle = cancelarEdicionInSituDetalle;
   window.cerrarDetalleSesion = cerrarDetalleSesion;
   window.toggleAgrandarDetalleSesion = toggleAgrandarDetalleSesion;
+  window.abrirVentanaImpresion = abrirVentanaImpresion;
   window.imprimirNotaIndividual = imprimirNotaIndividual;
   window.imprimirNotaActualDetalle = imprimirNotaActualDetalle;
   window.descargarNotaIndividualTxt = descargarNotaIndividualTxt;

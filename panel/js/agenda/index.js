@@ -2,16 +2,16 @@
 // RF-01, RF-21, RF-23: Punto de entrada principal ESM para la Suite de Agenda Clínica PsicoLau
 
 // 1. Importación de submódulos
-import { PALETA_COLORES, getColoresPersonalizados, guardarColorPersonalizado, renderSwatches, getContrastColor, obtenerSiguienteColorDisponible } from './utils/colors.js';
-import { parsearTelefono, actualizarPlaceholderTelefono } from './utils/phone.js';
-import { asegurarModal } from './utils/modalLoader.js';
-import { horasSlots, renderEasyTable, cambiarSemana, irHoy, setFiltroDias, actualizarUIFiltroDias, imprimirAgenda } from './render/weeklyTable.js';
-import { renderAppointmentCard } from './render/appointmentCard.js';
-import { establecerMontoCortesia, actualizarDatalistPacientes, manejarInputNombrePaciente, autoDetectarColorPaciente, calcularTotalGrupal } from './form/autocomplete.js';
-import { abrirModal, cerrarModal, seleccionarTipoRegistro, setModoFormulario, mostrarModalDirecto, toggleOpcionesRecurrencia, seleccionarEstadoModal } from './form/modal.js';
-import { initSubmitHandler, procesarSubmitCita } from './form/submitHandler.js';
-import { abrirZoomSesion, toggleCompletarCita, toggleCancelarCita, toggleReactivarCita, agendarEnCelda, editarCita, revisarCitaCancelada, reactivarCita, detectarCitasFuturasEnMemoria, pedirAlcanceSerie, eliminarCita, eliminarDefinitivamente } from './actions/citaState.js';
-import { toggleNotasSemana, cargarNotasConsultorio, guardarNotasConsultorio } from './ui/notasSemana.js';
+import { PALETA_COLORES, getColoresPersonalizados, guardarColorPersonalizado, renderSwatches, getContrastColor, obtenerSiguienteColorDisponible } from './utils/colors.js?v=1.02';
+import { parsearTelefono, actualizarPlaceholderTelefono } from './utils/phone.js?v=1.02';
+import { asegurarModal } from './utils/modalLoader.js?v=1.02';
+import { horasSlots, renderEasyTable, cambiarSemana, irHoy, setFiltroDias, actualizarUIFiltroDias, imprimirAgenda } from './render/weeklyTable.js?v=1.02';
+import { renderAppointmentCard } from './render/appointmentCard.js?v=1.02';
+import { establecerMontoCortesia, actualizarDatalistPacientes, manejarInputNombrePaciente, autoDetectarColorPaciente, calcularTotalGrupal } from './form/autocomplete.js?v=1.02';
+import { abrirModal, cerrarModal, seleccionarTipoRegistro, setModoFormulario, mostrarModalDirecto, toggleOpcionesRecurrencia, seleccionarEstadoModal } from './form/modal.js?v=1.02';
+import { initSubmitHandler, procesarSubmitCita } from './form/submitHandler.js?v=1.02';
+import { abrirZoomSesion, toggleCompletarCita, toggleCancelarCita, toggleReactivarCita, agendarEnCelda, editarCita, revisarCitaCancelada, reactivarCita, detectarCitasFuturasEnMemoria, pedirAlcanceSerie, eliminarCita, eliminarDefinitivamente } from './actions/citaState.js?v=1.02';
+import { toggleNotasSemana, cargarNotasConsultorio, guardarNotasConsultorio } from './ui/notasSemana.js?v=1.02';
 
 // 2. Exportación de funciones y constantes
 export {
@@ -63,7 +63,7 @@ export {
   guardarNotasConsultorio
 };
 
-import { abrirModalDatosPago, abrirModalAuditoriaPagos } from '../pagos/index.js';
+import { abrirModalDatosPago, abrirModalAuditoriaPagos } from '../pagos/index.js?v=1.02';
 
 // 3. Lazy loaders para modales desacoplados
 export { abrirModalAuditoriaPagos, abrirModalDatosPago };
@@ -101,18 +101,18 @@ export function cerrarModalCambiarPassword() {
 }
 
 export async function abrirDirectorioExpedientes() {
-  const expedientesModule = await import('../expedientes/index.js');
+  const expedientesModule = await import('../expedientes/index.js?v=1.02');
   return expedientesModule.abrirDirectorioExpedientes();
 }
 
 export async function abrirExpedientePorCita(citaId, event) {
   if (event) event.stopPropagation();
-  const expedientesModule = await import('../expedientes/index.js');
+  const expedientesModule = await import('../expedientes/index.js?v=1.02');
   return expedientesModule.abrirExpedientePorCita(citaId);
 }
 
 export async function abrirExpedientePorId(pacienteId) {
-  const expedientesModule = await import('../expedientes/index.js');
+  const expedientesModule = await import('../expedientes/index.js?v=1.02');
   return expedientesModule.abrirExpedientePorId(pacienteId);
 }
 

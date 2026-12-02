@@ -9,58 +9,92 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Manejo del formulario de contacto / citas
+  // Manejo del formulario de contacto / citas (conexión directa asistida por WhatsApp)
   const contactForm = document.getElementById('contact-form');
   if (contactForm) {
-    contactForm.addEventListener('submit', async (e) => {
+    const showAlertMessage = (msgEl, text) => {
+      if (!msgEl) return;
+      msgEl.textContent = text;
+      msgEl.style.backgroundColor = '#f8d7da';
+      msgEl.style.color = '#721c24';
+      msgEl.style.border = '1px solid #f5c6cb';
+      msgEl.style.display = 'block';
+    };
+
+    contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      
-      const btn = contactForm.querySelector('button[type="submit"]');
+
       const msgEl = document.getElementById('formMessage');
-      const privacyCheckEl = document.getElementById('privacyCheck');
-      const formData = {
-        nombre: document.getElementById('name').value,
-        email: document.getElementById('email').value,
-        telefono: document.getElementById('phone').value,
-        categoria: document.getElementById('reason').value,
-        mensaje: document.getElementById('mensaje').value,
-        privacyCheck: privacyCheckEl ? privacyCheckEl.checked : false
-      };
+      const privacyCheck = document.getElementById('privacyCheck');
+      const nameInput = document.getElementById('name');
+      const reasonSelect = document.getElementById('reason');
+      const mensajeInput = document.getElementById('mensaje');
 
-      btn.disabled = true;
-      btn.innerText = 'Enviando...';
-      msgEl.style.display = 'none';
+      const nombre = nameInput ? nameInput.value.trim() : '';
+      const reasonText = reasonSelect && reasonSelect.selectedIndex > 0
+        ? reasonSelect.options[reasonSelect.selectedIndex].text
+        : '';
+      const mensaje = mensajeInput ? mensajeInput.value.trim() : '';
 
-      try {
-        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || !window.location.hostname)
-          ? 'http://localhost:3001/api'
-          : (window.PSICOLAU_API_URL || 'https://api.psicolau.com/api');
-
-        const response = await fetch(`${API_BASE}/contacto`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        });
-        
-        const data = await response.json();
-        
-        if (data.success) {
-          msgEl.innerText = data.message || 'Mensaje enviado con éxito.';
-          msgEl.style.backgroundColor = '#d4edda';
-          msgEl.style.color = '#155724';
-          contactForm.reset();
-        } else {
-          throw new Error(data.message || 'Ocurrió un error al enviar.');
-        }
-      } catch (error) {
-        msgEl.innerText = error.message;
-        msgEl.style.backgroundColor = '#f8d7da';
-        msgEl.style.color = '#721c24';
-      } finally {
-        msgEl.style.display = 'block';
-        btn.disabled = false;
-        btn.innerText = 'Enviar mensaje';
+      if (!privacyCheck || !privacyCheck.checked) {
+        showAlertMessage(msgEl, 'Debes aceptar el Aviso de Privacidad para continuar.');
+        return;
       }
+
+      if (!nombre || !mensaje) {
+        showAlertMessage(msgEl, 'Por favor completa tu nombre y el mensaje de consulta.');
+        return;
+      }
+
+      const waAnchor = document.querySelector('a[href*="wa.me/"]');
+      const phoneMatch = waAnchor ? (waAnchor.getAttribute('href') || '').match(/wa\.me\/([+0-9]+)/) : null;
+      const whatsappPhone = phoneMatch ? phoneMatch[1].replace(/\+/g, '') : '5216633641973';
+
+      let waText = `¡Hola! Mi nombre es *${nombre}*.\n`;
+      waText += 'Te contacto desde tu sitio web para solicitar informes sobre una consulta.\n\n';
+      if (reasonText) {
+        waText += `*Motivo de consulta:* ${reasonText}\n`;
+      }
+      waText += `*Mensaje:* ${mensaje}`;
+
+      const waUrl = `https://wa.me/${whatsappPhone}?text=${encodeURIComponent(waText)}`;
+
+      if (msgEl) {
+        msgEl.textContent = '';
+
+        const strongEl = document.createElement('strong');
+        strongEl.textContent = `¡Muchas gracias, ${nombre}!`;
+        msgEl.appendChild(strongEl);
+        msgEl.appendChild(document.createElement('br'));
+        msgEl.appendChild(document.createTextNode('Te estamos conectando directamente por WhatsApp para atender tu consulta.'));
+
+        const fallbackSpan = document.createElement('span');
+        fallbackSpan.style.fontSize = '0.9rem';
+        fallbackSpan.style.display = 'block';
+        fallbackSpan.style.marginTop = '0.6rem';
+        fallbackSpan.appendChild(document.createTextNode('Si no se abrió automáticamente, '));
+
+        const fallbackLink = document.createElement('a');
+        fallbackLink.href = waUrl;
+        fallbackLink.target = '_blank';
+        fallbackLink.rel = 'noopener noreferrer';
+        fallbackLink.style.color = '#155724';
+        fallbackLink.style.fontWeight = '700';
+        fallbackLink.style.textDecoration = 'underline';
+        fallbackLink.textContent = 'haz clic aquí para abrir WhatsApp';
+        fallbackSpan.appendChild(fallbackLink);
+        fallbackSpan.appendChild(document.createTextNode('.'));
+
+        msgEl.appendChild(fallbackSpan);
+
+        msgEl.style.backgroundColor = '#d4edda';
+        msgEl.style.color = '#155724';
+        msgEl.style.border = '1px solid #c3e6cb';
+        msgEl.style.display = 'block';
+      }
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => contactForm.reset(), 1200);
     });
   }
 

@@ -1,9 +1,9 @@
 // panel/js/agenda/form/submitHandler.js
 // RF-01 a RF-08 (Spec 018): Módulo ESM para validación, procesamiento y persistencia del formulario de citas
 
-import { guardarColorPersonalizado } from '../utils/colors.js';
-import { cerrarModal } from './modal.js';
-import { detectarCitasFuturasEnMemoria, pedirAlcanceSerie } from '../actions/citaState.js';
+import { guardarColorPersonalizado } from '../utils/colors.js?v=1.02';
+import { cerrarModal } from './modal.js?v=1.02';
+import { detectarCitasFuturasEnMemoria, pedirAlcanceSerie } from '../actions/citaState.js?v=1.02';
 
 /**
  * Procesa el envío del formulario de creación y edición de citas (#formNuevaCita).

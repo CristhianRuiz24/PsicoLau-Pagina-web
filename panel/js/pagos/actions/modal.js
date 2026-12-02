@@ -1,9 +1,9 @@
 // --- Apertura, Cierre y Manejo de Modales de Pagos, Auditoría y Reportes ---
 
-import { renderAuditoriaPagos } from '../render/auditoria.js';
-import { renderReporteMensual } from '../render/reporte.js';
-import { actualizarSelectorAnios, getMesReporte } from '../utils/periodo.js';
-import { asegurarModal } from '../../agenda/utils/modalLoader.js';
+import { renderAuditoriaPagos } from '../render/auditoria.js?v=1.02';
+import { renderReporteMensual } from '../render/reporte.js?v=1.02';
+import { actualizarSelectorAnios, getMesReporte } from '../utils/periodo.js?v=1.02';
+import { asegurarModal } from '../../agenda/utils/modalLoader.js?v=1.02';
 
 /**
  * Abre el modal de configuración de datos de pago bancarios
