@@ -7,7 +7,7 @@ tools:
   - run_command
 subagent: true
 mainAgent: true
-model: flash
+model: pro
 commandExecutionPolicy: sandbox
 skills:
   - skills/auditor-calidad

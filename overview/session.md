@@ -4,9 +4,16 @@
 
 ---
 
-## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 026)
+## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 027)
 
-1. **Spec 026: Formulario de Contacto Asistido por WhatsApp (2026-12-02)**:
+1. **Spec 027: Ergonomía y UX Clínica — Ola 2 (2026-12-02)**:
+   - **T1 (`toastManager.js` + `citaState.js`)**: Toasts accesibles con `textContent`, cancelación diferida `5` s con botón **«Deshacer»** (`Map` por `citaId`) y erradicación total de `window.confirm` (`#modalAlcanceSerie` modo `ELIMINAR_DEFINITIVO`).
+   - **T2 (`idleTimer.js`)**: Auto-bloqueo tras `90` min de inactividad (aviso a los `89` min, `psicolau_token`) e integración en `agenda/index.js` y `login.js`.
+   - **T3 (Móvil + Modo Enfoque)**: *Tap targets* `::after`, `.has-scroll-right`, auto-scroll a `.today-header`, `irAFechaDeCita(fechaHora, id)` y `desactivarModoEnfoque` (`3.5` s / clic / `Escape`).
+   - **T4 (Tarifa Base + `v=1.03`)**: `#dp_tarifa_base` y `getTarifaBaseConsulta()` respetando `cita.monto` > `tarifaDefecto` > `4000` > tarifa base, más cache-busting `?v=1.03` (`112` refs).
+   - **T5 (Suite + Auditoría)**: `testErgonomiaUxSpec027.js` (`11/11` PASS, `ASR = 0%`), validaciones dinámicas de versión en Spec 026/027 y dictamen **`✅ APROBADO`** de `auditor-calidad`.
+
+2. **Spec 026: Formulario de Contacto Asistido por WhatsApp (2026-12-02)**:
    - **T1 (`contacto.html` + `js/main.js`)**: Simplificado `#contact-form` eliminando correo y teléfono, conservando `#name`, `#reason`, `#mensaje` y `#privacyCheck` obligatorio (LFPDPPP) con CTA `#btnSubmitContact` en paleta oficial (`#1E94A8` + SVG WhatsApp); migrado el envío en `js/main.js` hacia `https://wa.me/5216633641973?text=...` con `window.open(..., 'noopener,noreferrer')`, confirmación segura construida con `createElement`/`textContent` (cero `innerHTML` con datos de usuario) + enlace manual de respaldo, conservando `POST /api/contacto` intacto en backend y aplicando `?v=1.02` uniforme en los 47 archivos.
    - **T2 (Suite Spec 026 y Auditoría)**: Creada `backend/scripts/testContactoWhatsAppSpec026.js` (`8/8` PASS en `node:vm`, `ASR = 0%`) con dictamen **`✅ APROBADO`** de `auditor-calidad`.
 
@@ -52,12 +59,9 @@
 
 ## En qué quedó
 
-- **SPECS 025 Y 026 IMPLEMENTADAS, AUDITADAS (`✅ APROBADO`), VERIFICADAS Y DESPLEGADAS EN `origin/main`**:
-  - `34/34` módulos ESM (`test:syntax`), `73/73` imports (`test:imports`), `6/6` pruebas `test:cachebust` (`v=1.02` en 47 archivos / 109 referencias), `test:secrets --history` (`0` fugas en 246 archivos e historial Git), `18/18` en `test:validators`, `10/10` en `testBlindajeSpec025.js`, `8/8` en `testContactoWhatsAppSpec026.js` y `npm run lint` con `0` errores / `0` advertencias.
-  - Suite completa contra Supabase Dev validada al 100% (`110/110` PASS en `34` archivos).
-  - Specs 025 y 026 enviadas a `origin/main` para despliegue en `psicolau.com` (Cloudflare Pages) y `api.psicolau.com` (Render).
+- **SPEC 027 PROBADAS EN LOCAL, AUDITADA (`✅ APROBADO`) Y DESPLEGADA EN `origin/main`** (junto con optimización de modelos `pro`/`flash` en subagentes `.agents/`):
+  - `36/36` módulos ESM (`test:syntax`), `75/75` imports (`test:imports`), `6/6` `test:cachebust` (`v=1.03` en `49` archivos / `112` refs), `test:secrets --history` (`0` fugas en `253` archivos e historial Git), `18/18` `test:validators`, `11/11` `testErgonomiaUxSpec027.js`, `8/8` `testContactoWhatsAppSpec026.js`, `10/10` `testBlindajeSpec025.js`, `121/121` `npm test` (Supabase Dev) y `npm run lint` (`0/0`).
 
 ## Próximo paso
 
-- En UptimeRobot: confirmar/actualizar el monitor existente hacia `https://api.psicolau.com/api/health/db`.
-- Abrir una nueva sesión limpia con `$boot` para evaluar el arranque de la siguiente mejora (Ola 2 / Spec 027).
+- Abrir una nueva sesión limpia con `$boot` para evaluar el arranque de la **Ola 3 (Spec 028)**.

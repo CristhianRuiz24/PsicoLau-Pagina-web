@@ -2,16 +2,17 @@
 // RF-01, RF-21, RF-23: Punto de entrada principal ESM para la Suite de Agenda Clínica PsicoLau
 
 // 1. Importación de submódulos
-import { PALETA_COLORES, getColoresPersonalizados, guardarColorPersonalizado, renderSwatches, getContrastColor, obtenerSiguienteColorDisponible } from './utils/colors.js?v=1.02';
-import { parsearTelefono, actualizarPlaceholderTelefono } from './utils/phone.js?v=1.02';
-import { asegurarModal } from './utils/modalLoader.js?v=1.02';
-import { horasSlots, renderEasyTable, cambiarSemana, irHoy, setFiltroDias, actualizarUIFiltroDias, imprimirAgenda } from './render/weeklyTable.js?v=1.02';
-import { renderAppointmentCard } from './render/appointmentCard.js?v=1.02';
-import { establecerMontoCortesia, actualizarDatalistPacientes, manejarInputNombrePaciente, autoDetectarColorPaciente, calcularTotalGrupal } from './form/autocomplete.js?v=1.02';
-import { abrirModal, cerrarModal, seleccionarTipoRegistro, setModoFormulario, mostrarModalDirecto, toggleOpcionesRecurrencia, seleccionarEstadoModal } from './form/modal.js?v=1.02';
-import { initSubmitHandler, procesarSubmitCita } from './form/submitHandler.js?v=1.02';
-import { abrirZoomSesion, toggleCompletarCita, toggleCancelarCita, toggleReactivarCita, agendarEnCelda, editarCita, revisarCitaCancelada, reactivarCita, detectarCitasFuturasEnMemoria, pedirAlcanceSerie, eliminarCita, eliminarDefinitivamente } from './actions/citaState.js?v=1.02';
-import { toggleNotasSemana, cargarNotasConsultorio, guardarNotasConsultorio } from './ui/notasSemana.js?v=1.02';
+import { PALETA_COLORES, getColoresPersonalizados, guardarColorPersonalizado, renderSwatches, getContrastColor, obtenerSiguienteColorDisponible } from './utils/colors.js?v=1.03';
+import { parsearTelefono, actualizarPlaceholderTelefono } from './utils/phone.js?v=1.03';
+import { asegurarModal } from './utils/modalLoader.js?v=1.03';
+import { horasSlots, renderEasyTable, cambiarSemana, irHoy, setFiltroDias, actualizarUIFiltroDias, imprimirAgenda, actualizarIndicadorScrollTabla, centrarColumnaHoyEnMovil, desactivarModoEnfoque, irAFechaDeCita } from './render/weeklyTable.js?v=1.03';
+import { renderAppointmentCard } from './render/appointmentCard.js?v=1.03';
+import { establecerMontoCortesia, actualizarDatalistPacientes, manejarInputNombrePaciente, autoDetectarColorPaciente, calcularTotalGrupal } from './form/autocomplete.js?v=1.03';
+import { abrirModal, cerrarModal, seleccionarTipoRegistro, setModoFormulario, mostrarModalDirecto, toggleOpcionesRecurrencia, seleccionarEstadoModal } from './form/modal.js?v=1.03';
+import { initSubmitHandler, procesarSubmitCita } from './form/submitHandler.js?v=1.03';
+import { abrirZoomSesion, toggleCompletarCita, toggleCancelarCita, toggleReactivarCita, agendarEnCelda, editarCita, revisarCitaCancelada, reactivarCita, detectarCitasFuturasEnMemoria, pedirAlcanceSerie, eliminarCita, eliminarDefinitivamente } from './actions/citaState.js?v=1.03';
+import { toggleNotasSemana, cargarNotasConsultorio, guardarNotasConsultorio } from './ui/notasSemana.js?v=1.03';
+import { iniciarIdleTimer, detenerIdleTimer } from '../utils/idleTimer.js?v=1.03';
 
 // 2. Exportación de funciones y constantes
 export {
@@ -31,6 +32,10 @@ export {
   setFiltroDias,
   actualizarUIFiltroDias,
   imprimirAgenda,
+  actualizarIndicadorScrollTabla,
+  centrarColumnaHoyEnMovil,
+  desactivarModoEnfoque,
+  irAFechaDeCita,
   renderAppointmentCard,
   establecerMontoCortesia,
   actualizarDatalistPacientes,
@@ -60,10 +65,12 @@ export {
   eliminarDefinitivamente,
   toggleNotasSemana,
   cargarNotasConsultorio,
-  guardarNotasConsultorio
+  guardarNotasConsultorio,
+  iniciarIdleTimer,
+  detenerIdleTimer
 };
 
-import { abrirModalDatosPago, abrirModalAuditoriaPagos } from '../pagos/index.js?v=1.02';
+import { abrirModalDatosPago, abrirModalAuditoriaPagos } from '../pagos/index.js?v=1.03';
 
 // 3. Lazy loaders para modales desacoplados
 export { abrirModalAuditoriaPagos, abrirModalDatosPago };
@@ -101,24 +108,29 @@ export function cerrarModalCambiarPassword() {
 }
 
 export async function abrirDirectorioExpedientes() {
-  const expedientesModule = await import('../expedientes/index.js?v=1.02');
+  const expedientesModule = await import('../expedientes/index.js?v=1.03');
   return expedientesModule.abrirDirectorioExpedientes();
 }
 
 export async function abrirExpedientePorCita(citaId, event) {
   if (event) event.stopPropagation();
-  const expedientesModule = await import('../expedientes/index.js?v=1.02');
+  const expedientesModule = await import('../expedientes/index.js?v=1.03');
   return expedientesModule.abrirExpedientePorCita(citaId);
 }
 
 export async function abrirExpedientePorId(pacienteId) {
-  const expedientesModule = await import('../expedientes/index.js?v=1.02');
+  const expedientesModule = await import('../expedientes/index.js?v=1.03');
   return expedientesModule.abrirExpedientePorId(pacienteId);
 }
 
 export function logout() {
-  localStorage.removeItem('psicolau_token');
-  window.location.href = '/panel/index.html';
+  detenerIdleTimer();
+  if (typeof localStorage !== 'undefined') {
+    localStorage.removeItem('psicolau_token');
+  }
+  if (typeof window !== 'undefined' && window.location) {
+    window.location.href = '/panel/index.html';
+  }
 }
 
 // 4. Exposición en window para compatibilidad estricta con HTML legacy (RF-23)
@@ -152,6 +164,8 @@ if (typeof window !== 'undefined') {
   window.irHoy = irHoy;
   window.setFiltroDias = setFiltroDias;
   window.imprimirAgenda = imprimirAgenda;
+  window.irAFechaDeCita = irAFechaDeCita;
+  window.desactivarModoEnfoque = desactivarModoEnfoque;
   window.seleccionarEstadoModal = seleccionarEstadoModal;
   window.renderEasyTable = renderEasyTable;
   window.manejarInputNombrePaciente = manejarInputNombrePaciente;
@@ -160,6 +174,20 @@ if (typeof window !== 'undefined') {
   window.procesarSubmitCita = procesarSubmitCita;
 }
 
-// Inicializar automáticamente el manejador del formulario de citas
-initSubmitHandler();
+// Inicializar automáticamente el manejador del formulario de citas y el temporizador de inactividad
+function inicializarAgendaModulos() {
+  if (typeof document === 'undefined') return;
+  initSubmitHandler();
+  if (typeof localStorage !== 'undefined' && localStorage.getItem('psicolau_token')) {
+    iniciarIdleTimer();
+  }
+}
+
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inicializarAgendaModulos);
+  } else {
+    inicializarAgendaModulos();
+  }
+}
 

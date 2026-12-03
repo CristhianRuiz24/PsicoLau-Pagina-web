@@ -2,6 +2,12 @@
 
 const currencyFormatter = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
+function obtenerTarifaBaseConsulta() {
+  return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
+    ? window.getTarifaBaseConsulta()
+    : 500;
+}
+
 /**
  * Detecta el tipo de cita a partir de sus metadatos y paciente
  * @param {Object} c - Objeto de cita
@@ -30,7 +36,8 @@ export function obtenerMontoSesion(c, tipo) {
   const tipoReal = tipo || detectarTipoCita(c);
   if (tipoReal === 'BLOQUEO') return 0;
   if (typeof c.monto === 'number') return c.monto;
-  return tipoReal === 'EVALUACION' ? 4000 : 500;
+  if (c.paciente && typeof c.paciente.tarifaDefecto === 'number') return c.paciente.tarifaDefecto;
+  return tipoReal === 'EVALUACION' ? 4000 : obtenerTarifaBaseConsulta();
 }
 
 /**

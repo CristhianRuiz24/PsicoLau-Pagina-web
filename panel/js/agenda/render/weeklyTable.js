@@ -1,7 +1,20 @@
 // panel/js/agenda/render/weeklyTable.js
 // RF-02: Renderizado de la matriz semanal (EasyTable), franjas horarias, estadísticas y navegación de semanas
 
-import { renderAppointmentCard } from './appointmentCard.js?v=1.02';
+import { renderAppointmentCard } from './appointmentCard.js?v=1.03';
+
+function obtenerTarifaBaseConsulta() {
+  return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
+    ? window.getTarifaBaseConsulta()
+    : 500;
+}
+
+let focusModeTimer = null;
+let focusClickHandler = null;
+let focusKeydownHandler = null;
+let focusClickScheduleTimer = null;
+let enfoquePendiente = false;
+let focusSessionSeq = 0;
 
 export const horasSlots = [
   { hora: 7, label: '07:00 a.m.' },
@@ -76,7 +89,7 @@ export function renderEasyTable() {
     const esBloqueo = (c.categoria && c.categoria.startsWith('[BLOQUEO]')) || (c.paciente && c.paciente.nombre && c.paciente.nombre.startsWith('[BLOQUEO]'));
     if (!esBloqueo) {
       countTotal++;
-      const monto = typeof c.monto === 'number' ? c.monto : 500;
+      const monto = typeof c.monto === 'number' ? c.monto : obtenerTarifaBaseConsulta();
       if (c.estado_pago === 'PAGADO') {
         countPagadas++;
       } else if (monto !== 0) {
@@ -137,6 +150,196 @@ export function renderEasyTable() {
   });
 
   tbody.innerHTML = tbodyHtml;
+
+  actualizarIndicadorScrollTabla();
+
+  const programarCentrado = typeof requestAnimationFrame === 'function'
+    ? requestAnimationFrame
+    : (fn) => setTimeout(fn, 0);
+
+  programarCentrado(() => {
+    centrarColumnaHoyEnMovil();
+    actualizarIndicadorScrollTabla();
+  });
+}
+
+/**
+ * Actualiza el indicador visual de scroll horizontal disponible hacia la derecha (.has-scroll-right)
+ * en #easyTableWrapper y registra un único listener de scroll.
+ */
+export function actualizarIndicadorScrollTabla() {
+  if (typeof document === 'undefined') return;
+  const wrapper = document.getElementById('easyTableWrapper');
+  if (!wrapper) return;
+
+  if (wrapper.dataset && wrapper.dataset.scrollListenerAttached !== 'true') {
+    wrapper.dataset.scrollListenerAttached = 'true';
+    wrapper.addEventListener('scroll', actualizarIndicadorScrollTabla, { passive: true });
+  }
+
+  const hayScrollDerecha = wrapper.scrollWidth > wrapper.clientWidth &&
+    (wrapper.scrollLeft + wrapper.clientWidth) < (wrapper.scrollWidth - 8);
+  wrapper.classList.toggle('has-scroll-right', hayScrollDerecha);
+}
+
+/**
+ * En dispositivos móviles (<= 900px) y semana actual, centra horizontalmente
+ * la columna .today-header salvo cuando el modo enfoque de cita esté activo.
+ */
+export function centrarColumnaHoyEnMovil() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+  if (window.innerWidth > 900 || (window.currentWeekOffset || 0) !== 0) return;
+
+  const tbody = document.getElementById('easyTableBody');
+  if (enfoquePendiente || (tbody && tbody.classList.contains('grid-cita-focus-mode'))) return;
+
+  const wrapper = document.getElementById('easyTableWrapper');
+  const todayHeader = document.querySelector('#easyTableHead th.today-header');
+  if (!wrapper || !todayHeader) return;
+
+  const targetScrollLeft = todayHeader.offsetLeft - (wrapper.clientWidth / 2) + (todayHeader.offsetWidth / 2);
+  wrapper.scrollLeft = Math.max(0, Math.round(targetScrollLeft));
+}
+
+/**
+ * Desactiva el modo enfoque visual, limpiando temporizadores, clases CSS y listeners temporales.
+ */
+export function desactivarModoEnfoque() {
+  focusSessionSeq += 1;
+  enfoquePendiente = false;
+
+  if (focusModeTimer !== null) {
+    clearTimeout(focusModeTimer);
+    focusModeTimer = null;
+  }
+
+  if (focusClickScheduleTimer !== null) {
+    clearTimeout(focusClickScheduleTimer);
+    focusClickScheduleTimer = null;
+  }
+
+  if (typeof document !== 'undefined') {
+    const tbody = document.getElementById('easyTableBody');
+    if (tbody) {
+      tbody.classList.remove('grid-cita-focus-mode');
+    }
+
+    document.querySelectorAll('.appointment-block.cita-highlight-target').forEach(el => {
+      el.classList.remove('cita-highlight-target');
+    });
+
+    if (focusClickHandler) {
+      document.removeEventListener('click', focusClickHandler);
+      focusClickHandler = null;
+    }
+
+    if (focusKeydownHandler) {
+      document.removeEventListener('keydown', focusKeydownHandler);
+      focusKeydownHandler = null;
+    }
+  }
+}
+
+/**
+ * Navega a la semana correspondiente a fechaHoraStr y opcionalmente resalta una cita específica
+ * activando el modo enfoque visual durante 3.5 segundos.
+ * @param {string} fechaHoraStr - Fecha/hora ISO de la cita objetivo
+ * @param {number|string|null} citaId - ID opcional de la cita a enfocar
+ */
+export function irAFechaDeCita(fechaHoraStr, citaId = null) {
+  if (!fechaHoraStr) return;
+  const targetDate = new Date(fechaHoraStr);
+  if (Number.isNaN(targetDate.getTime())) return;
+
+  const hoy = new Date();
+  const diaSemanaHoy = hoy.getDay();
+  const diffHoy = hoy.getDate() - diaSemanaHoy + (diaSemanaHoy === 0 ? -6 : 1);
+  const lunesActual = new Date(hoy.getFullYear(), hoy.getMonth(), diffHoy);
+  lunesActual.setHours(0, 0, 0, 0);
+
+  const targetDayOfWeek = targetDate.getDay();
+  const diffTarget = targetDate.getDate() - targetDayOfWeek + (targetDayOfWeek === 0 ? -6 : 1);
+  const lunesTarget = new Date(targetDate.getFullYear(), targetDate.getMonth(), diffTarget);
+  lunesTarget.setHours(0, 0, 0, 0);
+
+  const diffTime = lunesTarget.getTime() - lunesActual.getTime();
+  const diffWeeks = Math.round(diffTime / (7 * 24 * 60 * 60 * 1000));
+
+  if (typeof window !== 'undefined') {
+    window.currentWeekOffset = diffWeeks;
+  }
+
+  const tieneCitaId = citaId !== null && citaId !== undefined && Number.isFinite(Number(citaId));
+  let seqEnfoque = 0;
+
+  if (tieneCitaId) {
+    desactivarModoEnfoque();
+    seqEnfoque = focusSessionSeq;
+    enfoquePendiente = true;
+    if (typeof window !== 'undefined') {
+      window.terminoBusqueda = '';
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    const panel = document.getElementById('panelResultadosBusqueda');
+    if (panel) panel.style.display = 'none';
+
+    if (tieneCitaId) {
+      const input = document.getElementById('busquedaInput');
+      if (input) input.value = '';
+      const btnLimpiar = document.getElementById('btnLimpiarBusqueda');
+      if (btnLimpiar) btnLimpiar.style.display = 'none';
+    }
+  }
+
+  renderEasyTable();
+
+  if (tieneCitaId) {
+    const targetId = Number(citaId);
+    const programarEnfoque = typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame
+      : (fn) => setTimeout(fn, 0);
+
+    programarEnfoque(() => {
+      if (seqEnfoque !== focusSessionSeq) return;
+      enfoquePendiente = false;
+      if (typeof document === 'undefined') return;
+
+      const tbody = document.getElementById('easyTableBody');
+      const bloque = document.getElementById(`cita-block-${targetId}`);
+      if (!bloque) return;
+
+      if (typeof bloque.scrollIntoView === 'function') {
+        bloque.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+      }
+
+      if (tbody) {
+        tbody.classList.add('grid-cita-focus-mode');
+      }
+      bloque.classList.add('cita-highlight-target');
+
+      focusModeTimer = setTimeout(() => {
+        desactivarModoEnfoque();
+      }, 3500);
+
+      focusKeydownHandler = (e) => {
+        if (e.key === 'Escape') {
+          desactivarModoEnfoque();
+        }
+      };
+      document.addEventListener('keydown', focusKeydownHandler);
+
+      focusClickScheduleTimer = setTimeout(() => {
+        focusClickScheduleTimer = null;
+        if (seqEnfoque !== focusSessionSeq) return;
+        focusClickHandler = () => {
+          desactivarModoEnfoque();
+        };
+        document.addEventListener('click', focusClickHandler, { once: true });
+      }, 0);
+    });
+  }
 }
 
 export function cambiarSemana(offset) {
@@ -189,4 +392,6 @@ if (typeof window !== 'undefined') {
   window.setFiltroDias = setFiltroDias;
   window.actualizarUIFiltroDias = actualizarUIFiltroDias;
   window.imprimirAgenda = imprimirAgenda;
+  window.irAFechaDeCita = irAFechaDeCita;
+  window.desactivarModoEnfoque = desactivarModoEnfoque;
 }

@@ -1,9 +1,9 @@
 // panel/js/expedientes/directorio.js
 // RF-10: Directorio general de expedientes clínicos, filtrado interactivo y eliminación de fichas de pacientes
 
-import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.02';
-import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.02';
-import { escapeHtmlText } from '../utils/escapeHtml.js?v=1.02';
+import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.03';
+import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.03';
+import { escapeHtmlText } from '../utils/escapeHtml.js?v=1.03';
 
 export async function cargarDirectorioEnSegundoPlano() {
   try {

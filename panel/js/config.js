@@ -144,17 +144,56 @@ function obtenerSiguienteColorDisponible() {
 
 // Obtener datos de cobro guardados en localStorage
 function getDatosPago() {
+  const fallback = {
+    banco: '',
+    titular: '',
+    clabe: '',
+    enlace: '',
+    tarifaBase: 500
+  };
   try {
     const data = localStorage.getItem('psicolau_datos_pago');
-    return data ? JSON.parse(data) : {
-      banco: '',
-      titular: '',
-      clabe: '',
-      enlace: ''
+    if (!data) return fallback;
+    const parsed = JSON.parse(data);
+    return {
+      ...fallback,
+      ...(parsed && typeof parsed === 'object' ? parsed : {})
     };
   } catch (e) {
-    return { banco: '', titular: '', clabe: '', enlace: '' };
+    return fallback;
   }
+}
+
+// Obtener tarifa base de consulta individual configurada en Datos de Cobro (respaldo: 500 MXN)
+function getTarifaBaseConsulta() {
+  try {
+    const raw = localStorage.getItem('psicolau_tarifa_base');
+    if (raw !== null && raw !== '') {
+      const num = Number(raw);
+      if (Number.isFinite(num) && num > 0) {
+        return num;
+      }
+    }
+  } catch (e) {
+    // Fallback seguro si localStorage no está disponible
+  }
+
+  try {
+    const datos = getDatosPago();
+    const numDatos = Number(datos?.tarifaBase);
+    if (Number.isFinite(numDatos) && numDatos > 0) {
+      return numDatos;
+    }
+  } catch (e) {
+    // Fallback seguro
+  }
+
+  return 500;
+}
+
+if (typeof window !== 'undefined') {
+  window.getDatosPago = getDatosPago;
+  window.getTarifaBaseConsulta = getTarifaBaseConsulta;
 }
 
 // Helper global de sanitización para prevenir XSS en renderizado dinámico

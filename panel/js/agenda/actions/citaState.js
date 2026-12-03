@@ -1,12 +1,25 @@
 // panel/js/agenda/actions/citaState.js
 // RF-06: Gestión de estados de cita (completar, cancelar, reactivar), Zoom, WhatsApp, edición y eliminación (individual y series)
 
-import { renderSwatches } from '../utils/colors.js?v=1.02';
-import { parsearTelefono } from '../utils/phone.js?v=1.02';
-import { renderEasyTable } from '../render/weeklyTable.js?v=1.02';
-import { abrirModal, cerrarModal, mostrarModalDirecto, seleccionarTipoRegistro, seleccionarEstadoModal, setModoFormulario } from '../form/modal.js?v=1.02';
-import { actualizarDatalistPacientes } from '../form/autocomplete.js?v=1.02';
-import { asegurarModal } from '../utils/modalLoader.js?v=1.02';
+import { renderSwatches } from '../utils/colors.js?v=1.03';
+import { parsearTelefono } from '../utils/phone.js?v=1.03';
+import { renderEasyTable } from '../render/weeklyTable.js?v=1.03';
+import { abrirModal, cerrarModal, mostrarModalDirecto, seleccionarTipoRegistro, seleccionarEstadoModal, setModoFormulario } from '../form/modal.js?v=1.03';
+import { actualizarDatalistPacientes } from '../form/autocomplete.js?v=1.03';
+import { asegurarModal } from '../utils/modalLoader.js?v=1.03';
+import { mostrarToast } from '../../utils/toastManager.js?v=1.03';
+
+function obtenerTarifaBaseConsulta() {
+  return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
+    ? window.getTarifaBaseConsulta()
+    : 500;
+}
+
+const cancelacionesPendientes = new Map();
+
+export function getCancelacionesPendientes() {
+  return cancelacionesPendientes;
+}
 
 export function abrirZoomSesion(citaId, event) {
   if (event) event.stopPropagation();
@@ -93,33 +106,74 @@ export async function toggleCancelarCita(id, e) {
     window.reproducirSonidoPop();
   }
 
+  let estadoPrevio = cita.estado_cita || 'PENDIENTE';
+  if (cancelacionesPendientes.has(id)) {
+    const entradaPrevia = cancelacionesPendientes.get(id);
+    clearTimeout(entradaPrevia.timerId);
+    cancelacionesPendientes.delete(id);
+    if (entradaPrevia.estadoPrevio) {
+      estadoPrevio = entradaPrevia.estadoPrevio;
+    }
+  }
+
   cita.estado_cita = 'CANCELADA';
   renderEasyTable();
 
-  const token = localStorage.getItem('psicolau_token');
-  const apiUrl = (typeof window !== 'undefined' && window.API_URL) ? window.API_URL : '/api';
-  try {
-    const res = await fetch(`${apiUrl}/agenda/citas/${id}/estado`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-      },
-      body: JSON.stringify({ estado_cita: 'CANCELADA' })
-    });
-    const data = await res.json();
-    if (!data.success) {
-      alert(data.message || 'Error al marcar cita como cancelada');
+  const timerId = setTimeout(async () => {
+    cancelacionesPendientes.delete(id);
+    const token = (typeof localStorage !== 'undefined') ? localStorage.getItem('psicolau_token') : null;
+    const apiUrl = (typeof window !== 'undefined' && window.API_URL) ? window.API_URL : '/api';
+    try {
+      const res = await fetch(`${apiUrl}/agenda/citas/${id}/estado`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ estado_cita: 'CANCELADA' })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        cita.estado_cita = estadoPrevio;
+        renderEasyTable();
+        if (typeof window !== 'undefined' && typeof window.initAgenda === 'function') {
+          await window.initAgenda();
+        }
+        mostrarToast(data.message || 'Error al marcar cita como cancelada', 'error', 4000);
+      }
+    } catch (error) {
+      console.error('Error al cancelar cita:', error);
+      cita.estado_cita = estadoPrevio;
+      renderEasyTable();
       if (typeof window !== 'undefined' && typeof window.initAgenda === 'function') {
         await window.initAgenda();
       }
+      mostrarToast('Error de conexión al cancelar la cita.', 'error', 4000);
     }
-  } catch (error) {
-    console.error('Error al cancelar cita:', error);
-    if (typeof window !== 'undefined' && typeof window.initAgenda === 'function') {
-      await window.initAgenda();
+  }, 5000);
+
+  cancelacionesPendientes.set(id, { timerId, estadoPrevio });
+
+  const nombreCorto = cita.paciente?.nombre
+    ? cita.paciente.nombre.replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim()
+    : 'la cita';
+
+  mostrarToast(
+    `Cita de ${nombreCorto} marcada como cancelada.`,
+    'warning',
+    5000,
+    {
+      texto: 'Deshacer',
+      icono: 'fa-solid fa-rotate-left',
+      callback: () => {
+        clearTimeout(timerId);
+        cancelacionesPendientes.delete(id);
+        cita.estado_cita = estadoPrevio;
+        renderEasyTable();
+        mostrarToast('Cancelación revertida.', 'info', 2500);
+      }
     }
-  }
+  );
 }
 
 export async function toggleReactivarCita(id, e) {
@@ -127,6 +181,12 @@ export async function toggleReactivarCita(id, e) {
   const cache = (typeof window !== 'undefined' && Array.isArray(window.citasCache)) ? window.citasCache : [];
   const cita = cache.find(c => c.id === id);
   if (!cita) return;
+
+  if (cancelacionesPendientes.has(id)) {
+    const entradaPrevia = cancelacionesPendientes.get(id);
+    clearTimeout(entradaPrevia.timerId);
+    cancelacionesPendientes.delete(id);
+  }
 
   if (typeof window !== 'undefined' && typeof window.reproducirSonidoPop === 'function') {
     window.reproducirSonidoPop();
@@ -290,7 +350,7 @@ export async function editarCita(id) {
   if (montoEl) {
     montoEl.value = (cita.monto !== undefined && cita.monto !== null) 
       ? cita.monto 
-      : (cita.paciente && cita.paciente.tarifaDefecto !== null && cita.paciente.tarifaDefecto !== undefined ? cita.paciente.tarifaDefecto : (esEvaluacion ? 4000 : 500));
+      : (cita.paciente && cita.paciente.tarifaDefecto !== null && cita.paciente.tarifaDefecto !== undefined ? cita.paciente.tarifaDefecto : (esEvaluacion ? 4000 : obtenerTarifaBaseConsulta()));
   }
 
   const badge = document.getElementById('badgePacienteDetectado');
@@ -522,9 +582,14 @@ export function detectarCitasFuturasEnMemoria(cita) {
   return [];
 }
 
-export function pedirAlcanceSerie(accion = 'EDITAR', totalFuturas = 0, nombrePaciente = '') {
+export async function pedirAlcanceSerie(accion = 'EDITAR', totalFuturas = 0, nombrePaciente = '') {
+  const modal = document.getElementById('modalAlcanceSerie');
+  if (!modal) {
+    mostrarToast('No se pudo abrir el diálogo de confirmación.', 'error', 3500);
+    return null;
+  }
+
   return new Promise((resolve) => {
-    const modal = document.getElementById('modalAlcanceSerie');
     const iconContainer = document.getElementById('modalAlcanceIconContainer');
     const iconEl = document.getElementById('modalAlcanceIcon');
     const titulo = document.getElementById('modalAlcanceTitulo');
@@ -535,15 +600,26 @@ export function pedirAlcanceSerie(accion = 'EDITAR', totalFuturas = 0, nombrePac
     const lblSerie = document.getElementById('lblAlcanceEstaYSiguientes');
     const btnCancelar = document.getElementById('btnAlcanceCancelar');
 
-    if (!modal) {
-      if (accion === 'ELIMINAR_INDIVIDUAL' || accion === 'ELIMINAR') {
-        const conf = window.confirm(nombrePaciente ? `¿Deseas eliminar la cita de "${nombrePaciente}" de la agenda?` : '¿Deseas eliminar esta cita de la agenda?');
-        return resolve(conf ? 'SOLO_ESTA' : null);
+    if (accion === 'ELIMINAR_DEFINITIVO') {
+      if (iconContainer) {
+        iconContainer.style.background = '#fee2e2';
+        iconContainer.style.color = '#dc2626';
       }
-      return resolve('SOLO_ESTA');
-    }
-
-    if (accion === 'ELIMINAR_INDIVIDUAL') {
+      if (iconEl) iconEl.className = 'fa-solid fa-triangle-exclamation';
+      if (titulo) titulo.textContent = 'Eliminar Cita Permanentemente';
+      if (desc) {
+        desc.textContent = nombrePaciente
+          ? `¿Deseas eliminar definitivamente la cita de "${nombrePaciente}"? Esta acción borrará el registro de la base de datos y no se podrá recuperar.`
+          : '¿Deseas eliminar esta cita de forma definitiva? Esta acción borrará el registro de la base de datos y no se podrá recuperar.';
+      }
+      if (lblSolo) lblSolo.textContent = 'Sí, eliminar definitivamente';
+      if (btnSolo) {
+        btnSolo.style.display = 'inline-flex';
+        btnSolo.className = 'btn btn-alcance-eliminar-serie';
+      }
+      if (btnSerie) btnSerie.style.display = 'none';
+      if (btnCancelar) btnCancelar.textContent = 'Cancelar';
+    } else if (accion === 'ELIMINAR_INDIVIDUAL') {
       if (iconContainer) {
         iconContainer.style.background = '#fee2e2';
         iconContainer.style.color = '#dc2626';
@@ -668,11 +744,11 @@ export async function eliminarCita(id, event) {
         window.filtrarCitasEnTabla(queryActual);
       }
     } else {
-      alert(data.message || 'Error al eliminar la cita');
+      mostrarToast(data.message || 'Error al eliminar la cita', 'error', 4000);
     }
   } catch (error) {
     console.error('Error al eliminar cita:', error);
-    alert('Error de conexión al intentar eliminar la cita');
+    mostrarToast('Error de conexión al intentar eliminar la cita', 'error', 4000);
   }
 }
 
@@ -685,8 +761,12 @@ export async function eliminarDefinitivamente(id, event) {
   const numId = parseInt(id, 10);
   if (!numId || isNaN(numId)) return;
 
-  const confirmado = window.confirm('⚠️ ATENCIÓN: ¿Deseas eliminar esta cita de forma DEFINITIVA y permanente?\n\nEsta acción borrará el registro de la base de datos y no se podrá recuperar.');
-  if (!confirmado) return;
+  const cache = (typeof window !== 'undefined' && Array.isArray(window.citasCache)) ? window.citasCache : [];
+  const cita = cache.find(c => c.id === numId);
+  const nombrePaciente = cita?.paciente?.nombre?.replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim() || '';
+
+  const seleccion = await pedirAlcanceSerie('ELIMINAR_DEFINITIVO', 0, nombrePaciente);
+  if (seleccion !== 'SOLO_ESTA') return;
 
   const token = localStorage.getItem('psicolau_token');
   const apiUrl = (typeof window !== 'undefined' && window.API_URL) ? window.API_URL : '/api';
@@ -707,13 +787,13 @@ export async function eliminarDefinitivamente(id, event) {
       if (queryActual && typeof window !== 'undefined' && typeof window.filtrarCitasEnTabla === 'function') {
         window.filtrarCitasEnTabla(queryActual);
       }
-      alert('🗑️ Cita eliminada definitivamente de la base de datos.');
+      mostrarToast('Cita eliminada definitivamente.', 'success', 3500);
     } else {
-      alert(data.message || 'Error al eliminar definitivamente la cita');
+      mostrarToast(data.message || 'Error al eliminar definitivamente la cita', 'error', 4000);
     }
   } catch (error) {
     console.error('Error al eliminar definitivamente cita:', error);
-    alert('Error de conexión al intentar eliminar definitivamente la cita');
+    mostrarToast('Error de conexión al intentar eliminar definitivamente la cita', 'error', 4000);
   }
 }
 

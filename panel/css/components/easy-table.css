@@ -1,10 +1,16 @@
 /* === EASY TABLE (Vista Semanal Completa en Matriz) === */
 .easytable-wrapper {
+  position: relative;
   background: var(--blanco);
   border-radius: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
   overflow-x: auto;
   border: 1px solid #cbd5e1;
+  transition: box-shadow 0.2s ease;
+}
+
+.easytable-wrapper.has-scroll-right {
+  box-shadow: inset -14px 0 18px -12px rgba(30, 148, 168, 0.28), 0 4px 20px rgba(0, 0, 0, 0.04);
 }
 
 .easytable {
@@ -537,5 +543,20 @@
 .mini-pay-btn:hover {
   filter: brightness(0.92);
   transform: scale(1.03);
+}
+
+/* Modo enfoque visual para saltar a una cita desde búsqueda global */
+#easyTableBody.grid-cita-focus-mode .appointment-block:not(.cita-highlight-target) {
+  filter: grayscale(0.85);
+  opacity: 0.35;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+.appointment-block.cita-highlight-target {
+  transform: scale(1.04);
+  box-shadow: 0 0 0 3px #1E94A8, 0 12px 28px rgba(236, 94, 134, 0.38);
+  z-index: 60;
+  position: relative;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 

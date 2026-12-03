@@ -95,7 +95,13 @@ test('Spec 023 - CA-01 (RF-1, RF-2, RF-3): Regla orchestrator.md, 4 subagentes e
 });
 
 test('Spec 023 - CA-02 (RF-3): Frontmatter YAML canónico en los 4 subagentes de Web PsicoLau', () => {
-  const expectedAgents = ['builder-frontend', 'builder-backend', 'auditor-calidad', 'devops'];
+  const expectedModels = {
+    'builder-frontend': 'flash',
+    'builder-backend': 'pro',
+    'auditor-calidad': 'pro',
+    'devops': 'flash'
+  };
+  const expectedAgents = Object.keys(expectedModels);
 
   for (const agentName of expectedAgents) {
     const agentFilePath = path.join(WORKSPACE_AGENTS_DIR, agentName, 'agent.md');
@@ -107,7 +113,7 @@ test('Spec 023 - CA-02 (RF-3): Frontmatter YAML canónico en los 4 subagentes de
     assert.ok(fm.description && fm.description.length >= 15, `Descripción informativa en ${agentName}`);
     assert.strictEqual(String(fm.subagent), 'true', `${agentName} debe tener subagent: true`);
     assert.strictEqual(String(fm.mainAgent), 'true', `${agentName} debe tener mainAgent: true`);
-    assert.strictEqual(fm.model, 'flash', `${agentName} debe tener model: flash`);
+    assert.strictEqual(fm.model, expectedModels[agentName], `${agentName} debe tener model: ${expectedModels[agentName]}`);
     assert.ok(Array.isArray(fm.tools) && fm.tools.length > 0, `${agentName} debe declarar tools`);
     assert.ok(fm.skills.some(s => s.includes(agentName)), `${agentName} debe vincular su skill correspondiente`);
     assert.ok(content.includes('# Rol'), `${agentName} debe tener instrucciones de rol en Markdown`);

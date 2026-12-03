@@ -6,7 +6,7 @@ aplicarlo solo, lo anota aquí para que tú decidas si lo promueves.
 
 ## Propuestas pendientes
 
-*Ninguna por el momento.*
+- [ ] **Prohibición de interpolar cadenas de usuario dentro de literales JS en atributos inline `onclick`**: Dado que el parser HTML decodifica entidades (`&#039;` → `'`) antes de entregar el código al motor JavaScript, escapar HTML dentro de `onclick="fn('${...}')"` no evita ruptura de comillas ni XSS. Toda cadena de usuario en manejadores inline debe pasarse mediante atributos `data-*` escapados (`data-nombre="${escapeHtmlText(...)}"`) leídos vía `this.dataset.*` o enlazarse con `addEventListener`, coaccionando IDs numéricos con `Number(...)`.
 
 ## Reglas promovidas y aplicadas
 

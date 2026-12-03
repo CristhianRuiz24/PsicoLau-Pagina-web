@@ -16,7 +16,7 @@
  * - RF-4: Cancelación del envío (preventDefault, sin window.open) y aviso vía textContent
  *         cuando falta #privacyCheck o cuando #name / #mensaje están vacíos.
  * - RF-5: Preservación intacta de backend/src/routes/contacto.js y contactoSchema, más
- *         validación de cache-busting uniforme v=1.02 (js/main.js?v=1.02 en contacto.html).
+ *         validación agnóstica de cache-busting uniforme (js/main.js?v=... en contacto.html).
  */
 
 const { describe, test } = require('node:test');
@@ -444,7 +444,7 @@ describe('Suite Spec 026 — Formulario de Contacto Asistido por WhatsApp', () =
   });
 
   // --------------------------------------------------------------------------
-  // RF-5: Preservación de backend y cache-busting uniforme v=1.02
+  // RF-5: Preservación de backend y cache-busting uniforme vigente
   // --------------------------------------------------------------------------
   test('RF-5: backend/src/routes/contacto.js y contactoSchema permanecen intactos', () => {
     const contactoRoute = require('../src/routes/contacto');
@@ -475,10 +475,7 @@ describe('Suite Spec 026 — Formulario de Contacto Asistido por WhatsApp', () =
     assert.equal(sinPrivacidad.success, false);
   });
 
-  test('RF-5: contacto.html referencia js/main.js?v=1.02 y scripts/testCacheBusting.js valida versión única 1.02', () => {
-    const html = leerArchivo('contacto.html');
-    assert.match(html, /<script\b[^>]*\bsrc=["']js\/main\.js\?v=1\.02["']/);
-
+  test('RF-5: contacto.html referencia js/main.js con la versión única vigente de scripts/testCacheBusting.js', () => {
     const cacheBustScript = path.join(ROOT_DIR, 'scripts/testCacheBusting.js');
     const res = spawnSync(process.execPath, [cacheBustScript], {
       cwd: ROOT_DIR,
@@ -490,7 +487,15 @@ describe('Suite Spec 026 — Formulario de Contacto Asistido por WhatsApp', () =
       0,
       `testCacheBusting.js falló (código ${res.status}):\n${res.stdout}\n${res.stderr}`
     );
-    assert.match(res.stdout, /Versión única:\s*1\.02\b/);
     assert.match(res.stdout, /Todas las pruebas de cache-busting pasaron satisfactoriamente/);
+
+    const matchVersion = res.stdout.match(/Versión única:\s*(\d+\.\d+)\b/);
+    assert.ok(matchVersion, `No se detectó la versión única en testCacheBusting.js:\n${res.stdout}`);
+
+    const html = leerArchivo('contacto.html');
+    assert.match(
+      html,
+      new RegExp(`<script\\b[^>]*\\bsrc=["']js\\/main\\.js\\?v=${matchVersion[1].replace('.', '\\.')}["']`)
+    );
   });
 });

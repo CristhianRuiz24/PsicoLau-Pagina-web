@@ -187,7 +187,7 @@ window.filtrarCitasEnTabla = function(query) {
         const esCancelada = c.estado_cita === 'CANCELADA';
         const esCompletada = c.estado_cita === 'REALIZADA' || c.estado_cita === 'CONFIRMADA';
 
-        const clickAccion = esCancelada ? `revisarCitaCancelada(${c.id})` : `irAFechaDeCita('${c.fechaHora}')`;
+        const clickAccion = esCancelada ? `revisarCitaCancelada(${c.id})` : `irAFechaDeCita('${c.fechaHora}', ${Number(c.id)})`;
         const btnExpediente = (!esBloqueo && c.paciente && c.paciente.id)
           ? `<button type="button" class="btn-jump" onclick="event.stopPropagation(); abrirExpedientePorId(${c.paciente.id});" style="background: #fdf2f8; color: var(--rosa-coral); border-color: #fbcfe8;" title="Ver expediente clínico de ${escapeHtml(nombre)}"><i class="fa-solid fa-folder-open"></i></button>`
           : '';
@@ -225,30 +225,33 @@ window.filtrarCitasEnTabla = function(query) {
 };
 
 
-// Navegar directamente a la semana donde se encuentra una cita encontrada
-window.irAFechaDeCita = function(fechaHoraIso) {
-  const targetDate = new Date(fechaHoraIso);
-  const hoy = new Date();
-  
-  const diaSemanaHoy = hoy.getDay();
-  const diffHoy = hoy.getDate() - diaSemanaHoy + (diaSemanaHoy === 0 ? -6 : 1);
-  const lunesActual = new Date(hoy.getFullYear(), hoy.getMonth(), diffHoy);
-  lunesActual.setHours(0, 0, 0, 0);
+// Navegar directamente a la semana donde se encuentra una cita encontrada (respaldo si weeklyTable.js aún no la definió)
+if (typeof window.irAFechaDeCita !== 'function') {
+  window.irAFechaDeCita = function(fechaHoraIso) {
+    const targetDate = new Date(fechaHoraIso);
+    const hoy = new Date();
+    
+    const diaSemanaHoy = hoy.getDay();
+    const diffHoy = hoy.getDate() - diaSemanaHoy + (diaSemanaHoy === 0 ? -6 : 1);
+    const lunesActual = new Date(hoy.getFullYear(), hoy.getMonth(), diffHoy);
+    lunesActual.setHours(0, 0, 0, 0);
 
-  const targetDayOfWeek = targetDate.getDay();
-  const diffTarget = targetDate.getDate() - targetDayOfWeek + (targetDayOfWeek === 0 ? -6 : 1);
-  const lunesTarget = new Date(targetDate.getFullYear(), targetDate.getMonth(), diffTarget);
-  lunesTarget.setHours(0, 0, 0, 0);
+    const targetDayOfWeek = targetDate.getDay();
+    const diffTarget = targetDate.getDate() - targetDayOfWeek + (targetDayOfWeek === 0 ? -6 : 1);
+    const lunesTarget = new Date(targetDate.getFullYear(), targetDate.getMonth(), diffTarget);
+    lunesTarget.setHours(0, 0, 0, 0);
 
-  const diffTime = lunesTarget.getTime() - lunesActual.getTime();
-  const diffWeeks = Math.round(diffTime / (7 * 24 * 60 * 60 * 1000));
+    const diffTime = lunesTarget.getTime() - lunesActual.getTime();
+    const diffWeeks = Math.round(diffTime / (7 * 24 * 60 * 60 * 1000));
 
-  currentWeekOffset = diffWeeks;
-  renderEasyTable();
+    currentWeekOffset = diffWeeks;
+    window.currentWeekOffset = diffWeeks;
+    renderEasyTable();
 
-  const panel = document.getElementById('panelResultadosBusqueda');
-  if (panel) panel.style.display = 'none';
-};
+    const panel = document.getElementById('panelResultadosBusqueda');
+    if (panel) panel.style.display = 'none';
+  };
+}
 
 window.limpiarBusqueda = function() {
   const input = document.getElementById('busquedaInput');
@@ -264,6 +267,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', () => {
+      if (typeof window.detenerIdleTimer === 'function') {
+        window.detenerIdleTimer();
+      } else if (window.idleTimer && typeof window.idleTimer.detenerIdleTimer === 'function') {
+        window.idleTimer.detenerIdleTimer();
+      }
       localStorage.removeItem('psicolau_token');
       window.location.href = '/panel/index.html';
     });

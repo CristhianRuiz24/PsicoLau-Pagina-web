@@ -1,8 +1,14 @@
 // panel/js/agenda/form/autocomplete.js
 // RF-05: Autocompletado inteligente de pacientes, detección de tarifas, Zoom, colores y cálculo de terapia grupal
 
-import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.02';
-import { parsearTelefono } from '../utils/phone.js?v=1.02';
+import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.03';
+import { parsearTelefono } from '../utils/phone.js?v=1.03';
+
+function obtenerTarifaBaseConsulta() {
+  return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
+    ? window.getTarifaBaseConsulta()
+    : 500;
+}
 
 let datosAutocompletados = null;
 
@@ -44,7 +50,7 @@ function limpiarCamposPorDefecto(tipoRegistro) {
       renderSwatches('#6366f1');
     }
   } else {
-    if (montoEl) montoEl.value = '500';
+    if (montoEl) montoEl.value = String(obtenerTarifaBaseConsulta());
     const colorSiguiente = obtenerSiguienteColorDisponible();
     if (colorInput) {
       colorInput.value = colorSiguiente;
@@ -292,7 +298,7 @@ export function manejarInputNombrePaciente(valor) {
 
       const montoEl = document.getElementById('nc_monto');
       if (montoEl && datosAutocompletados.monto !== null && montoEl.value === datosAutocompletados.monto) {
-        montoEl.value = (tipoRegistro === 'EVALUACION') ? '4000' : '500';
+        montoEl.value = (tipoRegistro === 'EVALUACION') ? '4000' : String(obtenerTarifaBaseConsulta());
       }
 
       const colorInput = document.getElementById('nc_color');

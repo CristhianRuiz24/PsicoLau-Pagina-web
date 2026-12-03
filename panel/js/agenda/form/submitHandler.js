@@ -1,9 +1,15 @@
 // panel/js/agenda/form/submitHandler.js
 // RF-01 a RF-08 (Spec 018): Módulo ESM para validación, procesamiento y persistencia del formulario de citas
 
-import { guardarColorPersonalizado } from '../utils/colors.js?v=1.02';
-import { cerrarModal } from './modal.js?v=1.02';
-import { detectarCitasFuturasEnMemoria, pedirAlcanceSerie } from '../actions/citaState.js?v=1.02';
+import { guardarColorPersonalizado } from '../utils/colors.js?v=1.03';
+import { cerrarModal } from './modal.js?v=1.03';
+import { detectarCitasFuturasEnMemoria, pedirAlcanceSerie } from '../actions/citaState.js?v=1.03';
+
+function obtenerTarifaBaseConsulta() {
+  return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
+    ? window.getTarifaBaseConsulta()
+    : 500;
+}
 
 /**
  * Procesa el envío del formulario de creación y edición de citas (#formNuevaCita).
@@ -107,7 +113,7 @@ export async function procesarSubmitCita(e) {
   }
 
   const montoVal = document.getElementById('nc_monto')?.value;
-  let montoFinal = (tipoEfectivo === 'EVALUACION') ? 4000 : 500;
+  let montoFinal = (tipoEfectivo === 'EVALUACION') ? 4000 : obtenerTarifaBaseConsulta();
   if (tipoEfectivo === 'BLOQUEO') {
     montoFinal = 0;
   } else if (montoVal !== undefined && montoVal !== null && montoVal !== '') {

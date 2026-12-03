@@ -35,6 +35,14 @@
           <input type="text" id="dp_enlace" placeholder="Ej: paypal.me/PsicoLau o https://buy.stripe.com/..." style="width: 100%;">
         </div>
 
+        <div class="form-group">
+          <label for="dp_tarifa_base"><i class="fa-solid fa-dollar-sign" style="color: var(--turquesa); margin-right: 4px;"></i> Tarifa Base de Consulta Individual (MXN)</label>
+          <input type="number" id="dp_tarifa_base" min="1" step="any" placeholder="500" style="width: 100%;">
+          <small style="color: #64748b; font-size: 0.75rem; display: block; margin-top: 0.35rem; line-height: 1.35;">
+            Aplica solo al agendar pacientes nuevos o citas sin tarifa previa; respeta tarifas ya guardadas y tarifas particulares de pacientes recurrentes.
+          </small>
+        </div>
+
         <div style="display: flex; gap: 0.8rem; margin-top: 1.2rem;">
           <button type="submit" class="btn" style="flex: 1.5;"><i class="fa-solid fa-floppy-disk" style="margin-right: 4px;"></i> Guardar Datos de Cobro</button>
           <button type="button" class="btn" style="flex: 1; background: var(--gris-calido);" onclick="cerrarModalDatosPago()">Cancelar</button>

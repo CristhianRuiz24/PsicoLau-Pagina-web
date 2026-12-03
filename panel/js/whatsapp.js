@@ -1,5 +1,11 @@
 // --- Módulo de Integración con WhatsApp y Comunicación con Pacientes ---
 
+function obtenerTarifaBaseConsulta() {
+  return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
+    ? window.getTarifaBaseConsulta()
+    : 500;
+}
+
 // Actualizar placeholder y comportamiento al cambiar el prefijo de país
 window.actualizarPlaceholderTelefono = function(prefijo) {
   const telInput = document.getElementById('nc_telefono');
@@ -95,9 +101,10 @@ window.enviarWhatsAppCobro = function(id, e) {
   const horaLimpia = horaTexto.endsWith('.') ? horaTexto.slice(0, -1) : horaTexto;
 
   const datosPago = getDatosPago();
+  const tarifaBase = obtenerTarifaBaseConsulta();
   const montoCita = (cita.monto !== undefined && cita.monto !== null) 
     ? cita.monto 
-    : (cita.paciente && cita.paciente.tarifaDefecto !== undefined && cita.paciente.tarifaDefecto !== null ? cita.paciente.tarifaDefecto : (esEvaluacion ? 4000 : 500));
+    : (cita.paciente && cita.paciente.tarifaDefecto !== undefined && cita.paciente.tarifaDefecto !== null ? cita.paciente.tarifaDefecto : (esEvaluacion ? 4000 : tarifaBase));
 
   let bloqueDatos = '';
   if (datosPago.banco || datosPago.clabe || datosPago.titular || (montoCita !== null && montoCita > 0)) {

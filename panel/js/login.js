@@ -4,7 +4,7 @@ import {
   sanitizarMensajeError as sanitizarHelper,
   renderizarErrorConReintento as renderizarHelper,
   limpiarError as limpiarHelper
-} from './errorHelper.js?v=1.02';
+} from './errorHelper.js?v=1.03';
 
 // Fallbacks defensivos si se ejecuta en contextos donde los helpers provengan de window
 const sanitizar = typeof sanitizarHelper === 'function'
@@ -41,6 +41,43 @@ function obtenerApiUrl() {
   return '/api';
 }
 
+function restablecerEstiloError(el) {
+  if (!el || !el.style) return;
+  el.style.backgroundColor = '';
+  el.style.color = '';
+  el.style.borderColor = '';
+}
+
+/**
+ * Muestra el aviso informativo de cierre de sesión por inactividad si existe en sessionStorage.
+ * Limpia la clave tras leerla e inyecta el mensaje con textContent sin botón de reintento.
+ * @returns {boolean} true si se mostró un aviso de inactividad.
+ */
+export function mostrarAvisoInactividadSiExiste() {
+  if (typeof document === 'undefined' || typeof sessionStorage === 'undefined') return false;
+
+  let mensaje = null;
+  try {
+    mensaje = sessionStorage.getItem('psicolau_mensaje_inactividad');
+    if (!mensaje || !String(mensaje).trim()) return false;
+    sessionStorage.removeItem('psicolau_mensaje_inactividad');
+  } catch {
+    return false;
+  }
+
+  const errorMsg = document.getElementById('errorMessage');
+  if (!errorMsg) return false;
+
+  errorMsg.textContent = String(mensaje).trim();
+  if (errorMsg.style) {
+    errorMsg.style.backgroundColor = '#fef3c7';
+    errorMsg.style.color = '#92400e';
+    errorMsg.style.borderColor = '#fde68a';
+    errorMsg.style.display = 'block';
+  }
+  return true;
+}
+
 /**
  * Renderiza un mensaje de error en el contenedor objetivo utilizando el helper
  * con botón de reintento interactivo, o mediante fallback si el helper no está disponible.
@@ -55,6 +92,7 @@ function mostrarErrorLogin(contenedor, error, onRetry) {
     : contenedor;
 
   if (!el) return;
+  restablecerEstiloError(el);
 
   if (typeof renderizarConReintento === 'function') {
     renderizarConReintento(el, error, onRetry);
@@ -90,6 +128,7 @@ export async function ejecutarLogin(e) {
 
   // Limpiar cualquier mensaje de error previo antes de reenviar
   if (errorMsg) {
+    restablecerEstiloError(errorMsg);
     if (typeof limpiar === 'function') {
       limpiar(errorMsg);
     } else {
@@ -192,6 +231,8 @@ export async function ejecutarLogin(e) {
 export function inicializarLogin() {
   if (typeof document === 'undefined') return;
 
+  mostrarAvisoInactividadSiExiste();
+
   const form = document.getElementById('loginForm');
   if (!form) return;
 
@@ -216,4 +257,5 @@ if (typeof document !== 'undefined') {
 if (typeof window !== 'undefined') {
   window.inicializarLogin = inicializarLogin;
   window.ejecutarLogin = ejecutarLogin;
+  window.mostrarAvisoInactividadSiExiste = mostrarAvisoInactividadSiExiste;
 }

@@ -1,10 +1,10 @@
 // panel/js/expedientes/ui/detalleSesion.js
 // RF-14: Vista cómoda y ampliada de sesión individual, edición in-situ, impresión PDF y descarga .txt
 
-import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.02';
-import { escapeHtmlText, renderListaNotasExpediente } from '../render/notasList.js?v=1.02';
-import { getPacienteActivoExpediente, getNotasCacheExpediente } from '../paciente.js?v=1.02';
-import { asegurarModal } from '../../agenda/utils/modalLoader.js?v=1.02';
+import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.03';
+import { escapeHtmlText, renderListaNotasExpediente } from '../render/notasList.js?v=1.03';
+import { getPacienteActivoExpediente, getNotasCacheExpediente } from '../paciente.js?v=1.03';
+import { asegurarModal } from '../../agenda/utils/modalLoader.js?v=1.03';
 
 let notaActivaDetalleId = null;
 let esDetalleMaximizado = false;

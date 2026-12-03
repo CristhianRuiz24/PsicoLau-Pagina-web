@@ -172,6 +172,7 @@
   .card-quick-actions-bar .card-btn {
     flex: 1 1 0;
     min-width: 0;
+    min-height: 32px;
     padding: 4px 0;
     font-size: 0.84rem;
   }
@@ -183,12 +184,24 @@
   .btn-check-completada,
   .btn-check-cancelada,
   .btn-cancel-quick {
+    position: relative;
     min-width: 26px !important;
     min-height: 26px !important;
     font-size: 0.92rem !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
+  }
+  .mini-pay-btn {
+    position: relative;
+  }
+  .btn-check-completada::after,
+  .btn-check-cancelada::after,
+  .btn-cancel-quick::after,
+  .mini-pay-btn::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
   }
 
   /* Selector de Estado de Cita en Móvil */

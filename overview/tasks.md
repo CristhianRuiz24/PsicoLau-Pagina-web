@@ -7,7 +7,14 @@
 ## En Progreso
 *Ninguna.*
 
-## Completadas Recientemente (Ventana Activa: Specs 020 a 026)
+## Completadas Recientemente (Ventana Activa: Specs 020 a 027)
+
+- [x] **[Spec 027: Ergonomía y UX Clínica (Ola 2)](../specs/027-ergonomia-ux-clinica/spec.md)** (2026-12-02):
+  - **T1**: Creados `panel/js/utils/toastManager.js` (DOM seguro vía `textContent`) y `panel/css/components/toasts.css`; implementada cancelación diferida `5` s con botón **«Deshacer»** (`Map` por `citaId`) y erradicados los 2 `window.confirm` restantes en `citaState.js`.
+  - **T2**: Creado `panel/js/utils/idleTimer.js` (`90` min / aviso a `89` min, `psicolau_token`), conectado en `agenda/index.js` y aviso en `login.js`.
+  - **T3**: Ampliados *tap targets* táctiles (`::after`) + `.has-scroll-right` en móvil, auto-scroll a `.today-header`, y modo enfoque (`irAFechaDeCita` + `desactivarModoEnfoque`) desde buscador global (`app.js`).
+  - **T4**: Añadido `#dp_tarifa_base` en `modal-datos-pago.html`, `getTarifaBaseConsulta()` en `config.js` respetando jerarquía estricta (`cita.monto` > `tarifaDefecto` > `4000` > `getTarifaBaseConsulta()`), y `?v=1.03` uniforme (`49` archivos / `112` refs).
+  - **T5**: Creada `backend/scripts/testErgonomiaUxSpec027.js` (`11/11` PASS, `ASR = 0%`), validaciones dinámicas de versión en Spec 026/027 y dictamen **`✅ APROBADO`** de `auditor-calidad`.
 
 - [x] **[Spec 026: Formulario de Contacto Asistido por WhatsApp (Sin Envío por Correo)](../specs/026-formulario-contacto-whatsapp/spec.md)** (2026-12-02):
   - **T1**: Eliminados `#email` y `#phone` de `contacto.html`, conservados `#name`, `#reason` (5 opciones clínicas), `#mensaje` y `#privacyCheck` (LFPDPPP) con subtítulo orientador y `#btnSubmitContact` en `.btn` (`#1E94A8` + SVG WhatsApp); migrado `js/main.js` a `https://wa.me/5216633641973?text=...` con `window.open(..., 'noopener,noreferrer')` y confirmación segura mediante `createElement`/`textContent` (cero `innerHTML`), más cache-busting uniforme `?v=1.02`.
@@ -50,4 +57,4 @@
   - Helper `debeOmitirRateLimit` en `backend/src/utils/rateLimitHelpers.js` y puerto aislado `3099` en `runTests.js`.
 
 ## Bloqueos Ambientales
-- **Base de datos de desarrollo de Supabase inalcanzable** (`FATAL: ENOTFOUND tenant/user postgres.pkkpizbuizxwswizisvu not found`): afecta únicamente a los scripts de prueba que requieren conexión viva a PostgreSQL Dev (proyecto pausado o cambio de host en Supabase).
+*Ninguno (Base de datos de desarrollo Supabase reactivada el 2026-12-02; 110/110 pruebas aprobadas).*

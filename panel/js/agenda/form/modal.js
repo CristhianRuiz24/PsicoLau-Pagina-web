@@ -1,9 +1,15 @@
 // panel/js/agenda/form/modal.js
 // RF-04: Control del modal de Agendar / Editar Cita, tipos de registro, campos condicionales y recurrencias
 
-import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.02';
-import { actualizarDatalistPacientes, calcularTotalGrupal, limpiarEstadoAutocompletado } from './autocomplete.js?v=1.02';
-import { asegurarModal } from '../utils/modalLoader.js?v=1.02';
+import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.03';
+import { actualizarDatalistPacientes, calcularTotalGrupal, limpiarEstadoAutocompletado } from './autocomplete.js?v=1.03';
+import { asegurarModal } from '../utils/modalLoader.js?v=1.03';
+
+function obtenerTarifaBaseConsulta() {
+  return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
+    ? window.getTarifaBaseConsulta()
+    : 500;
+}
 
 export async function mostrarModalDirecto() {
   await asegurarModal('modalNuevaCita', '/panel/partials/modals/modal-nueva-cita.html');
@@ -167,7 +173,7 @@ export function seleccionarTipoRegistro(tipo) {
       }
       if (cuotaInput && partInput && cuotaInput.value && partInput.value) {
         calcularTotalGrupal();
-      } else if (inputMonto && (inputMonto.value === '500' || inputMonto.value === '4000')) {
+      } else if (inputMonto && (inputMonto.value === '500' || inputMonto.value === String(obtenerTarifaBaseConsulta()) || inputMonto.value === '4000')) {
         inputMonto.value = '0';
       }
     } else {
@@ -197,7 +203,7 @@ export function seleccionarTipoRegistro(tipo) {
       const repInput = document.getElementById('nc_repeticiones');
       if (repInput) repInput.value = '4';
       if (inputMonto && (inputMonto.value === '4000' || inputMonto.value === '0' || !inputMonto.value)) {
-        inputMonto.value = '500';
+        inputMonto.value = String(obtenerTarifaBaseConsulta());
       }
     } else {
       const colorExistente = document.getElementById('nc_color')?.value || '#3EB8CC';
@@ -228,7 +234,7 @@ export async function abrirModal(fecha = null, hora = null) {
   if (idInput) idInput.value = '';
 
   const montoInput = document.getElementById('nc_monto');
-  if (montoInput) montoInput.value = '500';
+  if (montoInput) montoInput.value = String(obtenerTarifaBaseConsulta());
 
   const cuotaInput = document.getElementById('nc_cuota_persona');
   if (cuotaInput) cuotaInput.value = '150';

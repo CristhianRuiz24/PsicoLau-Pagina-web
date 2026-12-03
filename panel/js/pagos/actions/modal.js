@@ -1,9 +1,9 @@
 // --- Apertura, Cierre y Manejo de Modales de Pagos, Auditoría y Reportes ---
 
-import { renderAuditoriaPagos } from '../render/auditoria.js?v=1.02';
-import { renderReporteMensual } from '../render/reporte.js?v=1.02';
-import { actualizarSelectorAnios, getMesReporte } from '../utils/periodo.js?v=1.02';
-import { asegurarModal } from '../../agenda/utils/modalLoader.js?v=1.02';
+import { renderAuditoriaPagos } from '../render/auditoria.js?v=1.03';
+import { renderReporteMensual } from '../render/reporte.js?v=1.03';
+import { actualizarSelectorAnios, getMesReporte } from '../utils/periodo.js?v=1.03';
+import { asegurarModal } from '../../agenda/utils/modalLoader.js?v=1.03';
 
 /**
  * Abre el modal de configuración de datos de pago bancarios
@@ -18,6 +18,13 @@ export async function abrirModalDatosPago() {
   const t = document.getElementById('dp_titular'); if (t) t.value = datos.titular || '';
   const c = document.getElementById('dp_clabe'); if (c) c.value = datos.clabe || '';
   const e = document.getElementById('dp_enlace'); if (e) e.value = datos.enlace || '';
+  const tb = document.getElementById('dp_tarifa_base');
+  if (tb) {
+    const tarifaActual = (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
+      ? window.getTarifaBaseConsulta()
+      : (Number.isFinite(Number(datos.tarifaBase)) && Number(datos.tarifaBase) > 0 ? Number(datos.tarifaBase) : 500);
+    tb.value = String(tarifaActual);
+  }
 
   const modal = document.getElementById('modalDatosPago');
   if (modal) modal.style.display = 'flex';
@@ -37,15 +44,27 @@ export function cerrarModalDatosPago() {
  */
 export function guardarDatosPago(e) {
   if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  const tarifaRaw = document.getElementById('dp_tarifa_base')?.value;
+  const tarifaParsed = Number(tarifaRaw);
+  const tarifaBase = (tarifaRaw !== undefined && tarifaRaw !== null && String(tarifaRaw).trim() !== '' && Number.isFinite(tarifaParsed) && tarifaParsed > 0)
+    ? tarifaParsed
+    : 500;
+
   const datos = {
     banco: document.getElementById('dp_banco')?.value.trim() || '',
     titular: document.getElementById('dp_titular')?.value.trim() || '',
     clabe: document.getElementById('dp_clabe')?.value.trim() || '',
-    enlace: document.getElementById('dp_enlace')?.value.trim() || ''
+    enlace: document.getElementById('dp_enlace')?.value.trim() || '',
+    tarifaBase
   };
   localStorage.setItem('psicolau_datos_pago', JSON.stringify(datos));
+  localStorage.setItem('psicolau_tarifa_base', String(tarifaBase));
   cerrarModalDatosPago();
-  alert('✅ Datos de cobro guardados correctamente.');
+  if (typeof window !== 'undefined' && window.toast?.success) {
+    window.toast.success('Datos de cobro y tarifa base guardados.');
+  } else {
+    alert('✅ Datos de cobro y tarifa base guardados correctamente.');
+  }
 }
 
 /**
