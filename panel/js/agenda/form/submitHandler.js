@@ -1,9 +1,9 @@
 // panel/js/agenda/form/submitHandler.js
 // RF-01 a RF-08 (Spec 018): Módulo ESM para validación, procesamiento y persistencia del formulario de citas
 
-import { guardarColorPersonalizado } from '../utils/colors.js?v=1.03';
-import { cerrarModal } from './modal.js?v=1.03';
-import { detectarCitasFuturasEnMemoria, pedirAlcanceSerie } from '../actions/citaState.js?v=1.03';
+import { guardarColorPersonalizado } from '../utils/colors.js?v=1.04';
+import { cerrarModal } from './modal.js?v=1.04';
+import { detectarCitasFuturasEnMemoria, pedirAlcanceSerie } from '../actions/citaState.js?v=1.04';
 
 function obtenerTarifaBaseConsulta() {
   return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
@@ -76,13 +76,15 @@ export async function procesarSubmitCita(e) {
 
   if (tipoEfectivo === 'BLOQUEO') {
     nombre = `[BLOQUEO] ${nombre}`;
-    notas = `[BLOQUEO] ${notas}`.trim();
   } else if (tipoEfectivo === 'GRUPAL') {
     nombre = `[GRUPAL] ${nombre}`;
-    notas = `[GRUPAL] ${notas}`.trim();
-  } else if (tipoEfectivo === 'EVALUACION') {
-    notas = `[EVALUACION] ${notas}`.trim();
   }
+
+  const categoriaEstructural = tipoEfectivo === 'BLOQUEO'
+    ? '[BLOQUEO]'
+    : (tipoEfectivo === 'GRUPAL'
+      ? '[GRUPAL]'
+      : (tipoEfectivo === 'EVALUACION' ? '[EVALUACION]' : null));
 
   const prefijo = document.getElementById('nc_prefijo')?.value || '';
   const telInput = (document.getElementById('nc_telefono')?.value || '').trim();
@@ -137,7 +139,7 @@ export async function procesarSubmitCita(e) {
     telefono: telefonoFinal,
     enlaceZoom: enlaceZoomVal,
     fechaHora: fechaHora,
-    categoria: notas,
+    categoria: categoriaEstructural,
     notas: notas,
     color: document.getElementById('nc_color')?.value || '#3EB8CC',
     monto: montoFinal

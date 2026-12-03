@@ -1,13 +1,14 @@
 // panel/js/agenda/actions/citaState.js
 // RF-06: Gestión de estados de cita (completar, cancelar, reactivar), Zoom, WhatsApp, edición y eliminación (individual y series)
 
-import { renderSwatches } from '../utils/colors.js?v=1.03';
-import { parsearTelefono } from '../utils/phone.js?v=1.03';
-import { renderEasyTable } from '../render/weeklyTable.js?v=1.03';
-import { abrirModal, cerrarModal, mostrarModalDirecto, seleccionarTipoRegistro, seleccionarEstadoModal, setModoFormulario } from '../form/modal.js?v=1.03';
-import { actualizarDatalistPacientes } from '../form/autocomplete.js?v=1.03';
-import { asegurarModal } from '../utils/modalLoader.js?v=1.03';
-import { mostrarToast } from '../../utils/toastManager.js?v=1.03';
+import { renderSwatches } from '../utils/colors.js?v=1.04';
+import { parsearTelefono } from '../utils/phone.js?v=1.04';
+import { obtenerNotasVisiblesCita } from '../utils/citaNotes.js?v=1.04';
+import { renderEasyTable } from '../render/weeklyTable.js?v=1.04';
+import { abrirModal, cerrarModal, mostrarModalDirecto, seleccionarTipoRegistro, seleccionarEstadoModal, setModoFormulario } from '../form/modal.js?v=1.04';
+import { actualizarDatalistPacientes } from '../form/autocomplete.js?v=1.04';
+import { asegurarModal } from '../utils/modalLoader.js?v=1.04';
+import { mostrarToast } from '../../utils/toastManager.js?v=1.04';
 
 function obtenerTarifaBaseConsulta() {
   return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
@@ -286,7 +287,8 @@ export async function editarCita(id) {
         badgeSerieHtml = `<span id="badgeSerieRecurrente" class="badge-tipo-info info-serie" title="Cita vinculada a una serie recurrente"><i class="fa-solid fa-repeat"></i> Serie recurrente</span>`;
       }
     } else {
-      const matchSesion = (cita.categoria || '').match(/\(Sesión\s+(\d+)\/(\d+)\)/i);
+      const textoSerie = `${obtenerNotasVisiblesCita(cita)} ${cita.categoria || ''}`;
+      const matchSesion = textoSerie.match(/\(Sesión\s+(\d+)\/(\d+)\)/i);
       if (matchSesion) {
         badgeSerieHtml = `<span id="badgeSerieRecurrente" class="badge-tipo-info info-serie" title="Cita vinculada a una serie recurrente"><i class="fa-solid fa-repeat"></i> Serie recurrente (Sesión ${matchSesion[1]} de ${matchSesion[2]})</span>`;
       }
@@ -358,8 +360,7 @@ export async function editarCita(id) {
     badge.style.display = (!esBloqueo && !esGrupal) ? 'inline-flex' : 'none';
   }
 
-  const notasLimpias = (cita.categoria || '')
-    .replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '')
+  const notasLimpias = obtenerNotasVisiblesCita(cita)
     .replace(/\(Sesión\s+\d+\/\d+\)/i, '')
     .replace(/·\s*$/, '')
     .trim();
@@ -462,7 +463,7 @@ export async function revisarCitaCancelada(id) {
   }
 
   const notasEl = document.getElementById('nc_notas');
-  if (notasEl) notasEl.value = (cita.categoria || '').replace('[BLOQUEO]', '').trim();
+  if (notasEl) notasEl.value = obtenerNotasVisiblesCita(cita);
 
   if (cita.fechaHora) {
     const d = new Date(cita.fechaHora);
@@ -563,7 +564,8 @@ export function detectarCitasFuturasEnMemoria(cita) {
     );
   }
 
-  const match = (cita.categoria || '').match(/\(Sesión\s+(\d+)\/(\d+)\)/i);
+  const textoSerie = `${obtenerNotasVisiblesCita(cita)} ${cita.categoria || ''}`;
+  const match = textoSerie.match(/\(Sesión\s+(\d+)\/(\d+)\)/i);
   if (match && cita.pacienteId) {
     const totalSerie = parseInt(match[2], 10);
     const sesionActual = parseInt(match[1], 10);
@@ -574,7 +576,7 @@ export function detectarCitasFuturasEnMemoria(cita) {
         c.id !== cita.id &&
         new Date(c.fechaHora).getTime() >= fechaCitaTime &&
         c.estado_cita !== 'CANCELADA' &&
-        regex.test(c.categoria || '')
+        regex.test(`${obtenerNotasVisiblesCita(c)} ${c.categoria || ''}`)
       );
     }
   }

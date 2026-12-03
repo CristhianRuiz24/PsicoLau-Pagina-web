@@ -1,11 +1,11 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 require('dotenv').config();
-const jwt = require('jsonwebtoken');
 const prisma = require('../src/config/db');
+const { obtenerTokenPruebaAdmin } = require('./helpers/testAuthHelper');
 
 test('Eliminación de paciente vía HTTP DELETE /api/pacientes/:id', async () => {
-  const token = jwt.sign({ id: 1, email: 'admin@psicolau.com' }, process.env.JWT_SECRET || 'secret', { expiresIn: '1h' });
+  const token = await obtenerTokenPruebaAdmin({ expiresIn: '1h' });
   const PORT = process.env.PORT || 3001;
 
   // 1. Crear un paciente de prueba para ser eliminado

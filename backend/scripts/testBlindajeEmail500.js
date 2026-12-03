@@ -9,14 +9,14 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 require('dotenv').config();
-const jwt = require('jsonwebtoken');
 const prisma = require('../src/config/db');
+const { obtenerTokenPruebaAdmin } = require('./helpers/testAuthHelper');
 
 test('Blindaje contra error 500 por colisión de correo en edición de citas', async () => {
   console.log('🧪 Iniciando pruebas de blindaje contra error 500 por colisión de correo...\n');
 
   const PORT = process.env.PORT || 3001;
-  const token = jwt.sign({ id: 1, email: 'test@psicolau.com' }, process.env.JWT_SECRET || 'secret123456789012345');
+  const token = await obtenerTokenPruebaAdmin();
   const authHeader = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`

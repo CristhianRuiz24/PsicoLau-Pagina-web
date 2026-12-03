@@ -1,6 +1,7 @@
 const prisma = require('../config/db');
 const { parseId, crearCitaAdminSchema, editarCitaAdminSchema } = require('../utils/validators');
-const { cifrarPaciente, descifrarPaciente } = require('../utils/crypto');
+const { cifrarPaciente, cifrarCita, descifrarCita } = require('../utils/crypto');
+const { registrarAuditoria } = require('../utils/auditLogger');
 const {
   parseMontoValido,
   normalizarNombresYCategorias,
@@ -38,10 +39,15 @@ const obtenerCitas = async (req, res) => {
     }
   });
 
-  const citasDescifradas = citas.map(c => ({
-    ...c,
-    paciente: c.paciente ? descifrarPaciente(c.paciente) : null
-  }));
+  const citasDescifradas = citas.map(c => descifrarCita(c));
+
+  await registrarAuditoria({
+    usuarioId: req.usuario?.id ?? null,
+    accion: 'LECTURA_AGENDA',
+    recurso: 'Cita',
+    req,
+    detalles: { totalCitas: citasDescifradas.length }
+  });
 
   res.json({ success: true, data: citasDescifradas });
 };
@@ -61,10 +67,11 @@ const actualizarEstadoCita = async (req, res) => {
 
   const citaActualizada = await prisma.cita.update({
     where: { id: citaId },
-    data: { estado_cita }
+    data: { estado_cita },
+    include: { paciente: true }
   });
 
-  res.json({ success: true, message: 'Estado de cita actualizado', data: citaActualizada });
+  res.json({ success: true, message: 'Estado de cita actualizado', data: descifrarCita(citaActualizada) });
 };
 
 // Actualizar estado de pago (Pendiente, Pagado)
@@ -82,10 +89,11 @@ const actualizarEstadoPago = async (req, res) => {
 
   const citaActualizada = await prisma.cita.update({
     where: { id: citaId },
-    data: { estado_pago }
+    data: { estado_pago },
+    include: { paciente: true }
   });
 
-  res.json({ success: true, message: 'Estado de pago actualizado', data: citaActualizada });
+  res.json({ success: true, message: 'Estado de pago actualizado', data: descifrarCita(citaActualizada) });
 };
 
 // Crear cita manualmente desde el panel (con soporte para citas recurrentes)
@@ -111,11 +119,31 @@ const crearCita = async (req, res) => {
   const telefonoLimpio = telefono ? telefono.trim() : null;
   const enlaceZoomLimpio = enlaceZoom !== undefined ? (enlaceZoom ? enlaceZoom.trim() : null) : undefined;
 
-  const esBloqueo = (nombreLimpio && nombreLimpio.startsWith('[BLOQUEO]')) || (notas && notas.startsWith('[BLOQUEO]')) || (categoria && categoria.startsWith('[BLOQUEO]'));
-  const esGrupal = (nombreLimpio && nombreLimpio.startsWith('[GRUPAL]')) || (notas && notas.startsWith('[GRUPAL]')) || (categoria && categoria.startsWith('[GRUPAL]'));
+  const esBloqueo = (nombreLimpio && /^\[BLOQUEO\]/i.test(nombreLimpio))
+    || (notas && /^\[BLOQUEO\]/i.test(notas.trim()))
+    || (categoria && /^\[BLOQUEO\]/i.test(categoria.trim()));
+  const esGrupal = !esBloqueo && (
+    (nombreLimpio && /^\[GRUPAL\]/i.test(nombreLimpio))
+    || (notas && /^\[GRUPAL\]/i.test(notas.trim()))
+    || (categoria && /^\[GRUPAL\]/i.test(categoria.trim()))
+  );
+  const esEvaluacion = !esBloqueo && !esGrupal && (
+    (nombreLimpio && /^\[EVALUACION\]/i.test(nombreLimpio))
+    || (notas && /^\[EVALUACION\]/i.test(notas.trim()))
+    || (categoria && /^\[EVALUACION\]/i.test(categoria.trim()))
+  );
+
+  const { nombreFinal, categoriaEstructural, notasLimpias } = normalizarNombresYCategorias({
+    nombre: nombreLimpio,
+    notas,
+    categoria,
+    eraBloqueo: esBloqueo,
+    eraGrupal: esGrupal,
+    eraEvaluacion: esEvaluacion
+  });
 
   const paciente = await buscarOCrearPacienteParaCita(prisma, {
-    nombreLimpio,
+    nombreLimpio: nombreFinal || nombreLimpio,
     emailLimpio,
     telefonoLimpio,
     enlaceZoomLimpio,
@@ -137,29 +165,26 @@ const crearCita = async (req, res) => {
     const fechaSesion = new Date(fechaBase);
     fechaSesion.setDate(fechaBase.getDate() + (i * diasSalto));
 
-    const notaSesion = notas || categoria || null;
+    const datosCita = cifrarCita({
+      pacienteId: paciente.id,
+      fechaHora: fechaSesion,
+      categoria: categoriaEstructural,
+      notas: notasLimpias,
+      color: color || '#3EB8CC',
+      monto: montoFinal,
+      serieId: serieId
+    });
 
     operacionesCitas.push(
       prisma.cita.create({
-        data: {
-          pacienteId: paciente.id,
-          fechaHora: fechaSesion,
-          categoria: notaSesion,
-          color: color || '#3EB8CC',
-          monto: montoFinal,
-          serieId: serieId
-        },
+        data: datosCita,
         include: { paciente: true }
       })
     );
   }
 
   const citasCreadasDb = await prisma.$transaction(operacionesCitas);
-
-  const citasCreadas = citasCreadasDb.map(cita => ({
-    ...cita,
-    paciente: cita.paciente ? descifrarPaciente(cita.paciente) : null
-  }));
+  const citasCreadas = citasCreadasDb.map(cita => descifrarCita(cita));
 
   res.status(201).json({ 
     success: true, 
@@ -212,10 +237,7 @@ const cancelarCita = async (req, res) => {
   res.json({ 
     success: true, 
     message: 'Cita cancelada correctamente', 
-    data: {
-      ...citaActualizada,
-      paciente: citaActualizada.paciente ? descifrarPaciente(citaActualizada.paciente) : null
-    }
+    data: descifrarCita(citaActualizada)
   });
 };
 
@@ -290,6 +312,33 @@ const eliminarCita = async (req, res) => {
   res.json({ success: true, message: 'Cita eliminada permanentemente' });
 };
 
+const construirUpdatePacienteCita = ({
+  nombreFinal,
+  telefono,
+  email,
+  emailFinal,
+  enlaceZoom,
+  montoValido,
+  eraBloqueo,
+  eraGrupal
+}) => {
+  const tieneCambio = Boolean(nombreFinal)
+    || telefono !== undefined
+    || email !== undefined
+    || enlaceZoom !== undefined
+    || (montoValido !== null && !eraBloqueo && !eraGrupal);
+
+  if (!tieneCambio) return null;
+
+  return cifrarPaciente({
+    ...(nombreFinal && { nombre: nombreFinal }),
+    ...(telefono !== undefined && { telefono: (eraBloqueo || eraGrupal) ? '' : (telefono ? telefono.trim() : '') }),
+    ...(email !== undefined && { email: emailFinal }),
+    ...(enlaceZoom !== undefined && { enlaceZoom: eraBloqueo ? null : (enlaceZoom ? enlaceZoom.trim() : null) }),
+    ...(montoValido !== null && !eraBloqueo && !eraGrupal && { tarifaDefecto: montoValido })
+  });
+};
+
 // Actualizar cita completa (editar datos del paciente, fecha/hora, notas, color, monto y propagación en serie)
 const editarCita = async (req, res) => {
   const citaId = parseId(req.params.id);
@@ -311,20 +360,25 @@ const editarCita = async (req, res) => {
     return res.status(404).json({ success: false, message: 'Cita no encontrada' });
   }
 
-  const eraBloqueo = (citaExistente.categoria && citaExistente.categoria.startsWith('[BLOQUEO]')) || (citaExistente.paciente && citaExistente.paciente.nombre.startsWith('[BLOQUEO]'));
-  const eraGrupal = (citaExistente.categoria && citaExistente.categoria.startsWith('[GRUPAL]')) || (citaExistente.paciente && citaExistente.paciente.nombre.startsWith('[GRUPAL]'));
-  const eraEvaluacion = (citaExistente.categoria && citaExistente.categoria.startsWith('[EVALUACION]')) || (citaExistente.paciente && citaExistente.paciente.nombre.startsWith('[EVALUACION]'));
+  const citaExistenteDesc = descifrarCita(citaExistente);
+  const catExistenteUpper = (citaExistenteDesc.categoria || '').trim().toUpperCase();
+  const nomExistenteUpper = (citaExistenteDesc.paciente?.nombre || '').trim().toUpperCase();
+
+  const eraBloqueo = catExistenteUpper.startsWith('[BLOQUEO]') || nomExistenteUpper.startsWith('[BLOQUEO]');
+  const eraGrupal = !eraBloqueo && (catExistenteUpper.startsWith('[GRUPAL]') || nomExistenteUpper.startsWith('[GRUPAL]'));
+  const eraEvaluacion = !eraBloqueo && !eraGrupal && (catExistenteUpper.startsWith('[EVALUACION]') || nomExistenteUpper.startsWith('[EVALUACION]'));
 
   const montoValido = parseMontoValido(monto);
 
-  const { nombreFinal, categoriaFinal } = normalizarNombresYCategorias({
+  const { nombreFinal, categoriaEstructural, notasLimpias } = normalizarNombresYCategorias({
     nombre,
     notas,
     categoria,
     eraBloqueo,
     eraGrupal,
     eraEvaluacion,
-    categoriaExistente: citaExistente.categoria
+    categoriaExistente: citaExistenteDesc.categoria,
+    notasExistentes: citaExistenteDesc.notas
   });
 
   // Validar unicidad de correo si se proporciona uno nuevo para el paciente
@@ -333,12 +387,35 @@ const editarCita = async (req, res) => {
     eraGrupal,
     email,
     emailLimpio,
-    pacienteActual: citaExistente.paciente
+    pacienteActual: citaExistenteDesc.paciente
   });
 
   if (errorEmail) {
     return res.status(400).json({ success: false, message: errorEmail });
   }
+
+  const updatePacienteData = construirUpdatePacienteCita({
+    nombreFinal,
+    telefono,
+    email,
+    emailFinal,
+    enlaceZoom,
+    montoValido,
+    eraBloqueo,
+    eraGrupal
+  });
+
+  const datosCitaBase = cifrarCita({
+    ...(fechaHora && { fechaHora: new Date(fechaHora) }),
+    categoria: categoriaEstructural,
+    notas: notasLimpias,
+    ...(color && { color }),
+    ...(montoValido !== null && { monto: montoValido }),
+    ...(estado_cita && { estado_cita }),
+    ...(estado_pago && { estado_pago })
+  });
+
+  const seEditoNotasOCategoria = notas !== undefined || categoria !== undefined;
 
   // 1. Si el alcance es ESTA_Y_SIGUIENTES: ejecutar propagación en serie con transacción atómica
   if (alcance === 'ESTA_Y_SIGUIENTES') {
@@ -349,35 +426,20 @@ const editarCita = async (req, res) => {
       deltaMs = nuevaFechaMs - fechaOrigMs;
     }
 
-    const citasFuturas = await obtenerCitasFuturasDeSerie(citaExistente, prisma);
+    const citasFuturas = await obtenerCitasFuturasDeSerie(citaExistenteDesc, prisma);
 
     const resultado = await prisma.$transaction(async (tx) => {
-      // Actualizar datos del paciente
-      if (nombreFinal || telefono !== undefined || email !== undefined || enlaceZoom !== undefined || (montoValido !== null && !eraBloqueo && !eraGrupal)) {
-        const updatePlano = {
-          ...(nombreFinal && { nombre: nombreFinal }),
-          ...(telefono !== undefined && { telefono: (eraBloqueo || eraGrupal) ? '' : (telefono ? telefono.trim() : '') }),
-          ...(email !== undefined && { email: emailFinal }),
-          ...(enlaceZoom !== undefined && { enlaceZoom: eraBloqueo ? null : (enlaceZoom ? enlaceZoom.trim() : null) }),
-          ...(montoValido !== null && !eraBloqueo && !eraGrupal && { tarifaDefecto: montoValido })
-        };
+      if (updatePacienteData) {
         await tx.paciente.update({
           where: { id: citaExistente.pacienteId },
-          data: cifrarPaciente(updatePlano)
+          data: updatePacienteData
         });
       }
 
       // Actualizar cita base
       const citaBaseActualizada = await tx.cita.update({
         where: { id: citaId },
-        data: {
-          ...(fechaHora && { fechaHora: new Date(fechaHora) }),
-          categoria: categoriaFinal,
-          ...(color && { color }),
-          ...(montoValido !== null && { monto: montoValido }),
-          ...(estado_cita && { estado_cita }),
-          ...(estado_pago && { estado_pago })
-        },
+        data: datosCitaBase,
         include: { paciente: true }
       });
 
@@ -402,9 +464,14 @@ const editarCita = async (req, res) => {
           updateData.monto = montoValido;
         }
 
-        // Notas / Categoría limpias
-        if (categoriaFinal !== undefined) {
-          updateData.categoria = categoriaFinal;
+        // Notas cifradas y etiqueta estructural limpias
+        if (seEditoNotasOCategoria) {
+          const notasFuturaCifradas = cifrarCita({
+            categoria: categoriaEstructural,
+            notas: notasLimpias
+          });
+          updateData.categoria = notasFuturaCifradas.categoria;
+          updateData.notas = notasFuturaCifradas.notas;
         }
 
         if (Object.keys(updateData).length > 0) {
@@ -422,50 +489,29 @@ const editarCita = async (req, res) => {
     return res.json({ 
       success: true, 
       message: `${resultado.totalActualizadas} citas de la serie actualizadas exitosamente`, 
-      data: {
-        ...resultado.citaBaseActualizada,
-        paciente: resultado.citaBaseActualizada.paciente ? descifrarPaciente(resultado.citaBaseActualizada.paciente) : null
-      },
+      data: descifrarCita(resultado.citaBaseActualizada),
       totalActualizadas: resultado.totalActualizadas
     });
   }
 
   // 2. Alcance SOLO_ESTA: Actualización individual
-  if (nombreFinal || telefono !== undefined || email !== undefined || enlaceZoom !== undefined || (montoValido !== null && !eraBloqueo && !eraGrupal)) {
-    const updatePlano = {
-      ...(nombreFinal && { nombre: nombreFinal }),
-      ...(telefono !== undefined && { telefono: (eraBloqueo || eraGrupal) ? '' : (telefono ? telefono.trim() : '') }),
-      ...(email !== undefined && { email: emailFinal }),
-      ...(enlaceZoom !== undefined && { enlaceZoom: eraBloqueo ? null : (enlaceZoom ? enlaceZoom.trim() : null) }),
-      ...(montoValido !== null && !eraBloqueo && !eraGrupal && { tarifaDefecto: montoValido })
-    };
+  if (updatePacienteData) {
     await prisma.paciente.update({
       where: { id: citaExistente.pacienteId },
-      data: cifrarPaciente(updatePlano)
+      data: updatePacienteData
     });
   }
 
-  // Actualizar cita
   const citaActualizada = await prisma.cita.update({
     where: { id: citaId },
-    data: {
-      ...(fechaHora && { fechaHora: new Date(fechaHora) }),
-      categoria: categoriaFinal,
-      ...(color && { color }),
-      ...(montoValido !== null && { monto: montoValido }),
-      ...(estado_cita && { estado_cita }),
-      ...(estado_pago && { estado_pago })
-    },
+    data: datosCitaBase,
     include: { paciente: true }
   });
 
   res.json({ 
     success: true, 
     message: 'Cita actualizada exitosamente', 
-    data: {
-      ...citaActualizada,
-      paciente: citaActualizada.paciente ? descifrarPaciente(citaActualizada.paciente) : null
-    }
+    data: descifrarCita(citaActualizada)
   });
 };
 
@@ -491,10 +537,7 @@ const actualizarMontoCita = async (req, res) => {
   res.json({ 
     success: true, 
     message: 'Monto actualizado exitosamente', 
-    data: {
-      ...citaActualizada,
-      paciente: citaActualizada.paciente ? descifrarPaciente(citaActualizada.paciente) : null
-    }
+    data: descifrarCita(citaActualizada)
   });
 };
 

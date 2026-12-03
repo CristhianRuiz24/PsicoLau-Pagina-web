@@ -2,6 +2,7 @@ const prisma = require('../config/db');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { cambiarPasswordSchema } = require('../utils/validators');
+const { registrarAuditoria } = require('../utils/auditLogger');
 
 const login = async (req, res) => {
   const { email, password } = req.body;
@@ -18,21 +19,45 @@ const login = async (req, res) => {
   });
 
   if (!usuario) {
+    await registrarAuditoria({
+      usuarioId: null,
+      accion: 'LOGIN_FALLIDO',
+      recurso: 'Usuario',
+      recursoId: null,
+      req,
+      detalles: { motivo: 'usuario_no_encontrado' }
+    });
     return res.status(401).json({ success: false, message: 'Credenciales inválidas' });
   }
 
   // Verificar contraseña con bcrypt
   const isMatch = await bcrypt.compare(password, usuario.password_hash);
   if (!isMatch) {
+    await registrarAuditoria({
+      usuarioId: usuario.id,
+      accion: 'LOGIN_FALLIDO',
+      recurso: 'Usuario',
+      recursoId: usuario.id,
+      req,
+      detalles: { motivo: 'password_invalido' }
+    });
     return res.status(401).json({ success: false, message: 'Credenciales inválidas' });
   }
 
-  // Generar el token JWT (Vigencia ajustada a 8 horas por seguridad clínica)
+  // Generar el token JWT (Vigencia ajustada a 8 horas y control de versión para revocación)
   const token = jwt.sign(
-    { id: usuario.id, email: usuario.email },
+    { id: usuario.id, email: usuario.email, tokenVersion: usuario.tokenVersion },
     process.env.JWT_SECRET,
     { expiresIn: '8h' }
   );
+
+  await registrarAuditoria({
+    usuarioId: usuario.id,
+    accion: 'LOGIN_EXITOSO',
+    recurso: 'Usuario',
+    recursoId: usuario.id,
+    req
+  });
 
   res.json({
     success: true,
@@ -73,18 +98,33 @@ const cambiarPassword = async (req, res) => {
   // Hashear la nueva contraseña con costo 10
   const nuevoHash = await bcrypt.hash(passwordNueva, 10);
 
-  // Actualizar en base de datos
+  // Actualizar contraseña e incrementar atómicamente tokenVersion para revocar sesiones previas
   const usuarioActualizado = await prisma.usuario.update({
     where: { id: usuarioId },
-    data: { password_hash: nuevoHash }
+    data: {
+      password_hash: nuevoHash,
+      tokenVersion: { increment: 1 }
+    }
   });
 
-  // Generar un nuevo token JWT para mantener la sesión viva sin interrupciones
+  // Generar un nuevo token JWT con el tokenVersion actualizado para mantener viva la sesión actual
   const token = jwt.sign(
-    { id: usuarioActualizado.id, email: usuarioActualizado.email },
+    {
+      id: usuarioActualizado.id,
+      email: usuarioActualizado.email,
+      tokenVersion: usuarioActualizado.tokenVersion
+    },
     process.env.JWT_SECRET,
     { expiresIn: '8h' }
   );
+
+  await registrarAuditoria({
+    usuarioId: usuarioActualizado.id,
+    accion: 'CAMBIO_PASSWORD',
+    recurso: 'Usuario',
+    recursoId: usuarioActualizado.id,
+    req
+  });
 
   return res.json({
     success: true,
@@ -93,5 +133,30 @@ const cambiarPassword = async (req, res) => {
   });
 };
 
-module.exports = { login, cambiarPassword };
+const logout = async (req, res) => {
+  const usuarioId = req.usuario && req.usuario.id;
+  if (!usuarioId) {
+    return res.status(401).json({ success: false, message: 'Usuario no autenticado' });
+  }
+
+  await prisma.usuario.update({
+    where: { id: usuarioId },
+    data: { tokenVersion: { increment: 1 } }
+  });
+
+  await registrarAuditoria({
+    usuarioId,
+    accion: 'LOGOUT',
+    recurso: 'Usuario',
+    recursoId: usuarioId,
+    req
+  });
+
+  return res.json({
+    success: true,
+    message: 'Sesión cerrada y tokens revocados correctamente'
+  });
+};
+
+module.exports = { login, cambiarPassword, logout };
 

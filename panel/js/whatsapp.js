@@ -6,6 +6,47 @@ function obtenerTarifaBaseConsulta() {
     : 500;
 }
 
+const DEFAULT_CONFIG_RECORDATORIOS_WA = {
+  politicaCancelacion: 'Si necesitas reagendar, te solicitamos notificar con al menos 24 horas de anticipación.',
+  tiempoPuntualidadMinutos: 5,
+  incluirPuntualidadWhatsapp: true,
+  incluirPoliticaWhatsapp: true
+};
+
+function leerNotasVisiblesWhatsapp(cita) {
+  return (typeof window !== 'undefined' && typeof window.obtenerNotasVisiblesCita === 'function')
+    ? window.obtenerNotasVisiblesCita(cita)
+    : String(cita?.notas ?? cita?.categoria ?? '').trim();
+}
+
+function obtenerBloquePoliticasWhatsapp() {
+  const rawConfig = (typeof window !== 'undefined' && window.configuracionRecordatorios && typeof window.configuracionRecordatorios === 'object')
+    ? window.configuracionRecordatorios
+    : DEFAULT_CONFIG_RECORDATORIOS_WA;
+
+  const incluirPuntualidad = rawConfig.incluirPuntualidadWhatsapp !== undefined
+    ? Boolean(rawConfig.incluirPuntualidadWhatsapp)
+    : DEFAULT_CONFIG_RECORDATORIOS_WA.incluirPuntualidadWhatsapp;
+  const minutos = Number(rawConfig.tiempoPuntualidadMinutos);
+
+  const incluirPolitica = rawConfig.incluirPoliticaWhatsapp !== undefined
+    ? Boolean(rawConfig.incluirPoliticaWhatsapp)
+    : DEFAULT_CONFIG_RECORDATORIOS_WA.incluirPoliticaWhatsapp;
+  const politicaTexto = typeof rawConfig.politicaCancelacion === 'string'
+    ? rawConfig.politicaCancelacion.trim()
+    : '';
+
+  const lineas = [];
+  if (incluirPuntualidad && Number.isFinite(minutos) && minutos > 0) {
+    lineas.push(`⏱️ *Puntualidad:* Te agradecemos conectarte puntualmente; contamos con una tolerancia máxima de ${Math.trunc(minutos)} minutos.`);
+  }
+  if (incluirPolitica && politicaTexto) {
+    lineas.push(`📋 *Política de reagenda:* ${politicaTexto}`);
+  }
+
+  return lineas.length > 0 ? `\n\n${lineas.join('\n')}` : '';
+}
+
 // Actualizar placeholder y comportamiento al cambiar el prefijo de país
 window.actualizarPlaceholderTelefono = function(prefijo) {
   const telInput = document.getElementById('nc_telefono');
@@ -140,7 +181,7 @@ window.enviarWhatsAppRecordatorio = function(id, e) {
   const esGrupal = (cita.categoria && cita.categoria.startsWith('[GRUPAL]')) || (cita.paciente && cita.paciente.nombre && cita.paciente.nombre.startsWith('[GRUPAL]'));
   const esEvaluacion = (cita.categoria && cita.categoria.startsWith('[EVALUACION]')) || (cita.paciente && cita.paciente.nombre && cita.paciente.nombre.startsWith('[EVALUACION]'));
   const nombrePaciente = cita.paciente ? cita.paciente.nombre.replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim() : (esGrupal ? 'Grupo' : 'Paciente');
-  const temaSesion = (cita.categoria || '').replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim();
+  const temaSesion = leerNotasVisiblesWhatsapp(cita);
 
   let telRaw = (cita.paciente && cita.paciente.telefono ? cita.paciente.telefono : '').trim();
   
@@ -174,11 +215,13 @@ window.enviarWhatsAppRecordatorio = function(id, e) {
   const horaTexto = d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: true });
   const horaLimpia = horaTexto.endsWith('.') ? horaTexto.slice(0, -1) : horaTexto;
 
+  const bloquePoliticas = obtenerBloquePoliticasWhatsapp();
+
   if (esGrupal) {
     let bloqueTema = temaSesion ? `\n• *Tema / Módulo:* ${temaSesion}` : '';
     let bloqueZoomGrupal = (cita.paciente && cita.paciente.enlaceZoom) ? `\n\n*Enlace de Zoom para la sesión:*\n${cita.paciente.enlaceZoom.trim()}` : '';
     
-    const mensaje = encodeURIComponent(`Hola a todos, les saludo con gusto. Les comparto los detalles para nuestra sesión de *${nombrePaciente}* de este *${diaTexto} ${diaNum} de ${mesTexto} a las ${horaLimpia}*:${bloqueTema}${bloqueZoomGrupal}\n\n¡Nos vemos en la sesión grupal!\n\n- PsicoLau (Laura Gómez)`);
+    const mensaje = encodeURIComponent(`Hola a todos, les saludo con gusto. Les comparto los detalles para nuestra sesión de *${nombrePaciente}* de este *${diaTexto} ${diaNum} de ${mesTexto} a las ${horaLimpia}*:${bloqueTema}${bloqueZoomGrupal}${bloquePoliticas}\n\n¡Nos vemos en la sesión grupal!\n\n- PsicoLau (Laura Gómez)`);
     
     if (telLimpio) {
       abrirEnlaceWhatsApp(`https://wa.me/${telLimpio}?text=${mensaje}`);
@@ -195,7 +238,7 @@ window.enviarWhatsAppRecordatorio = function(id, e) {
   }
 
   const tipoTexto = esEvaluacion ? 'evaluación' : 'terapia';
-  const mensaje = encodeURIComponent(`Hola ${nombrePaciente}, te recuerdo con gusto nuestra sesión de ${tipoTexto} agendada para este ${diaTexto} ${diaNum} de ${mesTexto} a las ${horaLimpia}.${bloqueZoom}\n\nNos vemos pronto.\n\n- PsicoLau (Laura Gómez)`);
+  const mensaje = encodeURIComponent(`Hola ${nombrePaciente}, te recuerdo con gusto nuestra sesión de ${tipoTexto} agendada para este ${diaTexto} ${diaNum} de ${mesTexto} a las ${horaLimpia}.${bloqueZoom}${bloquePoliticas}\n\nNos vemos pronto.\n\n- PsicoLau (Laura Gómez)`);
 
   abrirEnlaceWhatsApp(`https://wa.me/${telLimpio}?text=${mensaje}`);
 };

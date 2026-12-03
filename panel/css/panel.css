@@ -2,22 +2,22 @@
    PSICOLAU CLINICAL SUITE - MAIN STYLESHEET ENTRY POINT
    ========================================================================== */
 
-@import url('./components/login.css?v=1.03');
-@import url('./components/header.css?v=1.03');
-@import url('./components/agenda-controls.css?v=1.03');
-@import url('./components/easy-table.css?v=1.03');
-@import url('./components/modals.css?v=1.03');
-@import url('./components/expedientes-directorio.css?v=1.03');
-@import url('./components/expedientes-paciente.css?v=1.03');
-@import url('./components/expedientes-notas.css?v=1.03');
-@import url('./components/expedientes-detalle.css?v=1.03');
-@import url('./components/auditoria-pagos.css?v=1.03');
-@import url('./components/datos-pago.css?v=1.03');
-@import url('./components/cambiar-password.css?v=1.03');
-@import url('./components/notas-semana.css?v=1.03');
-@import url('./components/toasts.css?v=1.03');
-@import url('./components/responsive.css?v=1.03');
-@import url('./components/print.css?v=1.03');
+@import url('./components/login.css?v=1.04');
+@import url('./components/header.css?v=1.04');
+@import url('./components/agenda-controls.css?v=1.04');
+@import url('./components/easy-table.css?v=1.04');
+@import url('./components/modals.css?v=1.04');
+@import url('./components/expedientes-directorio.css?v=1.04');
+@import url('./components/expedientes-paciente.css?v=1.04');
+@import url('./components/expedientes-notas.css?v=1.04');
+@import url('./components/expedientes-detalle.css?v=1.04');
+@import url('./components/auditoria-pagos.css?v=1.04');
+@import url('./components/datos-pago.css?v=1.04');
+@import url('./components/cambiar-password.css?v=1.04');
+@import url('./components/notas-semana.css?v=1.04');
+@import url('./components/toasts.css?v=1.04');
+@import url('./components/responsive.css?v=1.04');
+@import url('./components/print.css?v=1.04');
 
 :root {
   --rosa-coral: #EC5E86;

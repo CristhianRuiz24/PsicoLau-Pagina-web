@@ -1,6 +1,7 @@
 const prisma = require('../config/db');
 const { cifrar, descifrar, descifrarPaciente } = require('../utils/crypto');
 const { parseId, notaExpedienteSchema } = require('../utils/validators');
+const { registrarAuditoria } = require('../utils/auditLogger');
 
 // Lista de los 8 campos clínicos confidenciales que deben ser cifrados/descifrados
 const CAMPOS_CLINICOS = [
@@ -105,6 +106,15 @@ const obtenerExpedientePaciente = async (req, res) => {
     };
   });
 
+  await registrarAuditoria({
+    usuarioId: req.usuario?.id ?? null,
+    accion: 'LECTURA_EXPEDIENTE',
+    recurso: 'Paciente',
+    recursoId: pacienteId,
+    req,
+    detalles: { totalNotas: notasDescifradas.length }
+  });
+
   res.json({
     success: true,
     paciente: pacienteLimpio,
@@ -149,6 +159,14 @@ const crearNotaExpediente = async (req, res) => {
   // Descifrar para devolver la respuesta legible inmediatamente
   const respuestaDescifrada = descifrarExpediente(nuevaNota);
 
+  await registrarAuditoria({
+    usuarioId: req.usuario?.id ?? null,
+    accion: 'CREACION_NOTA',
+    recurso: 'Expediente',
+    recursoId: nuevaNota.id,
+    req
+  });
+
   res.status(201).json({
     success: true,
     message: 'Nota de sesión registrada y cifrada con AES-256-GCM exitosamente',
@@ -190,6 +208,15 @@ const editarNotaExpediente = async (req, res) => {
   });
 
   const respuestaDescifrada = descifrarExpediente(notaActualizada);
+
+  await registrarAuditoria({
+    usuarioId: req.usuario?.id ?? null,
+    accion: 'MODIFICACION_NOTA',
+    recurso: 'Expediente',
+    recursoId: notaId,
+    req,
+    detalles: { camposActualizados: Object.keys(datosCifrados) }
+  });
 
   res.json({
     success: true,
@@ -317,6 +344,14 @@ const eliminarNotaExpediente = async (req, res) => {
 
   await prisma.expediente.delete({
     where: { id: expedienteId }
+  });
+
+  await registrarAuditoria({
+    usuarioId: req.usuario?.id ?? null,
+    accion: 'ELIMINACION_NOTA',
+    recurso: 'Expediente',
+    recursoId: expedienteId,
+    req
   });
 
   res.json({

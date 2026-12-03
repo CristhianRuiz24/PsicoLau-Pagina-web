@@ -5,7 +5,7 @@ import {
   obtenerMontoSesion,
   formatearMoneda,
   obtenerCitasReportePeriodo
-} from './utils/contabilidad.js?v=1.03';
+} from './utils/contabilidad.js?v=1.04';
 
 import {
   getMesReporte,
@@ -15,14 +15,14 @@ import {
   cambiarMesReporte as cambiarMesReportePeriodo,
   actualizarPeriodoReporte as actualizarPeriodoReportePeriodo,
   irMesActualReporte as irMesActualReportePeriodo
-} from './utils/periodo.js?v=1.03';
+} from './utils/periodo.js?v=1.04';
 
 import {
   cambiarPagoDirecto,
   togglePagoDirecto,
   togglePagoDesdeAuditoria as togglePagoAuditoriaAction,
   togglePagoDesdeReporte as togglePagoReporteAction
-} from './actions/pagoState.js?v=1.03';
+} from './actions/pagoState.js?v=1.04';
 
 import {
   abrirModalDatosPago,
@@ -33,24 +33,24 @@ import {
   abrirModalReporteMensual,
   cerrarModalReporteMensual,
   imprimirReporteMensual
-} from './actions/modal.js?v=1.03';
+} from './actions/modal.js?v=1.04';
 
 import {
   cambiarFiltroAuditoria,
   renderAuditoriaPagos
-} from './render/auditoria.js?v=1.03';
+} from './render/auditoria.js?v=1.04';
 
 import {
   renderReporteMensual
-} from './render/reporte.js?v=1.03';
+} from './render/reporte.js?v=1.04';
 
 import {
   copiarReporteParaContadora
-} from './export/contadora.js?v=1.03';
+} from './export/contadora.js?v=1.04';
 
 import {
   descargarReporteCSV
-} from './export/csv.js?v=1.03';
+} from './export/csv.js?v=1.04';
 
 // Wrappers adaptadores para callbacks visuales
 export function cambiarMesReporte(delta) {

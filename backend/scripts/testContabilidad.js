@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 require('dotenv').config();
 const prisma = require('../src/config/db');
-const jwt = require('jsonwebtoken');
+const { obtenerTokenPruebaAdmin } = require('./helpers/testAuthHelper');
 
 test('Control de ingresos, tarifas y reportes contables', async () => {
   console.log('=== TEST DE CONTROL DE INGRESOS Y REPORTES CONTABLES ===\n');
@@ -13,8 +13,8 @@ test('Control de ingresos, tarifas y reportes contables', async () => {
 
   try {
     const PORT = process.env.PORT || 3001;
-    // 1. Generar token de prueba
-    const token = jwt.sign({ id: 1, email: 'test.admin@psicolau.com' }, process.env.JWT_SECRET || 'secret', { expiresIn: '1h' });
+    // 1. Generar token de prueba real con tokenVersion vigente
+    const token = await obtenerTokenPruebaAdmin({ expiresIn: '1h' });
     console.log('✓ Token JWT de prueba generado.');
 
     // 2. Crear paciente con tarifa personalizada mediante API interna

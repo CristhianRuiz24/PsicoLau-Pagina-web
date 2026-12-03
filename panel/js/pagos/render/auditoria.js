@@ -1,6 +1,7 @@
 // --- Renderizado del Modal de Auditoría de Pagos y Cuentas por Cobrar ---
 
-import { detectarTipoCita } from '../utils/contabilidad.js?v=1.03';
+import { detectarTipoCita } from '../utils/contabilidad.js?v=1.04';
+import { obtenerNotasVisiblesCita } from '../../agenda/utils/citaNotes.js?v=1.04';
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -92,7 +93,7 @@ export function renderAuditoriaPagos() {
     const d = new Date(c.fechaHora);
     const fechaTxt = `${diasSemana[d.getDay()]} ${d.getDate()} ${meses[d.getMonth()]} ${d.getFullYear()} — ${d.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: true })}`;
     const nombre = c.paciente ? c.paciente.nombre.replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim() : 'Paciente';
-    const notas = (c.categoria || '').replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim();
+    const notas = obtenerNotasVisiblesCita(c);
     const esCompletada = c.estado_cita === 'REALIZADA' || c.estado_cita === 'CONFIRMADA';
 
     html += `

@@ -1,8 +1,8 @@
 // panel/js/expedientes/render/notasList.js
 // RF-12: Renderizado cronológico de notas de sesión (.nota-expediente-card con 8 campos clínicos) y búsqueda interactiva
 
-import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.03';
-import { escapeHtml, escapeHtmlText } from '../../utils/escapeHtml.js?v=1.03';
+import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.04';
+import { escapeHtml, escapeHtmlText } from '../../utils/escapeHtml.js?v=1.04';
 
 export { escapeHtml, escapeHtmlText };
 

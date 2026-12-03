@@ -3,9 +3,10 @@ const assert = require('node:assert');
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
-const jwt = require('jsonwebtoken');
 const prisma = require('../src/config/db');
 const routes = require('../src/routes');
+const { descifrar, esCifrado } = require('../src/utils/crypto');
+const { obtenerTokenPruebaAdmin } = require('./helpers/testAuthHelper');
 
 test('Gestión y edición de citas recurrentes en serie (Spec 002)', async () => {
   console.log('=== TEST SUITE: GESTIÓN Y EDICIÓN DE CITAS RECURRENTES EN SERIE (SPEC 002) ===\n');
@@ -26,8 +27,8 @@ test('Gestión y edición de citas recurrentes en serie (Spec 002)', async () =>
   let citasCreadas = [];
 
   try {
-    // 1. Generar token de prueba JWT
-    const token = jwt.sign({ id: 1, email: 'test.admin@psicolau.com' }, process.env.JWT_SECRET || 'secret123456789012345', { expiresIn: '1h' });
+    // 1. Generar token de prueba JWT real con tokenVersion vigente
+    const token = await obtenerTokenPruebaAdmin({ expiresIn: '1h' });
     console.log('✓ Token JWT administrativo generado.');
 
     // 2. CREACIÓN EN SERIE (4 sesiones semanales)
@@ -162,9 +163,14 @@ test('Gestión y edición de citas recurrentes en serie (Spec 002)', async () =>
     assert.strictEqual(c4.monto, 600, 'Cita 4 no preservó monto 600');
     console.log('✓ Test 3c (RF-7): Cita 4 con estado PAGADO conservó su pago y tarifa intactos.');
 
-    assert.strictEqual(c2.categoria, 'Terapia Avanzada');
-    assert.strictEqual(c3.categoria, 'Terapia Avanzada');
-    console.log('✓ Test 3d (RF-2): Campo de notas preservado 100% limpio sin texto redundante de sesión.');
+    assert.strictEqual(c2.categoria, null);
+    assert.strictEqual(c3.categoria, null);
+    assert.strictEqual(esCifrado(c2.notas), true);
+    assert.strictEqual(esCifrado(c3.notas), true);
+    assert.strictEqual(descifrar(c2.notas), 'Terapia Avanzada');
+    assert.strictEqual(descifrar(c3.notas), 'Terapia Avanzada');
+    assert.strictEqual(dataEditSerie.data.notas, 'Terapia Avanzada');
+    console.log('✓ Test 3d (RF-2 / Spec 028): Notas cifradas en BD y propagadas sin texto redundante de sesión.');
 
     // 6. TEST CANCELACIÓN PROPAGADA (ESTA_Y_SIGUIENTES) DESDE CITA 3
     const resCancelar = await fetch(`${baseUrl}/agenda/citas/${c3.id}/cancelar`, {

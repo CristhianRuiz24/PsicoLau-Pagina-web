@@ -3,9 +3,21 @@
  * Desacopla la lógica de negocio, normalización y validaciones de agendaController.js.
  */
 
+const {
+  cifrarPaciente,
+  descifrarPaciente,
+  generarBlindIndex,
+  descifrar,
+  esCifrado
+} = require('./crypto');
+
+const ETIQUETAS_ESTRUCTURALES = new Set(['[BLOQUEO]', '[GRUPAL]', '[EVALUACION]']);
+const REGEX_PREFIJO_CON_ESPACIOS = /^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i;
+const REGEX_PREFIJO_UNICO = /^\[(BLOQUEO|GRUPAL|EVALUACION)\]/i;
+
 /**
  * Valida y convierte un monto a número flotante >= 0
- * @param {any} monto 
+ * @param {any} monto
  * @returns {number|null} Monto numérico o null si no es válido
  */
 const parseMontoValido = (monto) => {
@@ -17,42 +29,124 @@ const parseMontoValido = (monto) => {
 };
 
 /**
- * Normaliza nombres y categorías/notas preservando o ajustando las etiquetas clínicas
- * @param {Object} params
- * @returns {{ nombreFinal: string, categoriaFinal: string }}
+ * Elimina uno o más prefijos estructurales ([BLOQUEO], [GRUPAL], [EVALUACION]) al inicio de un texto.
+ * @param {string|null|undefined} texto
+ * @returns {string}
  */
-const normalizarNombresYCategorias = ({ nombre, notas, categoria, eraBloqueo, eraGrupal, eraEvaluacion, categoriaExistente }) => {
+const limpiarPrefijosEstructurales = (texto) => {
+  if (texto === null || texto === undefined) return '';
+  let resultado = String(texto).trim();
+  while (REGEX_PREFIJO_CON_ESPACIOS.test(resultado)) {
+    resultado = resultado.replace(REGEX_PREFIJO_CON_ESPACIOS, '').trim();
+  }
+  return resultado;
+};
+
+/**
+ * Extrae la etiqueta estructural canónica ('[BLOQUEO]', '[GRUPAL]', '[EVALUACION]' o null)
+ * a partir de banderas explícitas de tipo o del prefijo del texto.
+ * @param {string|null|undefined} texto
+ * @param {{ esBloqueo?: boolean, esGrupal?: boolean, esEvaluacion?: boolean }} [flags]
+ * @returns {'[BLOQUEO]'|'[GRUPAL]'|'[EVALUACION]'|null}
+ */
+const extraerEtiquetaEstructural = (texto, flags = {}) => {
+  const { esBloqueo = false, esGrupal = false, esEvaluacion = false } = flags || {};
+  if (esBloqueo) return '[BLOQUEO]';
+  if (esGrupal) return '[GRUPAL]';
+  if (esEvaluacion) return '[EVALUACION]';
+
+  if (typeof texto === 'string') {
+    const match = texto.trim().match(REGEX_PREFIJO_UNICO);
+    if (match) {
+      return `[${match[1].toUpperCase()}]`;
+    }
+  }
+  return null;
+};
+
+/**
+ * Separa la etiqueta estructural de Cita.categoria ('[BLOQUEO]', '[GRUPAL]', '[EVALUACION]' o null)
+ * del texto libre de observaciones (`notasLimpias`, sin prefijos estructurales).
+ * @param {string|null|undefined} texto
+ * @param {{ esBloqueo?: boolean, esGrupal?: boolean, esEvaluacion?: boolean }} [flags]
+ * @returns {{ categoriaEstructural: '[BLOQUEO]'|'[GRUPAL]'|'[EVALUACION]'|null, notasLimpias: string|null }}
+ */
+const separarCategoriaYNotas = (texto, flags = {}) => {
+  const categoriaEstructural = extraerEtiquetaEstructural(texto, flags);
+  const limpio = limpiarPrefijosEstructurales(texto);
+  return {
+    categoriaEstructural,
+    notasLimpias: limpio || null
+  };
+};
+
+/**
+ * Normaliza nombres, etiqueta estructural de categoría y notas limpias preservando el tipo de cita.
+ * Mantiene `categoriaFinal` por retrocompatibilidad con callers o pruebas existentes.
+ * @param {Object} params
+ * @returns {{ nombreFinal: string, categoriaFinal: string|null|undefined, categoriaEstructural: string|null, notasLimpias: string|null }}
+ */
+const normalizarNombresYCategorias = ({
+  nombre,
+  notas,
+  categoria,
+  eraBloqueo = false,
+  eraGrupal = false,
+  eraEvaluacion = false,
+  categoriaExistente,
+  notasExistentes
+}) => {
   let nombreFinal = nombre;
-  let categoriaFinal = notas !== undefined ? notas : (categoria !== undefined ? categoria : categoriaExistente);
 
   if (nombreFinal) {
-    const nomLimpio = nombreFinal.replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim();
+    const nomLimpio = limpiarPrefijosEstructurales(nombreFinal);
     if (eraBloqueo) {
-      nombreFinal = `[BLOQUEO] ${nomLimpio}`;
+      nombreFinal = `[BLOQUEO] ${nomLimpio}`.trim();
     } else if (eraGrupal) {
-      nombreFinal = `[GRUPAL] ${nomLimpio}`;
+      nombreFinal = `[GRUPAL] ${nomLimpio}`.trim();
     } else {
       nombreFinal = nomLimpio;
     }
   }
 
-  if (categoriaFinal) {
-    const catLimpia = categoriaFinal.replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim();
-    if (eraBloqueo) {
-      categoriaFinal = `[BLOQUEO] ${catLimpia}`.trim();
-    } else if (eraGrupal) {
-      categoriaFinal = `[GRUPAL] ${catLimpia}`.trim();
-    } else if (eraEvaluacion) {
-      categoriaFinal = `[EVALUACION] ${catLimpia}`.trim();
-    } else {
-      categoriaFinal = catLimpia;
-    }
+  const categoriaEstructural = extraerEtiquetaEstructural(null, {
+    esBloqueo: eraBloqueo,
+    esGrupal: eraGrupal,
+    esEvaluacion: eraEvaluacion
+  });
+
+  let valorFuente;
+  if (notas !== undefined && notas !== null) {
+    valorFuente = notas;
+  } else if (notas === null && (categoria === undefined || categoria === null || categoria === '')) {
+    valorFuente = null;
+  } else if (categoria !== undefined) {
+    valorFuente = categoria;
+  } else {
+    valorFuente = (notasExistentes !== undefined && notasExistentes !== null)
+      ? notasExistentes
+      : categoriaExistente;
   }
 
-  return { nombreFinal, categoriaFinal };
-};
+  const limpio = limpiarPrefijosEstructurales(valorFuente);
+  const notasLimpias = limpio || null;
 
-const { cifrarPaciente, descifrarPaciente, generarBlindIndex } = require('./crypto');
+  let categoriaFinal;
+  if (categoriaEstructural) {
+    categoriaFinal = notasLimpias ? `${categoriaEstructural} ${notasLimpias}` : categoriaEstructural;
+  } else if (notasLimpias !== null) {
+    categoriaFinal = notasLimpias;
+  } else if (valorFuente === '' || valorFuente === null) {
+    categoriaFinal = valorFuente;
+  }
+
+  return {
+    nombreFinal,
+    categoriaFinal,
+    categoriaEstructural,
+    notasLimpias
+  };
+};
 
 /**
  * Valida la unicidad del correo electrónico al editar un paciente para prevenir error P2002
@@ -178,6 +272,21 @@ const buscarOCrearPacienteParaCita = async (prisma, {
 };
 
 /**
+ * Combina en memoria notas descifradas y categoría de una cita para inspección de series legadas.
+ * @param {Object} cita
+ * @returns {string}
+ */
+const obtenerTextoNotasParaSerie = (cita) => {
+  if (!cita) return '';
+  let textoNotas = '';
+  if (cita.notas) {
+    textoNotas = esCifrado(cita.notas) ? (descifrar(cita.notas) || '') : String(cita.notas);
+  }
+  const textoCat = cita.categoria ? String(cita.categoria) : '';
+  return `${textoNotas} ${textoCat}`.trim();
+};
+
+/**
  * Obtiene las citas futuras pertenecientes a la misma serie recurrente
  * @param {Object} citaActual - Cita base
  * @param {Object} dbClient - Cliente de base de datos (Prisma o transacción)
@@ -201,8 +310,8 @@ const obtenerCitasFuturasDeSerie = async (citaActual, dbClient) => {
   }
 
   // 2. Fallback para citas creadas antes de la existencia de serieId:
-  // Detectar si la categoría o notas tienen formato "(Sesión X/N)"
-  const matchSesion = (citaActual.categoria || '').match(/\(Sesión\s+(\d+)\/(\d+)\)/i);
+  // Detectar si notas (cifradas o en claro) o categoría tienen formato "(Sesión X/N)"
+  const matchSesion = obtenerTextoNotasParaSerie(citaActual).match(/\(Sesión\s+(\d+)\/(\d+)\)/i);
   if (matchSesion && citaActual.pacienteId) {
     const totalSerie = parseInt(matchSesion[2], 10);
     const sesionActual = parseInt(matchSesion[1], 10);
@@ -222,7 +331,7 @@ const obtenerCitasFuturasDeSerie = async (citaActual, dbClient) => {
 
       // Filtrar las que compartan el total de la serie ej "(Sesión Y/totalSerie)"
       return candidatas.filter((c) => {
-        const matchCand = (c.categoria || '').match(/\(Sesión\s+\d+\/(\d+)\)/i);
+        const matchCand = obtenerTextoNotasParaSerie(c).match(/\(Sesión\s+\d+\/(\d+)\)/i);
         return matchCand ? parseInt(matchCand[1], 10) === totalSerie : false;
       });
     }
@@ -232,6 +341,10 @@ const obtenerCitasFuturasDeSerie = async (citaActual, dbClient) => {
 };
 
 module.exports = {
+  ETIQUETAS_ESTRUCTURALES,
+  limpiarPrefijosEstructurales,
+  extraerEtiquetaEstructural,
+  separarCategoriaYNotas,
   parseMontoValido,
   normalizarNombresYCategorias,
   validarEmailUnicoPaciente,

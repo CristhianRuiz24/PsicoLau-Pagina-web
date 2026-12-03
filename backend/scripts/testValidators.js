@@ -1,8 +1,8 @@
 /**
  * backend/scripts/testValidators.js
  *
- * Suite unitaria 100% en memoria (sin conexión a BD) para los 6 esquemas Zod
- * y helper parseId en backend/src/utils/validators.js (Spec 025 / RF-7).
+ * Suite unitaria 100% en memoria (sin conexión a BD) para los esquemas Zod
+ * y helper parseId en backend/src/utils/validators.js (Spec 025 / RF-7 y Spec 028 / RF-4).
  * Certifica ASR = 0% frente a cargas adversarias (XSS, inyección CSV, LFPDPPP, etc.).
  */
 
@@ -16,7 +16,8 @@ const {
   crearCitaAdminSchema,
   editarCitaAdminSchema,
   notaExpedienteSchema,
-  cambiarPasswordSchema
+  cambiarPasswordSchema,
+  configRecordatorioSchema
 } = require('../src/utils/validators');
 
 const PAYLOADS_XSS = [
@@ -307,6 +308,96 @@ describe('Suite Unitaria En Memoria de Validadores Zod (Spec 025 - RF-7)', () =>
       assert.equal(parseId('-3'), null);
       assert.equal(parseId('abc'), null);
       assert.equal(parseId(undefined), null);
+    });
+  });
+
+  describe('8. configRecordatorioSchema (políticas de recordatorios Spec 028 - RF-4)', () => {
+    const baseConfig = {
+      tiempoPuntualidadMinutos: 5,
+      politicaCancelacion: 'Si necesitas reagendar, te solicitamos notificar con al menos 24 horas de anticipación.',
+      incluirPuntualidadEmail: true,
+      incluirPuntualidadWhatsapp: true,
+      incluirPoliticaEmail: true,
+      incluirPoliticaWhatsapp: false
+    };
+
+    test('acepta valores permitidos (0|5|10|15), política vacía o válida hasta 600 chars y booleanos estrictos', () => {
+      for (const minutos of [0, 5, 10, 15, '0', '5', '10', '15']) {
+        const res = configRecordatorioSchema.safeParse({
+          ...baseConfig,
+          tiempoPuntualidadMinutos: minutos
+        });
+        assert.equal(res.success, true, `Debe aceptar tiempoPuntualidadMinutos=${String(minutos)}`);
+        assert.equal(res.data.tiempoPuntualidadMinutos, Number(minutos));
+      }
+
+      const resVacia = configRecordatorioSchema.safeParse({
+        ...baseConfig,
+        politicaCancelacion: ''
+      });
+      assert.equal(resVacia.success, true);
+      assert.equal(resVacia.data.politicaCancelacion, '');
+
+      const resEspacios = configRecordatorioSchema.safeParse({
+        ...baseConfig,
+        politicaCancelacion: '   '
+      });
+      assert.equal(resEspacios.success, true);
+      assert.equal(resEspacios.data.politicaCancelacion, '');
+
+      const resMax = configRecordatorioSchema.safeParse({
+        ...baseConfig,
+        politicaCancelacion: 'A'.repeat(600)
+      });
+      assert.equal(resMax.success, true);
+      assert.equal(resMax.data.politicaCancelacion.length, 600);
+    });
+
+    test('rechaza tipos no numéricos/string en tiempoPuntualidadMinutos (ej. [], [5], {}, true, null) y valores fuera de lista blanca', () => {
+      const invalidos = [7, 1, 20, 99, -5, 5.5, NaN, Infinity, '', '   ', 'abc', [], [0], [5], {}, { valueOf: () => 5 }, true, false, null, undefined];
+      for (const val of invalidos) {
+        const res = configRecordatorioSchema.safeParse({
+          ...baseConfig,
+          tiempoPuntualidadMinutos: val
+        });
+        assert.equal(res.success, false, `Debe rechazar tiempoPuntualidadMinutos=${JSON.stringify(val)}`);
+      }
+    });
+
+    test('rechaza payloads XSS, event handlers, fórmulas CSV, longitud > 600 y booleanos no estrictos (ASR = 0%)', () => {
+      const payloadsAdversarios = [
+        ...PAYLOADS_XSS,
+        ...PAYLOADS_CSV,
+        '=SUM(A1)',
+        'onload=alert(1)',
+        'onerror=prompt(1)',
+        'Política con < o > aislado',
+        'Texto con {llaves}',
+        'A'.repeat(601)
+      ];
+
+      for (const payload of payloadsAdversarios) {
+        const res = configRecordatorioSchema.safeParse({
+          ...baseConfig,
+          politicaCancelacion: payload
+        });
+        assert.equal(res.success, false, `Debe rechazar politicaCancelacion adversaria: ${payload}`);
+      }
+
+      for (const campo of [
+        'incluirPuntualidadEmail',
+        'incluirPuntualidadWhatsapp',
+        'incluirPoliticaEmail',
+        'incluirPoliticaWhatsapp'
+      ]) {
+        for (const noBool of ['true', 'false', 1, 0, [], {}, null, undefined]) {
+          const res = configRecordatorioSchema.safeParse({
+            ...baseConfig,
+            [campo]: noBool
+          });
+          assert.equal(res.success, false, `Debe rechazar ${campo} no booleano estricto: ${JSON.stringify(noBool)}`);
+        }
+      }
     });
   });
 });

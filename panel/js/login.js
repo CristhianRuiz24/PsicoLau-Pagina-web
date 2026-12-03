@@ -4,7 +4,7 @@ import {
   sanitizarMensajeError as sanitizarHelper,
   renderizarErrorConReintento as renderizarHelper,
   limpiarError as limpiarHelper
-} from './errorHelper.js?v=1.03';
+} from './errorHelper.js?v=1.04';
 
 // Fallbacks defensivos si se ejecuta en contextos donde los helpers provengan de window
 const sanitizar = typeof sanitizarHelper === 'function'

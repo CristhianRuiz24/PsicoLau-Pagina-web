@@ -4,9 +4,16 @@
 
 ---
 
-## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 027)
+## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 028)
 
-1. **Spec 027: Ergonomía y UX Clínica — Ola 2 (2026-12-02)**:
+1. **Spec 028: Seguridad Clínica Avanzada, Cifrado de Notas en Citas y Políticas de Recordatorios — Ola 3 (2026-12-03)**:
+   - **T1 (`schema.prisma` + DDL §6.11)**: Añadidos `Usuario.tokenVersion`, `Cita.notas`, `LogAuditoriaClinica` y `ConfiguracionRecordatorio`; creado DDL idempotente `backend/prisma/migrations_manual/spec028_ddl_zero_data_loss.sql` (excepciones `*.sql` en `.gitignore` raíz/`backend/`), paridad RLS en Dev.
+   - **T2 (`tokenVersion` + NOM-004)**: `POST /api/auth/logout`, incremento atómico en `logout`/`cambiarPassword`, validación estricta en `authMiddleware.js` (`401`), `auditLogger.js` asíncrono libre de PII/PHI y helper `testAuthHelper.js` en scripts legados.
+   - **T3 (`Cita.notas` AES-256-GCM + Migración)**: `cifrarCita`/`descifrarCita` (`{ strict: false }`), separación etiqueta estructural vs notas cifradas en `agendaHelpers.js`/`agendaController.js` (+ `LECTURA_AGENDA`), y `migrarNotasCitasSpec028.js` (`--dry-run` 36 citas analizadas, 14 pendientes).
+   - **T4 (`ConfiguracionRecordatorio` + Email)**: Validación Zod `configRecordatorioSchema`, `GET/PUT /api/configuracion/recordatorios` (`ACTUALIZACION_RECORDATORIOS`) y `construirBloquePoliticasEmail` en `emailService.js` escapado con `escapeHtml`.
+   - **T5–T6 (Frontend + Suite Integral)**: Modal `#modalConfigRecordatorios` (`recordatoriosConfig.js`), fuente única `citaNotes.js` (`#nc_notas` único), logout remoto *best-effort*, sincronización WhatsApp (`whatsapp.js`), `?v=1.04` (`120` refs), `testSeguridadClinicaSpec028.js` (`12/12`, `ASR = 0%`) y `154/154` pruebas en `npm test` (`✅ APROBADO`).
+
+2. **Spec 027: Ergonomía y UX Clínica — Ola 2 (2026-12-02)**:
    - **T1 (`toastManager.js` + `citaState.js`)**: Toasts accesibles con `textContent`, cancelación diferida `5` s con botón **«Deshacer»** (`Map` por `citaId`) y erradicación total de `window.confirm` (`#modalAlcanceSerie` modo `ELIMINAR_DEFINITIVO`).
    - **T2 (`idleTimer.js`)**: Auto-bloqueo tras `90` min de inactividad (aviso a los `89` min, `psicolau_token`) e integración en `agenda/index.js` y `login.js`.
    - **T3 (Móvil + Modo Enfoque)**: *Tap targets* `::after`, `.has-scroll-right`, auto-scroll a `.today-header`, `irAFechaDeCita(fechaHora, id)` y `desactivarModoEnfoque` (`3.5` s / clic / `Escape`).
@@ -59,9 +66,10 @@
 
 ## En qué quedó
 
-- **SPEC 027 PROBADAS EN LOCAL, AUDITADA (`✅ APROBADO`) Y DESPLEGADA EN `origin/main`** (junto con optimización de modelos `pro`/`flash` en subagentes `.agents/`):
-  - `36/36` módulos ESM (`test:syntax`), `75/75` imports (`test:imports`), `6/6` `test:cachebust` (`v=1.03` en `49` archivos / `112` refs), `test:secrets --history` (`0` fugas en `253` archivos e historial Git), `18/18` `test:validators`, `11/11` `testErgonomiaUxSpec027.js`, `8/8` `testContactoWhatsAppSpec026.js`, `10/10` `testBlindajeSpec025.js`, `121/121` `npm test` (Supabase Dev) y `npm run lint` (`0/0`).
+- **SPEC 028 IMPLEMENTADA, AUDITADA (`✅ APROBADO`) Y DESPLEGADA EN `origin/main`** (DDL `spec028_ddl_zero_data_loss.sql` y respaldo preventivo aplicados en Producción §6.11; retrocompatibilidad activa para notas legadas):
+  - `38/38` módulos ESM (`test:syntax`), `83/83` imports (`test:imports`), `6/6` `test:cachebust` (`v=1.04` en `51` archivos / `120` refs), `test:secrets --history` (`0` fugas en `269` archivos e historial Git), `21/21` `test:validators`, `12/12` `testSeguridadClinicaSpec028.js`, `npm --prefix backend test` (`154/154` PASS en Supabase Dev) y `npm run lint` (`0/0`).
 
 ## Próximo paso
 
-- Abrir una nueva sesión limpia con `$boot` para evaluar el arranque de la **Ola 3 (Spec 028)**.
+- *(Opcional en Producción)*: Si se desea cifrar retroactivamente notas previas de `Cita.categoria` hacia `Cita.notas`, ejecutar `migrarNotasCitasSpec028.js --dry-run` y `--apply --confirm-production` con credenciales de Producción.
+- Abrir una nueva sesión limpia con `$boot` para evaluar el arranque de la **Ola 4 (Spec 029)**.

@@ -1,5 +1,9 @@
 const { escapeHtml } = require('../utils/sanitizer');
 const logger = require('../utils/logger');
+const {
+  DEFAULT_CONFIG_RECORDATORIO,
+  obtenerConfigRecordatorio
+} = require('./recordatorioConfigService');
 
 // Remitente y Destinatario oficial
 const REMITENTE = process.env.REMITENTE || 'PsicoLau <contacto@psicolau.com>';
@@ -200,9 +204,61 @@ const construirPlantillaBase = ({
 </html>`;
 };
 
-const enviarConfirmacionPaciente = async (emailPaciente, nombrePaciente, _fechaHora) => {
+const construirBloquePoliticasEmail = (config) => {
+  const cfg = config || {};
+  const minutos = Number(cfg.tiempoPuntualidadMinutos);
+  const mostrarPuntualidad = cfg.incluirPuntualidadEmail === true && Number.isFinite(minutos) && minutos > 0;
+
+  const politicaLimpia = typeof cfg.politicaCancelacion === 'string'
+    ? cfg.politicaCancelacion.trim()
+    : '';
+  const mostrarPolitica = cfg.incluirPoliticaEmail === true && politicaLimpia.length > 0;
+
+  if (!mostrarPuntualidad && !mostrarPolitica) {
+    return '';
+  }
+
+  const bloques = [];
+  if (mostrarPuntualidad) {
+    const minutosSeguros = escapeHtml(String(Math.trunc(minutos)));
+    bloques.push(`
+      <p style="margin: 0${mostrarPolitica ? ' 0 10px' : ''}; font-size: 13px; color: #2D3748; line-height: 1.55;">
+        <strong style="color: #1E94A8;">Tolerancia de puntualidad:</strong> Te agradecemos conectarte puntualmente; contamos con una tolerancia máxima de ${minutosSeguros} minutos.
+      </p>`);
+  }
+
+  if (mostrarPolitica) {
+    const politicaSegura = escapeHtml(politicaLimpia);
+    bloques.push(`
+      <p style="margin: 0; font-size: 13px; color: #4A5568; line-height: 1.55; white-space: pre-line;">
+        <strong style="color: #EC5E86;">Política de cancelación y reagenda:</strong> ${politicaSegura}
+      </p>`);
+  }
+
+  return `
+      <div style="background-color: #FDFBF9; border: 1px solid #E2E8F0; border-left: 4px solid #1E94A8; border-radius: 8px; padding: 14px 18px; margin: 18px 0 20px;">
+        <p style="margin: 0 0 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: #1E94A8;">
+          Lineamientos de tu Sesión
+        </p>
+        ${bloques.join('')}
+      </div>`;
+};
+
+const enviarConfirmacionPaciente = async (emailPaciente, nombrePaciente, _fechaHora, configOverride = null) => {
   try {
     const sNombre = escapeHtml(nombrePaciente);
+
+    let configRecordatorio = configOverride;
+    if (!configRecordatorio) {
+      try {
+        configRecordatorio = await obtenerConfigRecordatorio();
+      } catch (err) {
+        logger.warn('No se pudo consultar configuración de recordatorios; usando valores por defecto:', err.message);
+        configRecordatorio = { ...DEFAULT_CONFIG_RECORDATORIO };
+      }
+    }
+
+    const bloquePoliticasHtml = construirBloquePoliticasEmail(configRecordatorio);
 
     const contenidoHtml = `
       <p style="margin: 0 0 16px; font-size: 15px; color: #2D3748; line-height: 1.6;">
@@ -214,6 +270,8 @@ const enviarConfirmacionPaciente = async (emailPaciente, nombrePaciente, _fechaH
           La <strong>Lic. Laura Gómez Díaz</strong> revisará tu solicitud y se pondrá en contacto contigo a la brevedad vía WhatsApp o correo para acordar el horario de tu sesión y brindarte los detalles para tu atención en línea.
         </p>
       </div>
+
+      ${bloquePoliticasHtml}
 
       <p style="margin: 0; font-size: 14px; color: #4A5568; line-height: 1.6;">
         Gracias por dar este paso y confiar en <strong>PsicoLau — Psicología y Resiliencia</strong>.
@@ -391,5 +449,6 @@ module.exports = {
   enviarMensajeContacto,
   enviarEmailResend,
   esDominioFicticio,
-  construirPlantillaBase
+  construirPlantillaBase,
+  construirBloquePoliticasEmail
 };

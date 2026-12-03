@@ -8,11 +8,13 @@ datasource db {
 }
 
 model Usuario {
-  id            Int      @id @default(autoincrement())
-  email         String   @unique
+  id            Int                   @id @default(autoincrement())
+  email         String                @unique
   password_hash String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  tokenVersion  Int                   @default(1)
+  auditorias    LogAuditoriaClinica[]
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
 }
 
 model Paciente {
@@ -57,7 +59,8 @@ model Cita {
   pacienteId       Int
   paciente         Paciente           @relation(fields: [pacienteId], references: [id], onDelete: Cascade)
   fechaHora        DateTime
-  categoria        String?            
+  categoria        String?
+  notas            String?            @db.Text // Cifrado con AES-256-GCM
   color            String?            @default("#3EB8CC")
   monto            Float              @default(500)
   serieId          String?
@@ -98,4 +101,32 @@ enum EstadoPago {
 enum TipoNotificacion {
   CONFIRMACION_NUEVA_CITA
   RECORDATORIO_PREVIO
+}
+
+model LogAuditoriaClinica {
+  id        Int      @id @default(autoincrement())
+  usuarioId Int?
+  usuario   Usuario? @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  accion    String
+  recurso   String
+  recursoId Int?
+  ip        String?
+  userAgent String?
+  detalles  String?  @db.Text
+  creadoEn  DateTime @default(now())
+
+  @@index([recurso, recursoId])
+  @@index([creadoEn])
+  @@index([usuarioId])
+}
+
+model ConfiguracionRecordatorio {
+  id                         Int      @id @default(autoincrement())
+  politicaCancelacion        String?  @default("Si necesitas reagendar, te solicitamos notificar con al menos 24 horas de anticipación.") @db.Text
+  tiempoPuntualidadMinutos   Int      @default(5)
+  incluirPuntualidadEmail    Boolean  @default(true)
+  incluirPuntualidadWhatsapp Boolean  @default(true)
+  incluirPoliticaEmail       Boolean  @default(true)
+  incluirPoliticaWhatsapp    Boolean  @default(true)
+  actualizadoEn              DateTime @updatedAt
 }

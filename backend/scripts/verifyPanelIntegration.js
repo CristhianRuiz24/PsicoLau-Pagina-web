@@ -13,15 +13,15 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 require('dotenv').config();
-const jwt = require('jsonwebtoken');
 const prisma = require('../src/config/db');
 const { esCifrado } = require('../src/utils/crypto');
+const { obtenerTokenPruebaAdmin } = require('./helpers/testAuthHelper');
 
 test('Verificación de Integridad del Panel Clínico tras cifrado PII (Spec 017)', async () => {
   console.log('🩺 Iniciando verificación integral de endpoints para el Panel Clínico...\n');
 
   const PORT = process.env.PORT || 3001;
-  const token = jwt.sign({ id: 1, email: 'admin@psicolau.com' }, process.env.JWT_SECRET || 'secret123456789012345');
+  const token = await obtenerTokenPruebaAdmin();
   const authHeader = {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${token}`

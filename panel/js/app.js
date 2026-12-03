@@ -63,6 +63,13 @@ async function initAgenda() {
 }
 window.initAgenda = initAgenda;
 
+// Helper para lectura retrocompatible de notas de cita (Spec 028 - RF-3)
+function leerNotasCita(cita) {
+  return (typeof window !== 'undefined' && typeof window.obtenerNotasVisiblesCita === 'function')
+    ? window.obtenerNotasVisiblesCita(cita)
+    : String(cita?.notas ?? cita?.categoria ?? '').trim();
+}
+
 // Helper para normalizar cadenas (sin acentos, minúsculas, espacios recortados)
 function normalizarTexto(str) {
   if (!str) return '';
@@ -112,7 +119,7 @@ window.filtrarCitasEnTabla = function(query) {
     const nombre = normalizarTexto(c.paciente && c.paciente.nombre ? c.paciente.nombre : '');
     const tel = normalizarTexto(c.paciente && c.paciente.telefono ? c.paciente.telefono : '');
     const email = normalizarTexto(c.paciente && c.paciente.email && !c.paciente.email.startsWith('sin-email-') ? c.paciente.email : '');
-    const notas = normalizarTexto(c.categoria || '');
+    const notas = normalizarTexto(leerNotasCita(c));
     return nombre.includes(terminoBusqueda) || tel.includes(terminoBusqueda) || email.includes(terminoBusqueda) || notas.includes(terminoBusqueda);
   });
 
@@ -181,7 +188,7 @@ window.filtrarCitasEnTabla = function(query) {
         
         const esBloqueo = (c.categoria && c.categoria.startsWith('[BLOQUEO]')) || (c.paciente && c.paciente.nombre.startsWith('[BLOQUEO]'));
         const nombre = c.paciente ? c.paciente.nombre.replace('[BLOQUEO]', '').trim() : 'Sin nombre';
-        const notas = (c.categoria || '').replace('[BLOQUEO]', '').trim();
+        const notas = leerNotasCita(c);
         const color = c.color || '#3EB8CC';
         const esPagado = c.estado_pago === 'PAGADO';
         const esCancelada = c.estado_cita === 'CANCELADA';
@@ -266,13 +273,41 @@ document.addEventListener('DOMContentLoaded', () => {
   // Cerrar sesión
   const logoutBtn = document.getElementById('logoutBtn');
   if (logoutBtn) {
-    logoutBtn.addEventListener('click', () => {
+    logoutBtn.addEventListener('click', async () => {
+      if (typeof window.logout === 'function') {
+        await window.logout();
+        return;
+      }
       if (typeof window.detenerIdleTimer === 'function') {
         window.detenerIdleTimer();
       } else if (window.idleTimer && typeof window.idleTimer.detenerIdleTimer === 'function') {
         window.idleTimer.detenerIdleTimer();
       }
-      localStorage.removeItem('psicolau_token');
+      let token = null;
+      try {
+        token = localStorage.getItem('psicolau_token');
+      } catch {
+        // Ignorar errores de acceso restringido a storage
+      }
+      if (token && typeof fetch === 'function') {
+        const apiUrl = (typeof window !== 'undefined' && window.API_URL)
+          ? window.API_URL
+          : (typeof API_URL !== 'undefined' ? API_URL : '/api');
+        try {
+          await fetch(`${apiUrl}/auth/logout`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` },
+            keepalive: true
+          });
+        } catch {
+          // Best-effort: continuar con cierre local si falla la red
+        }
+      }
+      try {
+        localStorage.removeItem('psicolau_token');
+      } catch {
+        // Ignorar errores de acceso restringido a storage
+      }
       window.location.href = '/panel/index.html';
     });
   }

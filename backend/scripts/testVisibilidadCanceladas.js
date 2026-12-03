@@ -6,9 +6,10 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const express = require('express');
 const http = require('http');
-const jwt = require('jsonwebtoken');
 const prisma = require('../src/config/db');
 const agendaRoutes = require('../src/routes/agenda');
+const { descifrar, esCifrado } = require('../src/utils/crypto');
+const { obtenerTokenPruebaAdmin } = require('./helpers/testAuthHelper');
 
 test('Visibilidad de citas canceladas en matriz semanal (Spec 003)', async () => {
   console.log('\n=== TEST SUITE: VISIBILIDAD DE CITAS CANCELADAS EN MATRIZ SEMANAL (SPEC 003) ===\n');
@@ -23,12 +24,7 @@ test('Visibilidad de citas canceladas en matriz semanal (Spec 003)', async () =>
   const baseUrl = `http://localhost:${port}`;
   console.log(`✓ Servidor de prueba temporal activo en puerto ${port}`);
 
-  const jwtSecret = process.env.JWT_SECRET || 'secret_psicolau_jwt_default_dev';
-  const token = jwt.sign(
-    { id: 9999, email: 'admin@psicolau.com', rol: 'ADMIN' },
-    jwtSecret,
-    { expiresIn: '1h' }
-  );
+  const token = await obtenerTokenPruebaAdmin({ expiresIn: '1h' });
   console.log('✓ Token JWT administrativo generado.');
 
   let pacienteIdTest = null;
@@ -125,8 +121,11 @@ test('Visibilidad de citas canceladas en matriz semanal (Spec 003)', async () =>
 
     const citaEditada = await prisma.cita.findUnique({ where: { id: cita.id } });
     assert.strictEqual(citaEditada.estado_cita, 'CANCELADA');
-    assert.strictEqual(citaEditada.categoria, 'Paciente avisó que no podrá asistir por viaje laboral');
-    console.log('✓ Test 5 (RF-5): Modificación de estado_cita persistida exitosamente vía PUT /agenda/citas/:id.');
+    assert.strictEqual(citaEditada.categoria, null);
+    assert.strictEqual(esCifrado(citaEditada.notas), true);
+    assert.strictEqual(descifrar(citaEditada.notas), 'Paciente avisó que no podrá asistir por viaje laboral');
+    assert.strictEqual(dataEdit.data.notas, 'Paciente avisó que no podrá asistir por viaje laboral');
+    console.log('✓ Test 5 (RF-5): Modificación de estado_cita y notas cifradas persistida exitosamente vía PUT /agenda/citas/:id.');
 
     // 6. Preservación de cobro previo en cita cancelada (RF-6)
     await prisma.cita.update({

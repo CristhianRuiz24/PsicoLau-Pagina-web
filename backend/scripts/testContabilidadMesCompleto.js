@@ -6,9 +6,9 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const express = require('express');
 const http = require('http');
-const jwt = require('jsonwebtoken');
 const prisma = require('../src/config/db');
 const agendaRoutes = require('../src/routes/agenda');
+const { obtenerTokenPruebaAdmin } = require('./helpers/testAuthHelper');
 
 test('Auditoría contable mensual integral y exportadores (PsicoLau)', async () => {
   console.log('\n=== AUDITORÍA CONTABLE MENSUAL INTEGRAL Y EXPORTADORES (PSICOLAU) ===\n');
@@ -23,12 +23,7 @@ test('Auditoría contable mensual integral y exportadores (PsicoLau)', async () 
   const baseUrl = `http://localhost:${port}`;
   console.log(`✓ Servidor de auditoría activo en puerto ${port}`);
 
-  const jwtSecret = process.env.JWT_SECRET || 'secret_psicolau_jwt_default_dev';
-  const token = jwt.sign(
-    { id: 9999, email: 'admin@psicolau.com', rol: 'ADMIN' },
-    jwtSecret,
-    { expiresIn: '1h' }
-  );
+  const token = await obtenerTokenPruebaAdmin({ expiresIn: '1h' });
 
   const createdPatientIds = [];
   const createdCitaIds = [];

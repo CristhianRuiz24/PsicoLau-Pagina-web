@@ -1,7 +1,8 @@
 // panel/js/agenda/render/appointmentCard.js
 // RF-03: Generación del HTML de tarjetas de cita (.appointment-block), badges y acciones rápidas
 
-import { getContrastColor } from '../utils/colors.js?v=1.03';
+import { getContrastColor } from '../utils/colors.js?v=1.04';
+import { obtenerNotasVisiblesCita } from '../utils/citaNotes.js?v=1.04';
 
 function escapeHtmlText(str) {
   if (typeof window !== 'undefined' && typeof window.escapeHtml === 'function') {
@@ -37,7 +38,7 @@ export function renderAppointmentCard(cita, terminoBusqueda = '') {
   const esEvaluacion = (cita.categoria && cita.categoria.startsWith('[EVALUACION]')) || (cita.paciente && cita.paciente.nombre && cita.paciente.nombre.startsWith('[EVALUACION]'));
   const rawNombre = cita.paciente ? cita.paciente.nombre : '';
   const nombreLimpio = rawNombre.replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim();
-  const notasLimpias = (cita.categoria || '').replace(/^\[(BLOQUEO|GRUPAL|EVALUACION)\]\s*/i, '').trim();
+  const notasLimpias = obtenerNotasVisiblesCita(cita);
   const esCompletada = !esCancelada && (cita.estado_cita === 'REALIZADA' || cita.estado_cita === 'CONFIRMADA');
 
   let matchesBusqueda = true;

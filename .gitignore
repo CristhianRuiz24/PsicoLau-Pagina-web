@@ -61,6 +61,8 @@ package.json
 
 # Respaldos y Volcados de Base de Datos
 *.sql
+!backend/prisma/migrations_manual/
+!backend/prisma/migrations_manual/*.sql
 *.sql.gz
 *.dump
 *.backup

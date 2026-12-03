@@ -196,6 +196,65 @@ const descifrarPaciente = (paciente) => {
   return copia;
 };
 
+/**
+ * Cifra los campos sensibles de una cita (`notas`) usando AES-256-GCM.
+ * Si `notas` es vacío, null o undefined, asigna `null`. Evita doble cifrado.
+ * @param {Object} datos
+ * @returns {Object}
+ */
+const cifrarCita = (datos) => {
+  if (!datos || typeof datos !== 'object') return datos;
+  const resultado = { ...datos };
+
+  if (resultado.notas !== null && resultado.notas !== undefined) {
+    const notasStr = String(resultado.notas).trim();
+    resultado.notas = notasStr
+      ? (esCifrado(notasStr) ? notasStr : cifrar(notasStr))
+      : null;
+  } else {
+    resultado.notas = null;
+  }
+
+  return resultado;
+};
+
+/**
+ * Descifra transparentemente `cita.notas` (AES-256-GCM) y `cita.paciente` (si existe).
+ * Cuando `strict` es false (por defecto), tolera texto plano legado sin formato `iv:authTag:cipher`.
+ * @param {Object|null} cita Registro de cita de Prisma
+ * @param {{ strict?: boolean }} [options]
+ * @returns {Object|null}
+ */
+const descifrarCita = (cita, options = {}) => {
+  if (!cita || typeof cita !== 'object') return null;
+  const { strict = false } = options || {};
+  const copia = { ...cita };
+
+  if (copia.notas !== null && copia.notas !== undefined && copia.notas !== '') {
+    const notasStr = String(copia.notas);
+    if (esCifrado(notasStr)) {
+      const descifrada = descifrar(notasStr);
+      if (descifrada === null) {
+        if (strict) {
+          throw new Error('Error criptográfico al descifrar notas de la cita en modo estricto.');
+        }
+        copia.notas = null;
+      } else {
+        copia.notas = descifrada;
+      }
+    } else if (strict) {
+      logger.warn('[Crypto] cita.notas no cumple con el formato cifrado estándar (iv:tag:cipher) en modo estricto.');
+      throw new Error('El campo notas de la cita no cumple con el formato cifrado AES-256-GCM.');
+    }
+  }
+
+  if (copia.paciente && typeof copia.paciente === 'object') {
+    copia.paciente = descifrarPaciente(copia.paciente);
+  }
+
+  return copia;
+};
+
 module.exports = {
   cifrar,
   descifrar,
@@ -204,6 +263,8 @@ module.exports = {
   esCifrado,
   generarBlindIndex,
   cifrarPaciente,
-  descifrarPaciente
+  descifrarPaciente,
+  cifrarCita,
+  descifrarCita
 };
 

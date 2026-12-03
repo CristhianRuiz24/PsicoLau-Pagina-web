@@ -3,10 +3,10 @@ const assert = require('node:assert');
 require('dotenv').config();
 const express = require('express');
 const http = require('http');
-const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const prisma = require('../src/config/db');
 const authRoutes = require('../src/routes/auth');
+const { firmarTokenUsuario } = require('./helpers/testAuthHelper');
 
 test('Cambio seguro de contraseña y autenticación (Spec 005)', async () => {
   console.log('🧪 Iniciando suite de pruebas automatizadas: Spec 005 (Cambio de Contraseña)...\n');
@@ -38,12 +38,8 @@ test('Cambio seguro de contraseña y autenticación (Spec 005)', async () => {
     });
     console.log(`✓ Usuario de prueba creado (ID: ${testUser.id}, Email: ${emailTest})`);
 
-    // 2. Generar token JWT inicial
-    let token = jwt.sign(
-      { id: testUser.id, email: testUser.email },
-      process.env.JWT_SECRET || 'secret123456789012345',
-      { expiresIn: '8h' }
-    );
+    // 2. Generar token JWT inicial con el tokenVersion del usuario temporal
+    let token = firmarTokenUsuario(testUser, { expiresIn: '8h' });
 
     // TEST 1 (RF-6): Contraseña actual incorrecta
     const res1 = await fetch(`${baseUrl}/cambiar-password`, {
@@ -166,6 +162,7 @@ test('Cambio seguro de contraseña y autenticación (Spec 005)', async () => {
     console.log('\n🎉 ¡TODAS LAS PRUEBAS DE LA SPEC 005 PASARON CON 100% DE ÉXITO!');
   } finally {
     if (testUser && testUser.id) {
+      await prisma.logAuditoriaClinica.deleteMany({ where: { usuarioId: testUser.id } }).catch(() => {});
       await prisma.usuario.delete({ where: { id: testUser.id } }).catch(() => {});
       console.log('✓ Usuario de prueba eliminado de la base de datos.');
     }

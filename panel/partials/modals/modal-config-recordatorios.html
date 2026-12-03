@@ -1,0 +1,77 @@
+<!-- Modal / Configuración de Recordatorios y Políticas de Sesión (Spec 028 - RF-4) -->
+<div id="modalConfigRecordatorios" role="dialog" aria-modal="true" aria-labelledby="tituloConfigRecordatorios" onclick="if (event.target === this) cerrarModalConfigRecordatorios();" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(74, 74, 74, 0.55); z-index: 1000; justify-content: center; align-items: center; padding: 1rem;">
+  <div style="background: #FDFBF9; color: #4A4A4A; padding: 1.8rem; border-radius: 14px; border: 1px solid #e2e8f0; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; box-shadow: 0 16px 40px rgba(0,0,0,0.22);">
+    <!-- Cabecera -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.8rem;">
+      <h3 id="tituloConfigRecordatorios" style="color: #EC5E86; font-size: 1.25rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+        <i class="fa-solid fa-bell" style="color: #1E94A8;"></i> Configuración de Recordatorios
+      </h3>
+      <button type="button" class="btn-close-modal" onclick="cerrarModalConfigRecordatorios()" title="Cerrar modal" aria-label="Cerrar modal">&times;</button>
+    </div>
+
+    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #1E94A8; border-radius: 8px; padding: 0.75rem 0.95rem; font-size: 0.84rem; color: #4A4A4A; margin-bottom: 1rem; line-height: 1.45;">
+      <i class="fa-solid fa-circle-info" style="color: #1E94A8; margin-right: 4px;"></i>
+      Define la tolerancia de puntualidad y tu política de cancelación o reagenda. Los avisos activos se incluirán en tus recordatorios por WhatsApp y correos de confirmación.
+    </div>
+
+    <!-- Alerta inline (actualizada exclusivamente vía textContent) -->
+    <div id="alertaConfigRecordatorios" role="alert" style="display: none; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1rem; font-weight: 600;"></div>
+
+    <form id="formConfigRecordatorios" onsubmit="guardarConfigRecordatorios(event)">
+      <div class="form-group">
+        <label for="cr_puntualidad_minutos" style="color: #4A4A4A; font-weight: 600;">
+          <i class="fa-solid fa-clock" style="color: #1E94A8; margin-right: 4px;"></i> Tolerancia de puntualidad
+        </label>
+        <select id="cr_puntualidad_minutos" style="width: 100%; min-height: 44px; padding: 0.65rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 0.95rem; background: #ffffff; color: #4A4A4A; cursor: pointer;">
+          <option value="0">Sin aviso de puntualidad</option>
+          <option value="5" selected>5 minutos (Recomendado)</option>
+          <option value="10">10 minutos</option>
+          <option value="15">15 minutos</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="cr_politica_cancelacion" style="color: #4A4A4A; font-weight: 600;">
+          <i class="fa-solid fa-file-signature" style="color: #EC5E86; margin-right: 4px;"></i> Política de cancelación y reagenda
+        </label>
+        <textarea id="cr_politica_cancelacion" rows="3" maxlength="600" placeholder="Ej: Si necesitas reagendar, te solicitamos notificar con al menos 24 horas de anticipación." style="width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px; font-family: inherit; font-size: 0.92rem; color: #4A4A4A; background: #ffffff; resize: vertical; line-height: 1.45;"></textarea>
+        <small style="color: #64748b; font-size: 0.76rem; display: block; margin-top: 0.35rem;">
+          Máximo 600 caracteres en texto plano. Si queda vacío, se omitirá este bloque en los mensajes.
+        </small>
+      </div>
+
+      <div class="form-group" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 0.85rem 1rem; margin-bottom: 1.2rem;">
+        <div style="font-size: 0.86rem; font-weight: 700; color: #4A4A4A; margin-bottom: 0.45rem;">
+          <i class="fa-solid fa-sliders" style="color: #1E94A8; margin-right: 4px;"></i> Canales donde se mostrarán
+        </div>
+
+        <label for="cr_puntualidad_email" style="display: flex; align-items: center; gap: 0.65rem; min-height: 44px; margin: 0; font-size: 0.9rem; color: #4A4A4A; cursor: pointer;">
+          <input type="checkbox" id="cr_puntualidad_email" checked style="width: 18px; height: 18px; accent-color: #1E94A8; cursor: pointer; flex-shrink: 0;">
+          <span>Incluir puntualidad en correos de confirmación</span>
+        </label>
+
+        <label for="cr_puntualidad_whatsapp" style="display: flex; align-items: center; gap: 0.65rem; min-height: 44px; margin: 0; font-size: 0.9rem; color: #4A4A4A; cursor: pointer;">
+          <input type="checkbox" id="cr_puntualidad_whatsapp" checked style="width: 18px; height: 18px; accent-color: #1E94A8; cursor: pointer; flex-shrink: 0;">
+          <span>Incluir puntualidad en recordatorios por WhatsApp</span>
+        </label>
+
+        <label for="cr_politica_email" style="display: flex; align-items: center; gap: 0.65rem; min-height: 44px; margin: 0; font-size: 0.9rem; color: #4A4A4A; cursor: pointer;">
+          <input type="checkbox" id="cr_politica_email" checked style="width: 18px; height: 18px; accent-color: #1E94A8; cursor: pointer; flex-shrink: 0;">
+          <span>Incluir política de reagenda en correos de confirmación</span>
+        </label>
+
+        <label for="cr_politica_whatsapp" style="display: flex; align-items: center; gap: 0.65rem; min-height: 44px; margin: 0; font-size: 0.9rem; color: #4A4A4A; cursor: pointer;">
+          <input type="checkbox" id="cr_politica_whatsapp" checked style="width: 18px; height: 18px; accent-color: #1E94A8; cursor: pointer; flex-shrink: 0;">
+          <span>Incluir política de reagenda en recordatorios por WhatsApp</span>
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 0.8rem; margin-top: 1.2rem;">
+        <button type="submit" id="btnGuardarConfigRecordatorios" class="btn" style="flex: 1.5; min-height: 44px; background: #1E94A8;">
+          <i class="fa-solid fa-floppy-disk" style="margin-right: 4px;"></i> <span id="lblBtnGuardarConfigRecordatorios">Guardar Configuración</span>
+        </button>
+        <button type="button" class="btn" style="flex: 1; min-height: 44px; background: var(--gris-calido);" onclick="cerrarModalConfigRecordatorios()">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>

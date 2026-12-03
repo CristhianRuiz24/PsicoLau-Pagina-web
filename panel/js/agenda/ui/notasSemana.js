@@ -1,7 +1,7 @@
 // panel/js/agenda/ui/notasSemana.js
 // RF-07: Bloc de notas semanal del consultorio, persistencia en localStorage y auto-guardado
 
-import { asegurarModal } from '../utils/modalLoader.js?v=1.03';
+import { asegurarModal } from '../utils/modalLoader.js?v=1.04';
 
 export function cargarNotasConsultorio() {
   const guardado = localStorage.getItem('psicolau_notas_semana') || '';

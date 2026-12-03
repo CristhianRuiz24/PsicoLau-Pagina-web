@@ -6,6 +6,7 @@ coverage/
 .DS_Store
 *.log
 *.sql
+!prisma/migrations_manual/*.sql
 *.dump
 *.backup
 *.sqlite

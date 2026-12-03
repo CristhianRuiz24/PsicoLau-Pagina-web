@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { login, cambiarPassword } = require('../controllers/authController');
+const { login, cambiarPassword, logout } = require('../controllers/authController');
 const { verificarToken } = require('../middlewares/authMiddleware');
 const rateLimit = require('express-rate-limit');
 
@@ -24,6 +24,7 @@ const cambiarPasswordLimiter = rateLimit({
 
 router.post('/login', loginLimiter, login);
 router.put('/cambiar-password', verificarToken, cambiarPasswordLimiter, cambiarPassword);
+router.post('/logout', verificarToken, logout);
 
 module.exports = router;
 

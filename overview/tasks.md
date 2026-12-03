@@ -7,7 +7,15 @@
 ## En Progreso
 *Ninguna.*
 
-## Completadas Recientemente (Ventana Activa: Specs 020 a 027)
+## Completadas Recientemente (Ventana Activa: Specs 020 a 028)
+
+- [x] **[Spec 028: Seguridad Clínica Avanzada, Cifrado de Notas en Citas y Políticas de Recordatorios (Ola 3)](../specs/028-seguridad-clinica-avanzada-y-recordatorios/spec.md)** (2026-12-03):
+  - **T1**: Actualizado `schema.prisma` (`Usuario.tokenVersion`, `Cita.notas`, `LogAuditoriaClinica`, `ConfiguracionRecordatorio`), creado `spec028_ddl_zero_data_loss.sql`, excepciones en `.gitignore` y sincronización Dev + RLS.
+  - **T2**: `auditLogger.js` (anti-PII/PHI), `POST /api/auth/logout`, rotación atómica de `tokenVersion` en `authController.js`/`authMiddleware.js`, auditoría en `expedienteController.js` y `testAuthHelper.js`.
+  - **T3**: `cifrarCita`/`descifrarCita` (`AES-256-GCM`, `{ strict: false }`), separación estructural en `agendaHelpers.js`/`agendaController.js` (+ `LECTURA_AGENDA`) y migrador `--dry-run`/`$transaction` `migrarNotasCitasSpec028.js`.
+  - **T4**: `configRecordatorioSchema` en `validators.js`, `recordatorioConfigService.js`, `GET/PUT /api/configuracion/recordatorios` (`ACTUALIZACION_RECORDATORIOS`) y `construirBloquePoliticasEmail` en `emailService.js`.
+  - **T5**: Modal `#modalConfigRecordatorios` (`recordatoriosConfig.js`), fuente única `citaNotes.js`, logout remoto *best-effort*, sincronización en `whatsapp.js` y `?v=1.04` (`51` archivos / `120` refs).
+  - **T6**: Creada `backend/scripts/testSeguridadClinicaSpec028.js` (`12/12`, `ASR = 0%`), `testValidators.js` (`21/21`), `npm test` (`154/154` PASS en Dev) y dictamen **`✅ APROBADO`** de `auditor-calidad`.
 
 - [x] **[Spec 027: Ergonomía y UX Clínica (Ola 2)](../specs/027-ergonomia-ux-clinica/spec.md)** (2026-12-02):
   - **T1**: Creados `panel/js/utils/toastManager.js` (DOM seguro vía `textContent`) y `panel/css/components/toasts.css`; implementada cancelación diferida `5` s con botón **«Deshacer»** (`Map` por `citaId`) y erradicados los 2 `window.confirm` restantes en `citaState.js`.

@@ -1,7 +1,7 @@
 // --- Renderizado del Reporte Contable Mensual y Tarjetas de KPIs ---
 
-import { detectarTipoCita, obtenerMontoSesion, formatearMoneda, obtenerCitasReportePeriodo } from '../utils/contabilidad.js?v=1.03';
-import { getMesReporte, getAnioReporte } from '../utils/periodo.js?v=1.03';
+import { detectarTipoCita, obtenerMontoSesion, formatearMoneda, obtenerCitasReportePeriodo } from '../utils/contabilidad.js?v=1.04';
+import { getMesReporte, getAnioReporte } from '../utils/periodo.js?v=1.04';
 
 function escapeHtml(str) {
   if (!str) return '';

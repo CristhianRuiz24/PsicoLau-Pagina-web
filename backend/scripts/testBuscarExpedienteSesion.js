@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 require('dotenv').config();
 const prisma = require('../src/config/db');
-const jwt = require('jsonwebtoken');
+const { obtenerTokenPruebaAdmin } = require('./helpers/testAuthHelper');
 
 test('Búsqueda dinámica por sesión en expedientes clínicos', async () => {
   console.log('\n=== TEST DE BÚSQUEDA DINÁMICA POR SESIÓN EN EXPEDIENTES ===\n');
@@ -23,8 +23,7 @@ test('Búsqueda dinámica por sesión en expedientes clínicos', async () => {
     pacienteCreado = paciente;
   }
 
-  const jwtSecret = process.env.JWT_SECRET || 'secret_psicolau_jwt_default_dev';
-  const token = jwt.sign({ id: 9999, email: 'admin@psicolau.com', rol: 'ADMIN' }, jwtSecret, { expiresIn: '1h' });
+  const token = await obtenerTokenPruebaAdmin({ expiresIn: '1h' });
 
   let nota1 = null;
   let nota2 = null;

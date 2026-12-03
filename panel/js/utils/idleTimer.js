@@ -231,11 +231,37 @@ function manejarActividad() {
 
 /**
  * Ejecuta el cierre de sesión automático por inactividad:
- * limpia timers y listeners, remueve el token, guarda el aviso en sessionStorage
- * y redirige a /panel/index.html sin invocar /auth/logout.
+ * limpia timers y listeners, envía POST /auth/logout en best-effort (keepalive),
+ * remueve el token, guarda el aviso en sessionStorage y redirige a /panel/index.html.
  */
 export function ejecutarCierrePorInactividad() {
   detenerIdleTimer();
+
+  let tokenActual = null;
+  try {
+    if (typeof localStorage !== 'undefined') {
+      tokenActual = localStorage.getItem(CLAVE_TOKEN);
+    }
+  } catch {
+    // Ignorar errores de acceso restringido a storage
+  }
+
+  if (tokenActual && typeof fetch === 'function') {
+    const apiUrl = (typeof window !== 'undefined' && window.API_URL)
+      ? window.API_URL
+      : (typeof API_URL !== 'undefined' ? API_URL : '/api');
+    try {
+      Promise.resolve(
+        fetch(`${apiUrl}/auth/logout`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${tokenActual}` },
+          keepalive: true
+        })
+      ).catch(() => {});
+    } catch {
+      // Best-effort: nunca bloquear ni lanzar errores si falla la red
+    }
+  }
 
   try {
     if (typeof localStorage !== 'undefined') {

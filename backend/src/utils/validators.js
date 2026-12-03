@@ -4,6 +4,8 @@ const { z } = require('zod');
 const REGEX_URL = /https?:\/\/|www\./i;
 const REGEX_HTML_TAGS = /<\s*(script|iframe|object|embed|a|link|meta|img|form|[a-z]+)\b/i;
 const REGEX_CHARS_PELIGROSOS = /[<>{}]/;
+const REGEX_EVENT_HANDLERS = /(?:^|[\s"'`/;<>])on[a-z]+\s*=/i;
+const TIEMPOS_PUNTUALIDAD_PERMITIDOS = [0, 5, 10, 15];
 
 // 1. Nombre para formularios públicos (Estrictamente nombres humanos con acentos/ñ)
 const nombreHumanoSchema = z.string().trim()
@@ -190,6 +192,65 @@ const cambiarPasswordSchema = z.object({
   path: ["passwordNueva"]
 });
 
+const politicaCancelacionSchema = z.preprocess(
+  (val) => (val === null || val === undefined ? '' : val),
+  z.string({
+    invalid_type_error: 'La política de cancelación debe ser un texto válido'
+  })
+    .trim()
+    .max(600, 'La política de cancelación no puede exceder 600 caracteres')
+    .refine((val) => val.length === 0 || !REGEX_HTML_TAGS.test(val), {
+      message: 'La política de cancelación contiene etiquetas HTML o código no permitido'
+    })
+    .refine((val) => val.length === 0 || !REGEX_CHARS_PELIGROSOS.test(val), {
+      message: 'La política de cancelación contiene caracteres no permitidos (<, >, {, })'
+    })
+    .refine((val) => val.length === 0 || !/^[=+@-]/.test(val), {
+      message: 'La política de cancelación no puede comenzar con caracteres de fórmula (=, +, -, @)'
+    })
+    .refine((val) => val.length === 0 || !REGEX_EVENT_HANDLERS.test(val), {
+      message: 'La política de cancelación contiene atributos o eventos HTML no permitidos'
+    })
+);
+
+// Schema para configuración de políticas de recordatorios (Spec 028 - RF-4)
+const configRecordatorioSchema = z.object({
+  tiempoPuntualidadMinutos: z.preprocess(
+    (val) => {
+      if (typeof val === 'number') return val;
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        return trimmed === '' ? NaN : Number(trimmed);
+      }
+      return NaN;
+    },
+    z.number({
+      invalid_type_error: 'El tiempo de tolerancia debe ser 0, 5, 10 o 15 minutos'
+    })
+      .int('El tiempo de tolerancia debe ser 0, 5, 10 o 15 minutos')
+      .refine((val) => TIEMPOS_PUNTUALIDAD_PERMITIDOS.includes(val), {
+        message: 'El tiempo de tolerancia debe ser 0, 5, 10 o 15 minutos'
+      })
+  ),
+  politicaCancelacion: politicaCancelacionSchema,
+  incluirPuntualidadEmail: z.boolean({
+    required_error: 'Debes indicar si se incluye puntualidad en correo',
+    invalid_type_error: 'incluirPuntualidadEmail debe ser booleano'
+  }),
+  incluirPuntualidadWhatsapp: z.boolean({
+    required_error: 'Debes indicar si se incluye puntualidad en WhatsApp',
+    invalid_type_error: 'incluirPuntualidadWhatsapp debe ser booleano'
+  }),
+  incluirPoliticaEmail: z.boolean({
+    required_error: 'Debes indicar si se incluye política en correo',
+    invalid_type_error: 'incluirPoliticaEmail debe ser booleano'
+  }),
+  incluirPoliticaWhatsapp: z.boolean({
+    required_error: 'Debes indicar si se incluye política en WhatsApp',
+    invalid_type_error: 'incluirPoliticaWhatsapp debe ser booleano'
+  })
+});
+
 // Helper para validar IDs numéricos enteros positivos
 const parseId = (id) => {
   const parsed = parseInt(id, 10);
@@ -203,7 +264,8 @@ module.exports = {
   crearCitaAdminSchema,
   editarCitaAdminSchema,
   notaExpedienteSchema,
-  cambiarPasswordSchema
+  cambiarPasswordSchema,
+  configRecordatorioSchema
 };
 
 

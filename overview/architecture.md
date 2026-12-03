@@ -11,20 +11,20 @@ graph TD
     subgraph Suite_Clinica ["Panel Administrativo (/panel)"]
         D[panel/index.html + js/login.js + js/errorHelper.js - Login Resiliente con Reintento]
         E[panel/agenda.html - Easy Table Semanal]
-        F[panel/js/agenda/ - ESM Entry Point + 9 Submódulos]
+        F[panel/js/agenda/ - ESM Entry Point + Submódulos (incl. recordatoriosConfig.js, citaNotes.js)]
         F2[panel/js/expedientes/ - Dynamic import lazy-load + 6 Submódulos]
-        F3[panel/partials/modals/ - 8 Modales HTML Lazy-Loaded vía fetch]
-        F4[panel/css/components/ - 15 Componentes CSS vía @import]
+        F3[panel/partials/modals/ - 9 Modales HTML Lazy-Loaded vía fetch]
+        F4[panel/css/components/ - 16 Componentes CSS vía @import]
         F5[panel/js/pagos/ - ESM Entry Point + 8 Submódulos de contabilidad y exportación]
-        F6[Global Scripts: config.js, whatsapp.js, audio.js, app.js]
+        F6[Global Scripts y Utils: config.js, whatsapp.js, audio.js, app.js, toastManager.js, idleTimer.js]
     end
 
     subgraph Backend_API ["Backend API (Node.js + Express)"]
         G[index.js / Rutas API + errorHandler.js Sanitizado + /api/health/db Keep-Alive]
-        H[authMiddleware - JWT 8h]
-        I[crypto.js - AES-256-GCM Cifrado Clínico]
-        J[Controllers: agenda, pacientes, expedientes, pagos, auth, contacto]
-        O[agendaHelpers.js - Normalización, Series & P2002 Safe]
+        H[authMiddleware - JWT 8h + Verificación tokenVersion]
+        I[crypto.js - AES-256-GCM Pacientes, Expedientes y Cita.notas]
+        J[Controllers: agenda, pacientes, expedientes, pagos, auth, contacto, configuracion]
+        O[agendaHelpers.js + auditLogger.js NOM-004 + recordatorioConfigService.js]
         P[logger.js - Sanitización y Seguridad en Producción]
         K[emailService.js - Resend API / HTTPS]
     end
@@ -32,7 +32,7 @@ graph TD
     subgraph Base_de_Datos ["PostgreSQL (Supabase)"]
         L[(DB Desarrollo)]
         M[(DB Producción)]
-        N[Modelos Prisma: Usuario, Paciente, Cita, Expediente, LogNotificacion]
+        N[Modelos Prisma: Usuario, Paciente, Cita, Expediente, LogNotificacion, LogAuditoriaClinica, ConfiguracionRecordatorio]
     end
 
     A -.->|Navegación / Lectura| Frontend_Publico
@@ -96,4 +96,5 @@ graph TD
 - **Blindaje XSS en Expedientes, Impresión Compatible con CSP, Anti-Caché PHI, Guardias CI y Cache-Busting Uniforme (2026-12-02, Spec 025)**: Centralización de escape HTML y validación de URLs (`sanitizarUrlSegura`) en `panel/js/utils/escapeHtml.js` cerrando vectores XSS y manejadores inline `onclick` (`data-nombre`) en `directorio.js` y `paciente.js`; migración de impresión de notas clínicas en `detalleSesion.js` a `abrirVentanaImpresion` (`window.open`) sin `<iframe>` para cumplir `frame-src 'none'`; incorporación de `Cache-Control: no-store, no-cache, must-revalidate, private` en `/panel` y `/panel/*` de `_headers`; guardia de secretos `scripts/checkSecretsGuard.js` (`--history` + `quickCheck.js`), ESLint universal con `eslint-plugin-security`, `node --watch` sin `nodemon`, suite unitaria en memoria `backend/scripts/testValidators.js` (`ASR = 0%`), y control de versiones estáticas (`scripts/bumpVersion.js` + `scripts/testCacheBusting.js`, `?v=1.01`).
 - **Formulario de Contacto Asistido por WhatsApp (2026-12-02, Spec 026)**: Simplificación de `#contact-form` en `contacto.html` (nombre, motivo opcional, mensaje y consentimiento obligatorio LFPDPPP `#privacyCheck`, manteniendo `.btn` `#1E94A8` + SVG WhatsApp) y migración en `js/main.js` hacia redirección directa `https://wa.me/5216633641973?text=...` (`noopener,noreferrer`) con construcción segura de confirmación vía `createElement`/`textContent` (cero `innerHTML`) y cache-busting `?v=1.02`, preservando `POST /api/contacto` en backend.
 - **Ergonomía y UX Clínica — Ola 2 (2026-12-02, Spec 027)**: Incorporación de `panel/js/utils/toastManager.js` + `panel/css/components/toasts.css` (notificaciones seguras vía `textContent`), cancelación diferida `5` s con **«Deshacer»** (`Map` por `citaId`) y erradicación de `window.confirm` en `citaState.js`; protección por inactividad de `90` min (`panel/js/utils/idleTimer.js`) integrada en `agenda/index.js` y `login.js`; ergonomía táctil móvil (`::after`, `.has-scroll-right`, auto-scroll a `.today-header`), modo enfoque desde buscador global (`irAFechaDeCita` + `desactivarModoEnfoque` en `weeklyTable.js` y `app.js`), tarifa base configurable `#dp_tarifa_base` (`getTarifaBaseConsulta()` en `config.js` respetando `cita.monto` > `tarifaDefecto` > `4000` > tarifa base), y cache-busting `?v=1.03`.
+- **Seguridad Clínica Avanzada, Cifrado de Notas en Citas y Recordatorios — Ola 3 (2026-12-03, Spec 028)**: Control de versión JWT `Usuario.tokenVersion` con `POST /api/auth/logout` e invalidación atómica al cambiar contraseña; bitácora clínica inmutable NOM-004 (`LogAuditoriaClinica` + `auditLogger.js` asíncrono libre de PII/PHI sin UI visor); cifrado transparente `AES-256-GCM` de `Cita.notas` manteniendo el único textarea `#nc_notas` (`citaNotes.js` + `cifrarCita`/`descifrarCita` retrocompatible) con script Zero Data Loss `migrarNotasCitasSpec028.js` (`--dry-run` + `$transaction`) y DDL pre-despliegue `spec028_ddl_zero_data_loss.sql`; y políticas configurables `ConfiguracionRecordatorio` (`GET/PUT /api/configuracion/recordatorios` + modal `#modalConfigRecordatorios`) sincronizadas en WhatsApp (`whatsapp.js`) y correos de confirmación (`emailService.js`, `escapeHtml`), más cache-busting `?v=1.04`.
 
