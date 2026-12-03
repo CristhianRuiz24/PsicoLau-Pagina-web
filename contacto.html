@@ -4,8 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contacto y Citas | PSICOLAU</title>
-  <meta name="description" content="Agenda tu cita de valoración psicológica con la Lic. Ana Laura Gómez Díaz. Consulta presencial y sesiones en línea para todo México e internacional.">
+  <meta name="description" content="Agenda tu cita de valoración psicológica con la Lic. Ana Laura Gómez Díaz. Atención psicológica 100% en línea para todo México e internacional.">
   <link rel="canonical" href="https://psicolau.com/contacto">
+  <meta http-equiv="content-language" content="es-MX">
+  <meta name="geo.region" content="MX">
+  <meta name="geo.placename" content="México — Atención Psicológica en Línea">
+  <link rel="alternate" hreflang="es" href="https://psicolau.com/contacto">
+  <link rel="alternate" hreflang="x-default" href="https://psicolau.com/contacto">
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website">
@@ -13,14 +18,17 @@
   <meta property="og:title" content="Agenda tu Consulta Psicológica | PSICOLAU">
   <meta property="og:description" content="Escríbenos para agendar tu primera sesión de valoración o resolver cualquier duda sobre tu proceso terapéutico.">
   <meta property="og:url" content="https://psicolau.com/contacto">
-  <meta property="og:image" content="https://psicolau.com/assets/logo.png">
+  <meta property="og:image" content="https://psicolau.com/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PSICOLAU — Lic. Ana Laura Gómez Díaz, Psicóloga Clínica (Cédula 14852385). Atención 100% en línea.">
   <meta property="og:locale" content="es_MX">
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Contacto y Citas | PSICOLAU">
-  <meta name="twitter:description" content="Atención psicológica con Ana Laura Gómez Díaz. Modalidad presencial y online.">
-  <meta name="twitter:image" content="https://psicolau.com/assets/logo.png">
+  <meta name="twitter:description" content="Atención psicológica 100% en línea con Ana Laura Gómez Díaz para México e internacional.">
+  <meta name="twitter:image" content="https://psicolau.com/assets/og-image.jpg">
 
   <!-- Schema.org Datos Estructurados (JSON-LD) -->
   <script type="application/ld+json">
@@ -37,6 +45,26 @@
       "email": "contacto@psicolau.com",
       "url": "https://psicolau.com"
     }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Inicio",
+        "item": "https://psicolau.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Contacto y Citas",
+        "item": "https://psicolau.com/contacto"
+      }
+    ]
   }
   </script>
 
@@ -113,6 +141,28 @@ p a, .text-link, .card a:not(.btn) {
 
 p a:hover, .text-link:hover, .card a:not(.btn):hover {
   color: var(--color-primary);
+}
+
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 9999;
+  background: var(--color-secondary);
+  color: #FFFFFF;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: top 0.15s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  color: #FFFFFF;
 }
 
 img {
@@ -1074,6 +1124,7 @@ textarea:focus-visible {
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Ir al contenido principal</a>
 
   <!-- Header -->
   <header>

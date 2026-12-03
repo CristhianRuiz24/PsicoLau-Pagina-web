@@ -6,6 +6,11 @@
   <title>Experiencia, Protocolos y Trayectoria | PSICOLAU</title>
   <meta name="description" content="Trayectoria clínica, protocolos de intervención propios, conferencias, publicaciones y presencia en medios de la Psicóloga Ana Laura Gómez Díaz.">
   <link rel="canonical" href="https://psicolau.com/experiencia">
+  <meta http-equiv="content-language" content="es-MX">
+  <meta name="geo.region" content="MX">
+  <meta name="geo.placename" content="México — Atención Psicológica en Línea">
+  <link rel="alternate" hreflang="es" href="https://psicolau.com/experiencia">
+  <link rel="alternate" hreflang="x-default" href="https://psicolau.com/experiencia">
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website">
@@ -13,14 +18,17 @@
   <meta property="og:title" content="Experiencia, Protocolos y Trayectoria | PSICOLAU">
   <meta property="og:description" content="Práctica clínica, protocolos conductuales neuroafirmativos, conferencias institucionales y trayectoria de Ana Laura Gómez Díaz.">
   <meta property="og:url" content="https://psicolau.com/experiencia">
-  <meta property="og:image" content="https://psicolau.com/assets/logo.png">
+  <meta property="og:image" content="https://psicolau.com/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PSICOLAU — Lic. Ana Laura Gómez Díaz, Psicóloga Clínica (Cédula 14852385). Atención 100% en línea.">
   <meta property="og:locale" content="es_MX">
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Experiencia, Protocolos y Trayectoria | PSICOLAU">
   <meta name="twitter:description" content="Práctica clínica, protocolos conductuales neuroafirmativos y conferencias de Ana Laura Gómez Díaz.">
-  <meta name="twitter:image" content="https://psicolau.com/assets/logo.png">
+  <meta name="twitter:image" content="https://psicolau.com/assets/og-image.jpg">
 
   <!-- Schema.org Datos Estructurados (JSON-LD) -->
   <script type="application/ld+json">
@@ -40,6 +48,26 @@
         "identifier": "14852385"
       }
     }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Inicio",
+        "item": "https://psicolau.com/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Experiencia y Trayectoria",
+        "item": "https://psicolau.com/experiencia"
+      }
+    ]
   }
   </script>
 
@@ -116,6 +144,28 @@ p a, .text-link, .card a:not(.btn) {
 
 p a:hover, .text-link:hover, .card a:not(.btn):hover {
   color: var(--color-primary);
+}
+
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 9999;
+  background: var(--color-secondary);
+  color: #FFFFFF;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: top 0.15s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  color: #FFFFFF;
 }
 
 img {
@@ -1114,6 +1164,7 @@ textarea:focus-visible {
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Ir al contenido principal</a>
 
   <!-- Header -->
   <header>

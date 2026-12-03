@@ -7,7 +7,13 @@
 ## En Progreso
 *Ninguna.*
 
-## Completadas Recientemente (Ventana Activa: Specs 020 a 028)
+## Completadas Recientemente (Ventana Activa: Specs 020 a 029)
+
+- [x] **[Spec 029: Visibilidad SEO / GEO / AEO / LLMO, Tarjeta Social Dedicada y Accesibilidad Pública (Ola 4 — Frente A)](../specs/029-visibilidad-seo-geo-llmo-accesibilidad/spec.md)** (2026-12-03):
+  - **T1**: Generada tarjeta `assets/og-image.jpg` (`1200×630` px, `98 KB`) combinando retrato oficial `foto-laura.jpg`, logotipo `PSICOLAU`, Cédula `14852385` y modalidad 100% en línea en paleta oficial.
+  - **T2**: Creados `llms.txt` y `llms-full.txt` (`llmstxt.org`) verificados contra los HTMLs reales, actualizado `sitemap.xml` (`2026-12-03`) y agregadas cabeceras `/llms.txt` y `/llms-full.txt` (`text/plain; charset=utf-8`) en `_headers`.
+  - **T3**: Incorporados `geo.region="MX"`, `geo.placename`, `content-language`, `hreflang`, `og:image`/`twitter:image` (`1200×630`), `BreadcrumbList` en 9 páginas + `knowsAbout` en `index.html`, alineación 100% en línea y `.skip-link` inlined en las 10 páginas públicas + `css/style.css`.
+  - **T4**: Creada `backend/scripts/testSeoGeoLlmoSpec029.js` (`11/11` PASS, `0` fallos) con dictamen **`✅ APROBADO`** de `auditor-calidad`.
 
 - [x] **[Spec 028: Seguridad Clínica Avanzada, Cifrado de Notas en Citas y Políticas de Recordatorios (Ola 3)](../specs/028-seguridad-clinica-avanzada-y-recordatorios/spec.md)** (2026-12-03):
   - **T1**: Actualizado `schema.prisma` (`Usuario.tokenVersion`, `Cita.notas`, `LogAuditoriaClinica`, `ConfiguracionRecordatorio`), creado `spec028_ddl_zero_data_loss.sql`, excepciones en `.gitignore` y sincronización Dev + RLS.

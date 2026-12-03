@@ -4,9 +4,15 @@
 
 ---
 
-## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 028)
+## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 029)
 
-1. **Spec 028: Seguridad Clínica Avanzada, Cifrado de Notas en Citas y Políticas de Recordatorios — Ola 3 (2026-12-03)**:
+1. **Spec 029: Visibilidad SEO / GEO / AEO / LLMO, Tarjeta Social y Accesibilidad — Ola 4 Frente A (2026-12-03)**:
+   - **T1 (`assets/og-image.jpg`)**: Generada tarjeta social `1200×630` px (`98 KB`, JPEG baseline) con retrato real `foto-laura.jpg`, logotipo `PSICOLAU`, Cédula `14852385` y modalidad 100% en línea en paleta oficial (`#FDFBF9`/`#EC5E86`/`#1E94A8`).
+   - **T2 (`llms.txt` + `llms-full.txt` + `sitemap.xml` + `_headers`)**: Creados perfiles `llmstxt.org` con información factual verificada (cero `/panel` ni referencias presenciales), actualizados 10 `<lastmod>` (`2026-12-03`) en `sitemap.xml` y añadidos bloques `Content-Type: text/plain; charset=utf-8` en `_headers`.
+   - **T3 (10 Páginas Públicas + `css/style.css`)**: Añadidos `geo.region="MX"`, `geo.placename`, `content-language`, `hreflang`, `og:image`/`twitter:image` (`1200×630`), `BreadcrumbList` en 9 páginas internas + `knowsAbout`/`areaServed` en `index.html`, alineación 100% en línea y `.skip-link` inlined (0 CSS bloqueantes).
+   - **T4 (Suite Spec 029 + Auditoría)**: Creada `backend/scripts/testSeoGeoLlmoSpec029.js` (`11/11` PASS en memoria) con dictamen **`✅ APROBADO`** de `auditor-calidad`.
+
+2. **Spec 028: Seguridad Clínica Avanzada, Cifrado de Notas en Citas y Políticas de Recordatorios — Ola 3 (2026-12-03)**:
    - **T1 (`schema.prisma` + DDL §6.11)**: Añadidos `Usuario.tokenVersion`, `Cita.notas`, `LogAuditoriaClinica` y `ConfiguracionRecordatorio`; creado DDL idempotente `backend/prisma/migrations_manual/spec028_ddl_zero_data_loss.sql` (excepciones `*.sql` en `.gitignore` raíz/`backend/`), paridad RLS en Dev.
    - **T2 (`tokenVersion` + NOM-004)**: `POST /api/auth/logout`, incremento atómico en `logout`/`cambiarPassword`, validación estricta en `authMiddleware.js` (`401`), `auditLogger.js` asíncrono libre de PII/PHI y helper `testAuthHelper.js` en scripts legados.
    - **T3 (`Cita.notas` AES-256-GCM + Migración)**: `cifrarCita`/`descifrarCita` (`{ strict: false }`), separación etiqueta estructural vs notas cifradas en `agendaHelpers.js`/`agendaController.js` (+ `LECTURA_AGENDA`), y `migrarNotasCitasSpec028.js` (`--dry-run` 36 citas analizadas, 14 pendientes).
@@ -66,10 +72,9 @@
 
 ## En qué quedó
 
-- **SPEC 028 IMPLEMENTADA, AUDITADA (`✅ APROBADO`) Y DESPLEGADA EN `origin/main`** (DDL `spec028_ddl_zero_data_loss.sql` y respaldo preventivo aplicados en Producción §6.11; retrocompatibilidad activa para notas legadas):
-  - `38/38` módulos ESM (`test:syntax`), `83/83` imports (`test:imports`), `6/6` `test:cachebust` (`v=1.04` en `51` archivos / `120` refs), `test:secrets --history` (`0` fugas en `269` archivos e historial Git), `21/21` `test:validators`, `12/12` `testSeguridadClinicaSpec028.js`, `npm --prefix backend test` (`154/154` PASS en Supabase Dev) y `npm run lint` (`0/0`).
+- **SPEC 029 IMPLEMENTADA, AUDITADA (`✅ APROBADO`) Y DESPLEGADA EN `origin/main`**:
+  - `assets/og-image.jpg` (`1200×630`, `98 KB`), `llms.txt`, `llms-full.txt`, 19/19 bloques JSON-LD válidos, `.skip-link`, `11/11` `testSeoGeoLlmoSpec029.js`, `22/22` `verifySecurityHeaders.js`, `6/6` `test:cachebust` (`?v=1.04` en `120` refs), `38/38` `test:syntax`, `83/83` `test:imports`, `0` secretos (`275` archivos), `0/0` ESLint y `165/165` `npm --prefix backend test` en Dev.
 
 ## Próximo paso
 
-- *(Opcional en Producción)*: Si se desea cifrar retroactivamente notas previas de `Cita.categoria` hacia `Cita.notas`, ejecutar `migrarNotasCitasSpec028.js --dry-run` y `--apply --confirm-production` con credenciales de Producción.
-- Abrir una nueva sesión limpia con `$boot` para evaluar el arranque de la **Ola 4 (Spec 029)**.
+- Abrir una nueva sesión limpia con `$boot` para evaluar el arranque del **Frente B de la Ola 4 (Spec 030: modularización de archivos `> 450` L y CSP estricto en `/panel`)**.

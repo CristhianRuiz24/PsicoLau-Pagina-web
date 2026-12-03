@@ -62,6 +62,29 @@ p a:hover, .text-link:hover, .card a:not(.btn):hover {
   color: var(--color-primary);
 }
 
+/* Enlace accesible de salto al contenido principal (WCAG 2.1 AA) */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 9999;
+  background: var(--color-secondary);
+  color: #FFFFFF;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: top 0.15s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  color: #FFFFFF;
+}
+
 img {
   max-width: 100%;
   height: auto;

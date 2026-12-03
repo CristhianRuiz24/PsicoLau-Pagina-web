@@ -1,0 +1,31 @@
+# PSICOLAU — Psicología y Resiliencia
+
+> Sitio web oficial de la **Lic. Ana Laura Gómez Díaz**, Psicóloga Clínica (`Cédula Profesional: 14852385`), titular de **PSICOLAU — Psicología y Resiliencia**. Brinda atención psicológica clínica **100% en línea** por videollamada segura para personas adultas en todo México y pacientes de habla hispana a nivel internacional (no cuenta con consultorio físico abierto al público). Práctica basada en evidencia científica (TCC, ACT, DBT, FAP, mindfulness) desde un enfoque neuroafirmativo, especializada en neurodivergencias en adultos (autismo y TDAH), trauma complejo, victimología, violencia familiar/pareja, neuropsicología clínica y regulación emocional.
+
+## Páginas Principales
+
+- [Inicio](https://psicolau.com/): Presentación clínica de PSICOLAU, credenciales profesionales, áreas de atención y acceso a consulta 100% en línea.
+- [Sobre mí](https://psicolau.com/sobre-mi): Semblanza profesional, enfoque neuroafirmativo y formación académica de la Lic. Ana Laura Gómez Díaz.
+- [Áreas de Atención](https://psicolau.com/areas-de-atencion): Especialidades en neurodivergencias en adultos, trauma y violencia, ansiedad/depresión, neuropsicología clínica, relaciones saludables y terapias grupales.
+- [Experiencia y Trayectoria](https://psicolau.com/experiencia): Práctica clínica privada, protocolos propios de intervención, conferencias, presencia en medios, publicaciones y formación continua.
+- [Libros y Manuales](https://psicolau.com/libros): Obras publicadas (*El Manual de relaciones saludables*, 2025 y *Resiliencia Divergente*, 2024).
+- [Terapias Grupales](https://psicolau.com/terapias-grupales): Programa grupal 100% en línea para personas autistas adultas (12 sesiones, `$150 MXN` por sesión).
+- [Preguntas Frecuentes](https://psicolau.com/preguntas-frecuentes): Información sobre duración de sesiones, enfoques terapéuticos, evaluaciones de autismo y TDAH en adultos y acomodaciones neuroafirmativas.
+- [Testimonios](https://psicolau.com/testimonios): Experiencias reales de consultantes en terapia individual y grupal.
+- [Contacto](https://psicolau.com/contacto): Solicitud de informes y agenda directa por WhatsApp (`+52 1 663 364 1973`).
+- [Aviso de Privacidad](https://psicolau.com/privacidad): Aviso de Privacidad Integral conforme a la LFPDPPP y la NOM-004-SSA3-2012.
+
+## Servicios, Honorarios y Contacto
+
+- **Terapia Psicológica Individual (100% en línea)**: Sesiones habituales de 50 a 60 minutos para personas adultas; honorarios y disponibilidad se confirman directamente por WhatsApp (`+52 1 663 364 1973` / https://wa.me/5216633641973).
+- **Evaluaciones Psicológicas y Neuropsicológicas (100% en línea)**: Evaluación diagnóstica de autismo (TEA) y TDAH en adultos y funcionamiento cognitivo; honorarios se confirman directamente por WhatsApp.
+- **Terapia Grupal para Autistas Adultos (100% en línea)**: Protocolo estructurado de 12 sesiones con inversión de **`$150 MXN` por sesión** (cupo limitado).
+- **Canales oficiales**: WhatsApp [+52 1 663 364 1973](https://wa.me/5216633641973) | Formulario web: https://psicolau.com/contacto | Correo electrónico: `contacto@psicolau.com` / `lince_lg@yahoo.com.mx`.
+
+## Atención a Crisis y Emergencias
+
+- **Importante**: Este espacio y sus canales de contacto **no atienden urgencias psiquiátricas inmediatas ni situaciones de riesgo vital**. Si tú o alguien que conoces atraviesa una crisis emocional grave o riesgo vital en México, comunícate de inmediato con la **Línea de la Vida (`800 911 2000`, gratuita las 24 horas)** o llama al **`911`**.
+
+## Documentación Extendida
+
+- [Referencia Completa para IAs (llms-full.txt)](https://psicolau.com/llms-full.txt): Perfil completo y citable con trayectoria académica, áreas clínicas, protocolos, libros publicados, preguntas frecuentes resumidas y marco de privacidad.

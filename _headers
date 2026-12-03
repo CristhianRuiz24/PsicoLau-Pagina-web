@@ -42,6 +42,15 @@
 /privacidad*
   Content-Security-Policy: default-src 'self'; upgrade-insecure-requests; font-src 'self' https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://i.ytimg.com; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://api.psicolau.com https://cloudflareinsights.com; form-action 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none';
 
+# Perfiles estructurados para asistentes de IA (LLMO)
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
 # Cabeceras dedicadas para la suite clínica privada
 /panel
   Cache-Control: no-store, no-cache, must-revalidate, private

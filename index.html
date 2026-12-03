@@ -6,6 +6,11 @@
   <title>PSICOLAU | Psicología y Resiliencia</title>
   <meta name="description" content="Sitio web profesional de Ana Laura Gómez Díaz, psicóloga clínica especializada en la evaluación e intervención de personas neurodivergentes y víctimas de violencia y trauma.">
   <link rel="canonical" href="https://psicolau.com/">
+  <meta http-equiv="content-language" content="es-MX">
+  <meta name="geo.region" content="MX">
+  <meta name="geo.placename" content="México — Atención Psicológica en Línea">
+  <link rel="alternate" hreflang="es" href="https://psicolau.com/">
+  <link rel="alternate" hreflang="x-default" href="https://psicolau.com/">
 
   <!-- Open Graph / WhatsApp / Facebook -->
   <meta property="og:type" content="website">
@@ -13,14 +18,17 @@
   <meta property="og:title" content="PSICOLAU | Psicología y Resiliencia — Ana Laura Gómez Díaz">
   <meta property="og:description" content="Atención psicológica clínica con modelos basados en evidencia y enfoque neuroafirmativo. Especialista en neurodivergencias, trauma y resiliencia.">
   <meta property="og:url" content="https://psicolau.com/">
-  <meta property="og:image" content="https://psicolau.com/assets/logo.png">
+  <meta property="og:image" content="https://psicolau.com/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="PSICOLAU — Lic. Ana Laura Gómez Díaz, Psicóloga Clínica (Cédula 14852385). Atención 100% en línea.">
   <meta property="og:locale" content="es_MX">
 
   <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="PSICOLAU | Psicología y Resiliencia">
   <meta name="twitter:description" content="Atención psicológica clínica basada en evidencia y enfoque neuroafirmativo. Especialista en neurodivergencias y trauma.">
-  <meta name="twitter:image" content="https://psicolau.com/assets/logo.png">
+  <meta name="twitter:image" content="https://psicolau.com/assets/og-image.jpg">
 
   <!-- Schema.org Datos Estructurados (JSON-LD) -->
   <script type="application/ld+json">
@@ -31,8 +39,26 @@
     "alternateName": "PsicoLau",
     "url": "https://psicolau.com/",
     "logo": "https://psicolau.com/assets/logo.png",
-    "image": "https://psicolau.com/assets/logo.png",
-    "description": "Psicóloga clínica especializada en neurodivergencias en adultos, trauma complejo, neuropsicología clínica y relaciones saludables.",
+    "image": "https://psicolau.com/assets/og-image.jpg",
+    "telephone": "+526633641973",
+    "description": "Psicóloga clínica especializada en neurodivergencias en adultos, trauma complejo, neuropsicología clínica y relaciones saludables. Atención 100% en línea.",
+    "areaServed": [
+      {
+        "@type": "Country",
+        "name": "México"
+      },
+      "Atención en línea internacional"
+    ],
+    "availableLanguage": "es",
+    "knowsAbout": [
+      "Neurodivergencias en adultos",
+      "Autismo y TDAH",
+      "Trauma complejo y Victimología",
+      "Neuropsicología Clínica",
+      "Terapia de Aceptación y Compromiso (ACT)",
+      "Terapia Cognitivo-Conductual (TCC)",
+      "Terapia Dialéctico-Conductual (DBT)"
+    ],
     "founder": {
       "@type": "Person",
       "name": "Ana Laura Gómez Díaz",
@@ -50,7 +76,7 @@
     "availableService": [
       {
         "@type": "MedicalTherapy",
-        "name": "Terapia Psicológica Individual (En línea y presencial)"
+        "name": "Terapia Psicológica Individual (En línea)"
       },
       {
         "@type": "MedicalTherapy",
@@ -136,6 +162,28 @@ p a, .text-link, .card a:not(.btn) {
 
 p a:hover, .text-link:hover, .card a:not(.btn):hover {
   color: var(--color-primary);
+}
+
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 9999;
+  background: var(--color-secondary);
+  color: #FFFFFF;
+  padding: 0.7rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: top 0.15s ease;
+}
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  color: #FFFFFF;
 }
 
 img {
@@ -1097,6 +1145,7 @@ textarea:focus-visible {
   </style>
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Ir al contenido principal</a>
 
   <!-- Header -->
   <header>

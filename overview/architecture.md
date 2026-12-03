@@ -2,10 +2,10 @@
 
 \\\mermaid
 graph TD
-    subgraph Frontend_Publico ["Sitio Web Público (HTML5 + CSS3 + JS Vanilla)"]
-        A[index.html / sobre-mi.html / areas.html / experiencia.html]
-        B[contacto.html Formulario Web]
-        C[terapias-grupales.html / testimonios.html]
+    subgraph Frontend_Publico ["Sitio Web Público (HTML5 + CSS3 + JS Vanilla + SEO/LLMO)"]
+        A[index.html / sobre-mi.html / areas.html / experiencia.html + JSON-LD + .skip-link]
+        B[contacto.html Formulario WhatsApp + LFPDPPP]
+        C[terapias-grupales.html / testimonios.html / llms.txt / llms-full.txt / og-image.jpg]
     end
 
     subgraph Suite_Clinica ["Panel Administrativo (/panel)"]
@@ -97,4 +97,5 @@ graph TD
 - **Formulario de Contacto Asistido por WhatsApp (2026-12-02, Spec 026)**: Simplificación de `#contact-form` en `contacto.html` (nombre, motivo opcional, mensaje y consentimiento obligatorio LFPDPPP `#privacyCheck`, manteniendo `.btn` `#1E94A8` + SVG WhatsApp) y migración en `js/main.js` hacia redirección directa `https://wa.me/5216633641973?text=...` (`noopener,noreferrer`) con construcción segura de confirmación vía `createElement`/`textContent` (cero `innerHTML`) y cache-busting `?v=1.02`, preservando `POST /api/contacto` en backend.
 - **Ergonomía y UX Clínica — Ola 2 (2026-12-02, Spec 027)**: Incorporación de `panel/js/utils/toastManager.js` + `panel/css/components/toasts.css` (notificaciones seguras vía `textContent`), cancelación diferida `5` s con **«Deshacer»** (`Map` por `citaId`) y erradicación de `window.confirm` en `citaState.js`; protección por inactividad de `90` min (`panel/js/utils/idleTimer.js`) integrada en `agenda/index.js` y `login.js`; ergonomía táctil móvil (`::after`, `.has-scroll-right`, auto-scroll a `.today-header`), modo enfoque desde buscador global (`irAFechaDeCita` + `desactivarModoEnfoque` en `weeklyTable.js` y `app.js`), tarifa base configurable `#dp_tarifa_base` (`getTarifaBaseConsulta()` en `config.js` respetando `cita.monto` > `tarifaDefecto` > `4000` > tarifa base), y cache-busting `?v=1.03`.
 - **Seguridad Clínica Avanzada, Cifrado de Notas en Citas y Recordatorios — Ola 3 (2026-12-03, Spec 028)**: Control de versión JWT `Usuario.tokenVersion` con `POST /api/auth/logout` e invalidación atómica al cambiar contraseña; bitácora clínica inmutable NOM-004 (`LogAuditoriaClinica` + `auditLogger.js` asíncrono libre de PII/PHI sin UI visor); cifrado transparente `AES-256-GCM` de `Cita.notas` manteniendo el único textarea `#nc_notas` (`citaNotes.js` + `cifrarCita`/`descifrarCita` retrocompatible) con script Zero Data Loss `migrarNotasCitasSpec028.js` (`--dry-run` + `$transaction`) y DDL pre-despliegue `spec028_ddl_zero_data_loss.sql`; y políticas configurables `ConfiguracionRecordatorio` (`GET/PUT /api/configuracion/recordatorios` + modal `#modalConfigRecordatorios`) sincronizadas en WhatsApp (`whatsapp.js`) y correos de confirmación (`emailService.js`, `escapeHtml`), más cache-busting `?v=1.04`.
+- **Visibilidad SEO / GEO / AEO / LLMO, Tarjeta Social Dedicada y Accesibilidad Pública — Ola 4 Frente A (2026-12-03, Spec 029)**: Adopción del estándar `llmstxt.org` (`llms.txt` + `llms-full.txt`) con `Content-Type: text/plain; charset=utf-8` en `_headers`, tarjeta Open Graph dedicada `assets/og-image.jpg` (`1200×630`) con retrato real y paleta oficial, meta tags GEO/`hreflang` alineados al 100% en línea (México y habla hispana internacional), `BreadcrumbList` + `knowsAbout` JSON-LD en las 10 páginas públicas, actualización de `sitemap.xml` y enlace accesible `.skip-link` inlined preservando 0 peticiones CSS bloqueantes.
 
