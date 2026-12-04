@@ -259,12 +259,13 @@ export async function guardarConfigRecordatorios(e) {
     return;
   }
 
+  const cfgActual = normalizarConfig(typeof window !== 'undefined' ? window.configuracionRecordatorios : null);
   const payload = {
     tiempoPuntualidadMinutos,
     politicaCancelacion,
-    incluirPuntualidadEmail: Boolean(chkPuntEmail?.checked),
+    incluirPuntualidadEmail: chkPuntEmail ? Boolean(chkPuntEmail.checked) : cfgActual.incluirPuntualidadEmail,
     incluirPuntualidadWhatsapp: Boolean(chkPuntWa?.checked),
-    incluirPoliticaEmail: Boolean(chkPolEmail?.checked),
+    incluirPoliticaEmail: chkPolEmail ? Boolean(chkPolEmail.checked) : cfgActual.incluirPoliticaEmail,
     incluirPoliticaWhatsapp: Boolean(chkPolWa?.checked)
   };
 
