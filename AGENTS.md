@@ -50,7 +50,7 @@ El flujo cuenta con compuertas automáticas fail-fast en `.agents/hooks.json` (`
 
 ### 🩺 Panel Administrativo & Suite Clínica (`/panel`)
 - **Tecnologías**: HTML5, CSS3, JavaScript modularizado en `panel/js/`:
-  - `config.js`: Configuración dinámica de API (local `localhost:3000` vs producción `api.psicolau.com`) y soporte LAN para móviles.
+  - `config.js`: Configuración dinámica de API (local `localhost:3001` vs producción `api.psicolau.com`) y soporte LAN para móviles.
   - `audio.js`: Notificaciones acústicas y retroalimentación armónica con Web Audio API.
   - `whatsapp.js`: Integración de mensajes preformateados para `wa.me` con prefijos internacionales (+20 países).
   - `pagos.js`: Auditoría de pagos en 1 clic y reporte contable mensual con KPIs y exportación (WhatsApp, CSV UTF-8 BOM, Impresión/PDF).
@@ -114,6 +114,7 @@ El flujo cuenta con compuertas automáticas fail-fast en `.agents/hooks.json` (`
 12. **Validación Semántica Obligatoria de Consentimiento Informado en Formularios Web**: Todo formulario que capture datos de contacto, solicitud de cita o consulta psicológica debe validar la aceptación expresa del Aviso de Privacidad (`privacyCheck: true`) con defensa en profundidad (en el DOM del cliente mediante atributo `required` y en el esquema del servidor con `z.literal(true)`), rechazando con HTTP 400 cualquier solicitud sin consentimiento antes de persistir o remitir información, garantizando certeza y trazabilidad jurídica bajo la LFPDPPP.
 13. **Sanitización Estricta de Errores por Diseño (Secure by Default / OWASP CWE-209)**: Ninguna respuesta HTTP de error (500/503) del backend debe incluir la propiedad `stack`, consultas SQL, nombres de esquemas ni rutas locales de archivos bajo ninguna circunstancia, independientemente del valor de `NODE_ENV`. Las trazas completas pertenecen exclusivamente a `logger.error` para auditoría interna. En frontend, todo mensaje de error debe sanitizarse antes de insertarse en el DOM mediante `sanitizarMensajeError` con inyección segura (`textContent`), sustituyendo fugas técnicas por mensajes institucionales empáticos.
 14. **Desacoplamiento de Liveness Probe y Database Keep-Alive Probe**: En arquitecturas con bases de datos en la nube sujetas a suspensión por inactividad (ej. Supabase Free Tier) y monitores externos (UptimeRobot), se debe desacoplar siempre `GET /api/health` (liveness probe ultraligero e incondicional en memoria, para que runners de pruebas y despliegues no fallen si la BD está temporalmente inalcanzable) de `GET /api/health/db` (readiness & keep-alive con `await prisma.$queryRaw\`SELECT 1\`` para reactivar el contador de inactividad 24/7 y generar alertas reales inmediatas ante caídas de datos).
+15. **Prohibición de Interpolar Datos de Usuario en Manejadores Inline (`onclick` / `on*=`)**: Dado que el parser HTML decodifica entidades (`&#039;` → `'`) antes de entregar el código al motor JavaScript, escapar HTML dentro de `onclick="fn('${...}')"` no evita ruptura de comillas ni XSS. Toda cadena de usuario en eventos del DOM debe pasarse mediante atributos `data-*` escapados (`data-nombre="${escapeHtmlText(...)}"`) leídos vía `dataset` bajo delegación centralizada de eventos (`addEventListener`) y CSP estricto sin `'unsafe-inline'`, coaccionando IDs numéricos con `Number(...)`.
 
 
 ---

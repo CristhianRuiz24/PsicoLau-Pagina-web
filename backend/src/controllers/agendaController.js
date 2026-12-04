@@ -248,7 +248,7 @@ const eliminarCita = async (req, res) => {
     return res.status(400).json({ success: false, message: 'ID de cita inválido' });
   }
 
-  const { alcance = 'SOLO_ESTA' } = req.body || req.query || {};
+  const alcance = req.body?.alcance || req.query?.alcance || 'SOLO_ESTA';
   
   // Obtener la cita para conocer el pacienteId y serieId
   const cita = await prisma.cita.findUnique({

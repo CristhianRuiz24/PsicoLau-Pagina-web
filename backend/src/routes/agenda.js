@@ -12,12 +12,14 @@ const {
 } = require('../controllers/agendaController');
 const { verificarToken } = require('../middlewares/authMiddleware');
 const rateLimit = require('express-rate-limit');
+const { debeOmitirRateLimit } = require('../utils/rateLimitHelpers');
 
 // Rate limiting para rutas autenticadas de la agenda (lecturas: 120 req / 1 min)
 const agendaLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,
   max: 120,
   validate: { xForwardedForHeader: false },
+  skip: (req) => debeOmitirRateLimit(req),
   message: { success: false, message: 'Demasiadas solicitudes a la agenda. Por favor, espera un momento.' }
 });
 
@@ -26,6 +28,7 @@ const agendaMutationLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,
   max: 45,
   validate: { xForwardedForHeader: false },
+  skip: (req) => debeOmitirRateLimit(req),
   message: { success: false, message: 'Demasiadas operaciones de escritura. Por favor, espera un momento.' }
 });
 

@@ -6,9 +6,11 @@ aplicarlo solo, lo anota aquí para que tú decidas si lo promueves.
 
 ## Propuestas pendientes
 
-- [ ] **Prohibición de interpolar cadenas de usuario dentro de literales JS en atributos inline `onclick`**: Dado que el parser HTML decodifica entidades (`&#039;` → `'`) antes de entregar el código al motor JavaScript, escapar HTML dentro de `onclick="fn('${...}')"` no evita ruptura de comillas ni XSS. Toda cadena de usuario en manejadores inline debe pasarse mediante atributos `data-*` escapados (`data-nombre="${escapeHtmlText(...)}"`) leídos vía `this.dataset.*` o enlazarse con `addEventListener`, coaccionando IDs numéricos con `Number(...)`.
+*Ninguna.*
 
 ## Reglas promovidas y aplicadas
+
+- [x] **Prohibición de Interpolar Datos de Usuario en Manejadores Inline (`onclick` / `on*=`)**: Promovida a [`AGENTS.md`](../AGENTS.md) (§6.15). Dado que el parser HTML decodifica entidades (`&#039;` → `'`) antes de entregar el código al motor JavaScript, escapar HTML dentro de `onclick="fn('${...}')"` no evita ruptura de comillas ni XSS. Toda cadena de usuario en eventos del DOM debe pasarse mediante atributos `data-*` escapados (`data-nombre="${escapeHtmlText(...)}"`) leídos vía `dataset` bajo delegación centralizada de eventos (`addEventListener`) y CSP estricto sin `'unsafe-inline'`, coaccionando IDs numéricos con `Number(...)`. — [Aprobado y promovido: 2026-12-04]
 
 - [x] **Desacoplamiento de Liveness Probe y Database Keep-Alive Probe**: Promovida a [`AGENTS.md`](../AGENTS.md) (§6.14). En arquitecturas con bases de datos en la nube sujetas a suspensión por inactividad (ej. Supabase Free Tier) y monitores externos (UptimeRobot), se debe desacoplar siempre `GET /api/health` (liveness probe ultraligero e incondicional en memoria) de `GET /api/health/db` (readiness & keep-alive con `await prisma.$queryRaw\`SELECT 1\`` para reactivar el contador de inactividad 24/7 y generar alertas reales ante caídas de datos). — [Aprobado y promovido: 2026-12-02]
 

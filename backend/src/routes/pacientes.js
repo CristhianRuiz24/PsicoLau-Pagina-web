@@ -9,12 +9,14 @@ const {
 } = require('../controllers/expedienteController');
 const { verificarToken } = require('../middlewares/authMiddleware');
 const rateLimit = require('express-rate-limit');
+const { debeOmitirRateLimit } = require('../utils/rateLimitHelpers');
 
 // Rate limiting para rutas autenticadas de pacientes y expedientes (120 req / 1 min)
 const pacientesLimiter = rateLimit({
   windowMs: 1 * 60 * 1000,
   max: 120,
   validate: { xForwardedForHeader: false },
+  skip: (req) => debeOmitirRateLimit(req),
   message: { success: false, message: 'Demasiadas solicitudes. Por favor, espera un momento.' }
 });
 

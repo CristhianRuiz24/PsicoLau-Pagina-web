@@ -252,22 +252,25 @@ const buscarOCrearPacienteParaCita = async (prisma, {
     });
     return descifrarPaciente(creado);
   } else {
+    // Descifrar primero para evitar comparar texto plano contra campos aún cifrados (vía emailHash)
+    const pacientePlano = descifrarPaciente(paciente);
+
     // Actualizar datos de contacto, Zoom y tarifa habitual si cambiaron
     const updatePlano = {};
-    if (telefonoLimpio && paciente.telefono !== telefonoLimpio) updatePlano.telefono = telefonoLimpio;
-    if (emailLimpio && (!paciente.email || paciente.email.startsWith('sin-email-'))) updatePlano.email = emailLimpio;
+    if (telefonoLimpio && pacientePlano.telefono !== telefonoLimpio) updatePlano.telefono = telefonoLimpio;
+    if (emailLimpio && (!pacientePlano.email || pacientePlano.email.startsWith('sin-email-'))) updatePlano.email = emailLimpio;
     if (enlaceZoomLimpio) updatePlano.enlaceZoom = enlaceZoomLimpio;
     if (!esBloqueo && !esGrupal && montoValido !== null) updatePlano.tarifaDefecto = montoValido;
 
     if (Object.keys(updatePlano).length > 0) {
       const updateCifrado = cifrarPaciente(updatePlano);
       const actualizado = await prisma.paciente.update({
-        where: { id: paciente.id },
+        where: { id: pacientePlano.id },
         data: updateCifrado
       });
       return descifrarPaciente(actualizado);
     }
-    return descifrarPaciente(paciente);
+    return pacientePlano;
   }
 };
 

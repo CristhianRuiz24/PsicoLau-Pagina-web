@@ -40,13 +40,26 @@ describe('Suite Unitaria En Memoria de Validadores Zod (Spec 025 - RF-7)', () =>
       telefono: '+52 55 1234 5678',
       email: 'maria.jose@ejemplo.com',
       fechaHora: '2026-12-10T17:00:00.000Z',
-      categoria: 'Terapia Individual'
+      categoria: 'Terapia Individual',
+      privacyCheck: true
     };
 
     test('acepta cita pública válida con tildes, ñ y guiones', () => {
       const res = citaSchema.safeParse(baseCita);
       assert.equal(res.success, true);
       assert.ok(res.data.fechaHora instanceof Date);
+    });
+
+    test('rechaza ausencia, false o coerción de privacyCheck (LFPDPPP §6.12, ASR = 0%)', () => {
+      const sinCheck = { ...baseCita };
+      delete sinCheck.privacyCheck;
+      assert.equal(citaSchema.safeParse(sinCheck).success, false);
+      const resFalse = citaSchema.safeParse({ ...baseCita, privacyCheck: false });
+      assert.equal(resFalse.success, false);
+      assert.ok(resFalse.error.errors.some(e => e.message.includes('Aviso de Privacidad')));
+      assert.equal(citaSchema.safeParse({ ...baseCita, privacyCheck: 'true' }).success, false);
+      assert.equal(citaSchema.safeParse({ ...baseCita, privacyCheck: 1 }).success, false);
+      assert.equal(citaSchema.safeParse({ ...baseCita, privacyCheck: null }).success, false);
     });
 
     test('rechaza XSS en nombre y categoría (ASR = 0%)', () => {

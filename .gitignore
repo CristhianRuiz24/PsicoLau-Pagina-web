@@ -53,11 +53,11 @@ reports/
 .pentest-ai/
 
 # Scripts y Lanzadores Locales de Desarrollo
-/scripts/
 /scratch/
 iniciar.bat
 iniciar.ps1
-package.json
+scripts/iniciar.bat
+scripts/iniciar.ps1
 
 # Respaldos y Volcados de Base de Datos
 *.sql

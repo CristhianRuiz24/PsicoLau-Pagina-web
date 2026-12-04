@@ -184,7 +184,8 @@ describe('Suite Integral Spec 024 — Sanitización de Errores y Salud de Base d
           email: 'paciente.existente@psicolau.com',
           telefono: '5512345678',
           fechaHora: '2026-11-20T11:00:00Z',
-          categoria: 'Individual'
+          categoria: 'Individual',
+          privacyCheck: true
         })
       });
 

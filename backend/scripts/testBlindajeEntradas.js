@@ -45,7 +45,8 @@ test('Blindaje semántico contra inyecciones, URLs y abuso en formularios (Spec 
         nombre: 'http://www.google.com:80/search?q=ZAP',
         telefono: '+52 55 1234 5678',
         email: 'zap-test@local.com',
-        fechaHora: new Date(Date.now() + 86400000).toISOString()
+        fechaHora: new Date(Date.now() + 86400000).toISOString(),
+        privacyCheck: true
       })
     });
     const dataZap = await resZap.json();
@@ -63,7 +64,8 @@ test('Blindaje semántico contra inyecciones, URLs y abuso en formularios (Spec 
         nombre: '<script>alert("xss")</script>',
         telefono: '+52 55 1234 5678',
         email: 'xss-test@local.com',
-        fechaHora: new Date(Date.now() + 86400000).toISOString()
+        fechaHora: new Date(Date.now() + 86400000).toISOString(),
+        privacyCheck: true
       })
     });
     const dataXss = await resXss.json();
@@ -80,7 +82,8 @@ test('Blindaje semántico contra inyecciones, URLs y abuso en formularios (Spec 
         nombre: 'Carlos Ramírez',
         telefono: '55-TELEFONO-FAKE',
         email: 'tel-test@local.com',
-        fechaHora: new Date(Date.now() + 86400000).toISOString()
+        fechaHora: new Date(Date.now() + 86400000).toISOString(),
+        privacyCheck: true
       })
     });
     assert.strictEqual(resTel.status, 400, 'Debe rechazar teléfono con letras');
@@ -113,7 +116,8 @@ test('Blindaje semántico contra inyecciones, URLs y abuso en formularios (Spec 
         nombre: 'María José Peña-Nieto de Müller',
         telefono: '+52 (55) 1234-5678',
         email: emailLegitimo,
-        fechaHora: new Date(Date.now() + 86400000).toISOString()
+        fechaHora: new Date(Date.now() + 86400000).toISOString(),
+        privacyCheck: true
       })
     });
     const dataLegitimo = await resLegitimo.json();
@@ -149,7 +153,8 @@ test('Blindaje semántico contra inyecciones, URLs y abuso en formularios (Spec 
         nombre: '[GRUPAL] Grupo Público No Autorizado',
         telefono: '+52 55 1234 5678',
         email: 'test@mail.com',
-        fechaHora: new Date()
+        fechaHora: new Date(),
+        privacyCheck: true
       });
     }, /caracteres no permitidos/);
 
@@ -159,7 +164,8 @@ test('Blindaje semántico contra inyecciones, URLs y abuso en formularios (Spec 
         nombre: '=cmd|\' /C calc\'!A0',
         telefono: '+52 55 1234 5678',
         email: 'test@mail.com',
-        fechaHora: new Date()
+        fechaHora: new Date(),
+        privacyCheck: true
       });
     }, /caracteres no permitidos/);
 

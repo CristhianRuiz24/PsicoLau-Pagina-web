@@ -6,6 +6,7 @@
 const prisma = require('../config/db');
 const { descifrarPaciente } = require('../utils/crypto');
 const { parseId } = require('../utils/validators');
+const { registrarAuditoria } = require('../utils/auditLogger');
 
 /**
  * Normaliza un string para comparaciones y búsquedas flexibles (remueve acentos, minúsculas, espacios).
@@ -111,7 +112,7 @@ const eliminarPaciente = async (req, res) => {
   }
 
   // Transacción para eliminar notas de expediente, citas canceladas residuales y paciente
-  await prisma.$transaction(async (tx) => {
+  const totalCitasEliminadas = await prisma.$transaction(async (tx) => {
     const citasResiduales = await tx.cita.findMany({
       where: { pacienteId },
       select: { id: true }
@@ -134,6 +135,16 @@ const eliminarPaciente = async (req, res) => {
     await tx.paciente.delete({
       where: { id: pacienteId }
     });
+
+    return citaIds.length;
+  });
+
+  await registrarAuditoria({
+    accion: 'ELIMINACION_PACIENTE',
+    recurso: 'Paciente',
+    recursoId: pacienteId,
+    req,
+    detalles: { totalCitas: totalCitasEliminadas }
   });
 
   res.json({

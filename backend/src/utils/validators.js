@@ -92,7 +92,10 @@ const citaSchema = z.object({
     .refine(val => !REGEX_URL.test(val) && !REGEX_CHARS_PELIGROSOS.test(val), {
       message: "La categoría contiene caracteres no permitidos"
     })
-    .optional()
+    .optional(),
+  privacyCheck: z.literal(true, {
+    errorMap: () => ({ message: "Debes aceptar el Aviso de Privacidad para agendar tu cita" })
+  })
 });
 
 // Schema para el formulario de contacto público

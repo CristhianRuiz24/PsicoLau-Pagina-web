@@ -7,7 +7,14 @@
 ## En Progreso
 *Ninguna.*
 
-## Completadas Recientemente (Ventana Activa: Specs 020 a 031)
+## Completadas Recientemente (Ventana Activa: Specs 020 a 032)
+
+- [x] **[Spec 032: Hardening Backend, Limpieza de Dependencias, Auditoría NOM-004 y CI](../specs/032-hardening-backend-dependencias-auditoria-ci/spec.md)** (2026-12-04):
+  - **T1**: Eliminado `nodemailer` de `backend/package.json` y actualizadas transitivas compatibles (`proxy-addr`, `body-parser`, `qs`), reduciendo `npm audit --omit=dev` de `5` a `1` alerta (`zod <4.6.6`); retirados `package.json` y `/scripts/` de `.gitignore` manteniendo ignorados `scripts/iniciar.bat` e `iniciar.ps1`.
+  - **T2**: Añadido `privacyCheck: z.literal(true)` a `citaSchema` (`POST /api/citas/public`, §6.12) y actualizados `testValidators.js` (`22/22`), `testBlindajeEntradas.js` y `testSanitizacionErroresSpec024.js`.
+  - **T3**: Homologado `debeOmitirRateLimit(req)` en `agenda.js`, `pacientes.js`, `expedientes.js` y `auth.js`, y registrada auditoría NOM-004 (`ELIMINACION_PACIENTE`, sin PII/PHI) en `directorioPacientesController.js`.
+  - **T4**: Descifrado previo `descifrarPaciente(paciente)` en `buscarOCrearPacienteParaCita` (`agendaHelpers.js`) y resolución `req.body?.alcance || req.query?.alcance` en `eliminarCita` (`agendaController.js`).
+  - **T5**: Creada `backend/scripts/testHardeningSpec032.js` (`7/7` PASS, `ASR = 0%`, limpieza en `finally`), `185/185` PASS en `npm --prefix backend test` (`43` archivos, `30` suites) y dictamen **`✅ APROBADO`** de `auditor-calidad`.
 
 - [x] **[Spec 031: Descomposición Modular de Archivos > 450 Líneas (Ola 4 — Frente B2)](../specs/031-modularizacion-archivos-grandes/spec.md)** (2026-12-03):
   - **T1**: Descompuesto `citaState.js` (`817` L) en `citaToggleActions.js` (`244` L), `citaModalActions.js` (`312` L) y fachada `citaState.js` (`308` L) con `0` ciclos ESM.
@@ -86,4 +93,4 @@
   - Helper `debeOmitirRateLimit` en `backend/src/utils/rateLimitHelpers.js` y puerto aislado `3099` en `runTests.js`.
 
 ## Bloqueos Ambientales
-*Ninguno (Base de datos de desarrollo Supabase reactivada el 2026-12-02; 110/110 pruebas aprobadas).*
+*Ninguno (Base de datos de desarrollo Supabase operativa; 185/185 pruebas aprobadas el 2026-12-04).*
