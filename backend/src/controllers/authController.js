@@ -74,7 +74,7 @@ const cambiarPassword = async (req, res) => {
 
   const validacion = cambiarPasswordSchema.safeParse(req.body);
   if (!validacion.success) {
-    const errorMsg = validacion.error.errors[0]?.message || 'Datos de contraseña inválidos';
+    const errorMsg = validacion.error.issues[0]?.message || 'Datos de contraseña inválidos';
     return res.status(400).json({ success: false, message: errorMsg });
   }
 

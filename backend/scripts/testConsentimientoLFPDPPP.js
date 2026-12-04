@@ -40,7 +40,7 @@ test('Suite Spec 021: Validación de Consentimiento Informado LFPDPPP', async (t
 
     const resultado = contactoSchema.safeParse(dataSinConsentimiento);
     assert.strictEqual(resultado.success, false, 'Debe fallar si no se proporciona privacyCheck');
-    const mensajeError = resultado.error.errors.map(e => e.message).join(' ');
+    const mensajeError = resultado.error.issues.map(e => e.message).join(' ');
     assert.ok(
       mensajeError.includes('Debes aceptar el Aviso de Privacidad') || mensajeError.includes('privacyCheck') || mensajeError.includes('Required'),
       'El error debe referenciar la necesidad de aceptar el Aviso de Privacidad'
@@ -57,7 +57,7 @@ test('Suite Spec 021: Validación de Consentimiento Informado LFPDPPP', async (t
 
     const resultado = contactoSchema.safeParse(dataFalse);
     assert.strictEqual(resultado.success, false, 'Debe fallar si privacyCheck es false');
-    const mensajeError = resultado.error.errors.map(e => e.message).join(' ');
+    const mensajeError = resultado.error.issues.map(e => e.message).join(' ');
     assert.ok(
       mensajeError.includes('Debes aceptar el Aviso de Privacidad'),
       'El mensaje de error debe indicar que debe aceptar el Aviso de Privacidad'

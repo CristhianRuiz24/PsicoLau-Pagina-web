@@ -2,7 +2,7 @@
  * backend/scripts/testHardeningSpec032.js
  *
  * Suite Integral + Adversaria de la Spec 032 (Tarea T5 — RF-1..RF-6, CA-01..CA-08):
- *   - RF-1 (CA-01): Ausencia total de `nodemailer`, `zod` en `^3.x` y cero referencias en código.
+ *   - RF-1 (CA-01): Ausencia total de `nodemailer`, `zod` en `^4.x` (`>= 4.6.6`, actualizado desde `^3.x` en Spec 033) y cero referencias en código.
  *   - RF-2 (CA-02): Consentimiento expreso LFPDPPP (`privacyCheck: z.literal(true)`) en
  *                   `POST /api/citas/public` con pruebas adversarias (ASR = 0%) y persistencia nula.
  *   - RF-3 (CA-03): Reproducibilidad CI en `.gitignore` (`package.json` y `scripts/*.js` rastreables,
@@ -137,16 +137,23 @@ describe('Spec 032 — Hardening Backend, Dependencias, Auditoría NOM-004 y CI 
     }
   });
 
-  test('RF-1 (CA-01): nodemailer eliminado de manifests/lockfile, zod en ^3.x y 0 usos en backend/src/', () => {
+  test('RF-1 (CA-01): nodemailer eliminado de manifests/lockfile, zod en ^4.x (>= 4.6.6, Spec 033) y 0 usos en backend/src/', () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(BACKEND_DIR, 'package.json'), 'utf8'));
     assert.equal(pkg.dependencies?.nodemailer, undefined, 'nodemailer no debe existir en dependencies');
     assert.equal(pkg.devDependencies?.nodemailer, undefined, 'nodemailer no debe existir en devDependencies');
-    assert.match(pkg.dependencies?.zod || '', /^\^3\./, 'zod debe mantenerse en rama ^3.x');
+    assert.match(pkg.dependencies?.zod || '', /^\^4\./, 'zod debe haberse actualizado a rama ^4.x (Spec 033)');
 
     const lock = JSON.parse(fs.readFileSync(path.join(BACKEND_DIR, 'package-lock.json'), 'utf8'));
     const paquetesNodemailer = Object.keys(lock.packages || {}).filter((k) => k.includes('nodemailer'));
     assert.deepEqual(paquetesNodemailer, [], 'package-lock.json no debe contener nodemailer');
-    assert.match(lock.packages?.['node_modules/zod']?.version || '', /^3\./);
+    const zodVersion = lock.packages?.['node_modules/zod']?.version || '';
+    assert.match(zodVersion, /^4\./, 'package-lock.json debe resolver zod en 4.x');
+    const [zodMajor, zodMinor, zodPatch] = zodVersion.split('.').map(Number);
+    assert.equal(
+      zodMajor > 4 || (zodMajor === 4 && (zodMinor > 6 || (zodMinor === 6 && zodPatch >= 6))),
+      true,
+      `zod debe ser >= 4.6.6 para mitigar GHSA-mrhx-c7xc-m3w5 (actual: ${zodVersion})`
+    );
 
     const archivosSrc = walkJsFiles(path.join(BACKEND_DIR, 'src'));
     assert.ok(archivosSrc.length > 0);

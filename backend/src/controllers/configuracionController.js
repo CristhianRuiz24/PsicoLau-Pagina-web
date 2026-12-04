@@ -21,11 +21,11 @@ const obtenerRecordatoriosConfig = async (req, res) => {
 const actualizarRecordatoriosConfig = async (req, res) => {
   const validacion = configRecordatorioSchema.safeParse(req.body);
   if (!validacion.success) {
-    const errorMsg = validacion.error.errors[0]?.message || 'Datos de configuración inválidos';
+    const errorMsg = validacion.error.issues[0]?.message || 'Datos de configuración inválidos';
     return res.status(400).json({
       success: false,
       message: errorMsg,
-      errors: validacion.error.errors
+      errors: validacion.error.issues
     });
   }
 

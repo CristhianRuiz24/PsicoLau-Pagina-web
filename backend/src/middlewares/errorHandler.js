@@ -82,13 +82,16 @@ function errorHandler(err, req, res, _next) {
 
   // 1. Errores de validación semántica Zod (HTTP 400) (RF-4)
   if (err && err.name === 'ZodError') {
-    const msg = Array.isArray(err.errors)
-      ? err.errors.map(e => e.message).join(', ')
+    const zodIssues = Array.isArray(err.issues)
+      ? err.issues
+      : (Array.isArray(err.errors) ? err.errors : null);
+    const msg = zodIssues
+      ? zodIssues.map(e => e.message).join(', ')
       : (err.message || 'Error de validación');
     return res.status(400).json({
       success: false,
       message: msg,
-      errors: err.errors
+      errors: zodIssues || []
     });
   }
 

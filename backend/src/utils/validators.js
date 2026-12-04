@@ -7,6 +7,28 @@ const REGEX_CHARS_PELIGROSOS = /[<>{}]/;
 const REGEX_EVENT_HANDLERS = /(?:^|[\s"'`/;<>])on[a-z]+\s*=/i;
 const TIEMPOS_PUNTUALIDAD_PERMITIDOS = [0, 5, 10, 15];
 
+// Helpers de validación reutilizables (Zod v4)
+const crearEmailSchema = (mensaje) => z.string({ error: mensaje }).trim().pipe(z.email({ error: mensaje }));
+
+const crearFechaSchema = (msgRequerida, msgInvalida) => z.preprocess(
+  (val) => {
+    if (val === undefined) return undefined;
+    if (val instanceof Date) return val;
+    if (typeof val === 'string' || typeof val === 'number') {
+      if (typeof val === 'string' && val.trim() === '') return new Date(NaN);
+      return new Date(val);
+    }
+    return new Date(NaN);
+  },
+  z.date({
+    error: (issue) => (issue.input === undefined ? msgRequerida : msgInvalida)
+  })
+);
+
+const crearBooleanRequeridoSchema = (msgRequerido, msgInvalido) => z.boolean({
+  error: (issue) => (issue.input === undefined ? msgRequerido : msgInvalido)
+});
+
 // 1. Nombre para formularios públicos (Estrictamente nombres humanos con acentos/ñ)
 const nombreHumanoSchema = z.string().trim()
   .min(2, "El nombre debe tener al menos 2 caracteres")
@@ -83,25 +105,22 @@ const mensajeContactoSchema = z.string().trim()
 const citaSchema = z.object({
   nombre: nombreHumanoSchema,
   telefono: telefonoRequeridoSchema,
-  email: z.string().trim().email("Correo inválido"),
-  fechaHora: z.coerce.date({
-    required_error: "La fecha y hora son requeridas",
-    invalid_type_error: "Formato de fecha inválido",
-  }),
+  email: crearEmailSchema("Correo inválido"),
+  fechaHora: crearFechaSchema("La fecha y hora son requeridas", "Formato de fecha inválido"),
   categoria: z.string().trim().max(100)
     .refine(val => !REGEX_URL.test(val) && !REGEX_CHARS_PELIGROSOS.test(val), {
       message: "La categoría contiene caracteres no permitidos"
     })
     .optional(),
   privacyCheck: z.literal(true, {
-    errorMap: () => ({ message: "Debes aceptar el Aviso de Privacidad para agendar tu cita" })
+    error: "Debes aceptar el Aviso de Privacidad para agendar tu cita"
   })
 });
 
 // Schema para el formulario de contacto público
 const contactoSchema = z.object({
   nombre: nombreHumanoSchema,
-  email: z.string().trim().email("Correo electrónico inválido"),
+  email: crearEmailSchema("Correo electrónico inválido"),
   telefono: telefonoOpcionalSchema,
   categoria: z.string().trim().max(100)
     .refine(val => !val || (!REGEX_URL.test(val) && !REGEX_CHARS_PELIGROSOS.test(val)), {
@@ -110,7 +129,7 @@ const contactoSchema = z.object({
     .optional().or(z.literal('')),
   mensaje: mensajeContactoSchema,
   privacyCheck: z.literal(true, {
-    errorMap: () => ({ message: "Debes aceptar el Aviso de Privacidad para enviar tu consulta" })
+    error: "Debes aceptar el Aviso de Privacidad para enviar tu consulta"
   })
 });
 
@@ -119,15 +138,12 @@ const crearCitaAdminSchema = z.object({
   nombre: nombreAdminSchema,
   telefono: telefonoOpcionalSchema,
   email: z.union([
-    z.string().trim().email("Correo inválido"),
+    crearEmailSchema("Correo inválido"),
     z.literal(''),
     z.null()
   ]).optional(),
   enlaceZoom: z.string().trim().max(500, "Enlace de Zoom demasiado largo").optional().nullable().or(z.literal('')),
-  fechaHora: z.coerce.date({
-    required_error: "La fecha y hora son obligatorias",
-    invalid_type_error: "Formato de fecha y hora inválido"
-  }),
+  fechaHora: crearFechaSchema("La fecha y hora son obligatorias", "Formato de fecha y hora inválido"),
   categoria: z.string().trim().max(255, "Categoría demasiado larga").optional().nullable().or(z.literal('')),
   notas: z.string().trim().max(1000, "Notas demasiado largas").optional().nullable().or(z.literal('')),
   color: z.string().trim().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "Color hexadecimal inválido").optional().default('#3EB8CC'),
@@ -145,14 +161,12 @@ const editarCitaAdminSchema = z.object({
   nombre: nombreAdminSchema.optional(),
   telefono: telefonoOpcionalSchema,
   email: z.union([
-    z.string().trim().email("Correo inválido"),
+    crearEmailSchema("Correo inválido"),
     z.literal(''),
     z.null()
   ]).optional(),
   enlaceZoom: z.string().trim().max(500, "Enlace de Zoom demasiado largo").optional().nullable().or(z.literal('')),
-  fechaHora: z.coerce.date({
-    invalid_type_error: "Formato de fecha y hora inválido"
-  }).optional(),
+  fechaHora: crearFechaSchema("Formato de fecha y hora inválido", "Formato de fecha y hora inválido").optional(),
   categoria: z.string().trim().max(255, "Categoría demasiado larga").optional().nullable().or(z.literal('')),
   notas: z.string().trim().max(1000, "Notas demasiado largas").optional().nullable().or(z.literal('')),
   color: z.string().trim().regex(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/, "Color hexadecimal inválido").optional(),
@@ -168,10 +182,7 @@ const editarCitaAdminSchema = z.object({
 
 // Schema para notas clínicas de expedientes
 const notaExpedienteSchema = z.object({
-  fechaSesion: z.coerce.date({
-    required_error: "La fecha de sesión es obligatoria",
-    invalid_type_error: "Formato de fecha inválido"
-  }),
+  fechaSesion: crearFechaSchema("La fecha de sesión es obligatoria", "Formato de fecha inválido"),
   estadoActual: z.string().trim().max(10000).optional().nullable(),
   insightPaciente: z.string().trim().max(10000).optional().nullable(),
   eventoPrincipal: z.string().trim().max(10000).optional().nullable(),
@@ -198,7 +209,7 @@ const cambiarPasswordSchema = z.object({
 const politicaCancelacionSchema = z.preprocess(
   (val) => (val === null || val === undefined ? '' : val),
   z.string({
-    invalid_type_error: 'La política de cancelación debe ser un texto válido'
+    error: 'La política de cancelación debe ser un texto válido'
   })
     .trim()
     .max(600, 'La política de cancelación no puede exceder 600 caracteres')
@@ -228,7 +239,7 @@ const configRecordatorioSchema = z.object({
       return NaN;
     },
     z.number({
-      invalid_type_error: 'El tiempo de tolerancia debe ser 0, 5, 10 o 15 minutos'
+      error: 'El tiempo de tolerancia debe ser 0, 5, 10 o 15 minutos'
     })
       .int('El tiempo de tolerancia debe ser 0, 5, 10 o 15 minutos')
       .refine((val) => TIEMPOS_PUNTUALIDAD_PERMITIDOS.includes(val), {
@@ -236,22 +247,22 @@ const configRecordatorioSchema = z.object({
       })
   ),
   politicaCancelacion: politicaCancelacionSchema,
-  incluirPuntualidadEmail: z.boolean({
-    required_error: 'Debes indicar si se incluye puntualidad en correo',
-    invalid_type_error: 'incluirPuntualidadEmail debe ser booleano'
-  }),
-  incluirPuntualidadWhatsapp: z.boolean({
-    required_error: 'Debes indicar si se incluye puntualidad en WhatsApp',
-    invalid_type_error: 'incluirPuntualidadWhatsapp debe ser booleano'
-  }),
-  incluirPoliticaEmail: z.boolean({
-    required_error: 'Debes indicar si se incluye política en correo',
-    invalid_type_error: 'incluirPoliticaEmail debe ser booleano'
-  }),
-  incluirPoliticaWhatsapp: z.boolean({
-    required_error: 'Debes indicar si se incluye política en WhatsApp',
-    invalid_type_error: 'incluirPoliticaWhatsapp debe ser booleano'
-  })
+  incluirPuntualidadEmail: crearBooleanRequeridoSchema(
+    'Debes indicar si se incluye puntualidad en correo',
+    'incluirPuntualidadEmail debe ser booleano'
+  ),
+  incluirPuntualidadWhatsapp: crearBooleanRequeridoSchema(
+    'Debes indicar si se incluye puntualidad en WhatsApp',
+    'incluirPuntualidadWhatsapp debe ser booleano'
+  ),
+  incluirPoliticaEmail: crearBooleanRequeridoSchema(
+    'Debes indicar si se incluye política en correo',
+    'incluirPoliticaEmail debe ser booleano'
+  ),
+  incluirPoliticaWhatsapp: crearBooleanRequeridoSchema(
+    'Debes indicar si se incluye política en WhatsApp',
+    'incluirPoliticaWhatsapp debe ser booleano'
+  )
 });
 
 // Helper para validar IDs numéricos enteros positivos

@@ -7,7 +7,13 @@
 ## En Progreso
 *Ninguna.*
 
-## Completadas Recientemente (Ventana Activa: Specs 020 a 032)
+## Completadas Recientemente (Ventana Activa: Specs 020 a 033)
+
+- [x] **[Spec 033: Migración a Zod v4 (`zod@4.6+`) y Blindaje de Validadores](../specs/033-migracion-zod-v4-y-blindaje-validadores/spec.md)** (2026-12-04):
+  - **T1**: Actualizado `zod` de `^3.22.4` a `^4.6.7` (`4.6.7` resuelta), cerrando `npm --prefix backend audit --omit=dev` y completo a **`0` vulnerabilidades** (`GHSA-mrhx-c7xc-m3w5` resuelta).
+  - **T2**: Migrado `backend/src/utils/validators.js` (`286` L) a la API nativa de Zod v4 (`error`, `z.email` tras `.trim()`, `crearFechaSchema` rechazando `null`/`""` y `crearBooleanRequeridoSchema`) y actualizados `.error.issues` en `testValidators.js` (`22/22`) y `testConsentimientoLFPDPPP.js` (`8/8`).
+  - **T3**: Migrado `errorHandler.js` (soporte dual `.issues`/`.errors` preservando contrato HTTP 400 `{ success: false, message, errors }` y CWE-209), `authController.js` y `configuracionController.js` a `.issues`, y sincronizado `testHardeningSpec032.js` (`zod ^4.`, `>= 4.6.6`).
+  - **T4**: Creada `backend/scripts/testMigracionZodV4Spec033.js` (`6/6` PASS, `ASR = 0%`, limpieza en `after`), `191/191` PASS en `npm --prefix backend test` (`44` archivos, `31` suites) y dictamen **`✅ APROBADO`** de `auditor-calidad`.
 
 - [x] **[Spec 032: Hardening Backend, Limpieza de Dependencias, Auditoría NOM-004 y CI](../specs/032-hardening-backend-dependencias-auditoria-ci/spec.md)** (2026-12-04):
   - **T1**: Eliminado `nodemailer` de `backend/package.json` y actualizadas transitivas compatibles (`proxy-addr`, `body-parser`, `qs`), reduciendo `npm audit --omit=dev` de `5` a `1` alerta (`zod <4.6.6`); retirados `package.json` y `/scripts/` de `.gitignore` manteniendo ignorados `scripts/iniciar.bat` e `iniciar.ps1`.
@@ -93,4 +99,4 @@
   - Helper `debeOmitirRateLimit` en `backend/src/utils/rateLimitHelpers.js` y puerto aislado `3099` en `runTests.js`.
 
 ## Bloqueos Ambientales
-*Ninguno (Base de datos de desarrollo Supabase operativa; 185/185 pruebas aprobadas el 2026-12-04).*
+*Ninguno (Base de datos de desarrollo Supabase operativa; 191/191 pruebas aprobadas el 2026-12-04).*

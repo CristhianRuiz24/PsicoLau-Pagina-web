@@ -56,7 +56,7 @@ describe('Suite Unitaria En Memoria de Validadores Zod (Spec 025 - RF-7)', () =>
       assert.equal(citaSchema.safeParse(sinCheck).success, false);
       const resFalse = citaSchema.safeParse({ ...baseCita, privacyCheck: false });
       assert.equal(resFalse.success, false);
-      assert.ok(resFalse.error.errors.some(e => e.message.includes('Aviso de Privacidad')));
+      assert.ok(resFalse.error.issues.some(e => e.message.includes('Aviso de Privacidad')));
       assert.equal(citaSchema.safeParse({ ...baseCita, privacyCheck: 'true' }).success, false);
       assert.equal(citaSchema.safeParse({ ...baseCita, privacyCheck: 1 }).success, false);
       assert.equal(citaSchema.safeParse({ ...baseCita, privacyCheck: null }).success, false);

@@ -4,9 +4,15 @@
 
 ---
 
-## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 032)
+## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 033)
 
-1. **Spec 032: Hardening Backend, Limpieza de Dependencias, Auditoría NOM-004 y CI (2026-12-04)**:
+1. **Spec 033: Migración a Zod v4 (`zod@4.6+`) y Blindaje de Validadores (2026-12-04)**:
+   - **T1 (`RF-1`)**: Actualizado `zod` de `^3.22.4` a `^4.6.7` (`4.6.7`), cerrando `npm --prefix backend audit --omit=dev` y completo a **`0` vulnerabilidades** (`GHSA-mrhx-c7xc-m3w5`).
+   - **T2 (`RF-2`, `RF-4`)**: Migrado `backend/src/utils/validators.js` (`286` L) a API nativa de Zod v4 (`error`, `z.email` tras `.trim()`, `crearFechaSchema` rechazando `null`/`""`, `crearBooleanRequeridoSchema`) y sincronizado `.error.issues` en `testValidators.js` (`22/22`) y `testConsentimientoLFPDPPP.js` (`8/8`).
+   - **T3 (`RF-3`, `RF-4`)**: Migrado `errorHandler.js` (soporte dual `.issues`/`.errors` preservando HTTP 400 `{ success: false, message, errors }` y CWE-209), `authController.js` y `configuracionController.js` a `.issues`, y actualizado `testHardeningSpec032.js` a `zod ^4.` (`>= 4.6.6`).
+   - **T4 (`RF-5` Suite + Auditoría)**: Creada `backend/scripts/testMigracionZodV4Spec033.js` (`6/6` PASS, `ASR = 0%`, limpieza en `after`), alcanzando `191/191` PASS (`44` archivos, `31` suites) con dictamen **`✅ APROBADO`** de `auditor-calidad`.
+
+2. **Spec 032: Hardening Backend, Limpieza de Dependencias, Auditoría NOM-004 y CI (2026-12-04)**:
    - **Regla §6.15 + Auditoría Integral**: Promovida regla §6.15 en `AGENTS.md` / `learning.md`, ejecutada auditoría forense completa (`audit_report.md` 8.1/10 y `sdd_compliance_report.md`), y reparados `overview/architecture.md` (`SDD-01`), `overview/tasks.md` y `AGENTS.md` (`localhost:3001`).
    - **T1 (`RF-1`, `RF-3`)**: Eliminado `nodemailer` (`backend/package.json`) y actualizadas transitivas compatibles (`proxy-addr`, `body-parser`, `qs`), reduciendo `npm audit --omit=dev` de `5` a `1` alerta (`zod <4.6.6`, reservado a Spec 033); retirados `package.json` y `/scripts/` de `.gitignore` manteniendo ignorados `scripts/iniciar.bat` e `iniciar.ps1`.
    - **T2 (`RF-2` LFPDPPP §6.12)**: Exigido `privacyCheck: z.literal(true)` en `citaSchema` (`POST /api/citas/public`), actualizando `testValidators.js` (`22/22`), `testBlindajeEntradas.js` y `testSanitizacionErroresSpec024.js`.
@@ -14,18 +20,18 @@
    - **T4 (`RF-5` Agenda)**: Descifrado previo `descifrarPaciente(paciente)` en `buscarOCrearPacienteParaCita` (`agendaHelpers.js`) evitando escrituras redundantes tras lookup por `emailHash`, y resolución `req.body?.alcance || req.query?.alcance` en `eliminarCita` (`agendaController.js`).
    - **T5 (`RF-6` Suite + Auditoría)**: Creada `backend/scripts/testHardeningSpec032.js` (`7/7` PASS, `ASR = 0%`, limpieza en `finally`), alcanzando `185/185` PASS (`43` archivos, `30` suites) con dictamen **`✅ APROBADO`** de `auditor-calidad`.
 
-2. **Spec 031: Descomposición Modular de Archivos > 450 Líneas — Ola 4 Frente B2 (2026-12-03)**:
+3. **Spec 031: Descomposición Modular de Archivos > 450 Líneas — Ola 4 Frente B2 (2026-12-03)**:
    - **T1–T3 (Frontend ESM & Modal Password)**: Descompuestos `citaState.js` (`817`→`308`/`312`/`244` L), `detalleSesion.js` (`741`→`319`/`256`/`202` L) y `app.js` (`485`→`329` L + `passwordModal.js` `161` L integrado en `agenda/index.js`, eliminando duplicación §6.10 y preservando ejecución clásica en `node:vm`), con `0` ciclos ESM y `0` `iframe`/`window.confirm`/`on*=`.
    - **T4–T5 (Backend Controladores & Email)**: Descompuestos `agendaController.js` (`555`→`325` + `agendaEdicionController.js` `249` L), `expedienteController.js` (`495`→`332` + `directorioPacientesController.js` `149` L) y `emailService.js` (`455`→`170` + `emailTemplates.js` `278` L) con paridad `100%` de exports.
    - **T6 (Suite + `?v=1.06` + Auditoría)**: `?v=1.06` uniforme (`60` archivos/`140` refs), `testModularidadSpec031.js` (`6/6`, máximo global `397` L, `0` archivos `> 450` L), dictamen **`✅ APROBADO`** de `auditor-calidad` y `177/177` PASS en `devops`.
 
-3. **Spec 030: CSP Estricto en `/panel` y Delegación Universal de Eventos — Ola 4 Frente B1 (2026-12-03)**:
+4. **Spec 030: CSP Estricto en `/panel` y Delegación Universal de Eventos — Ola 4 Frente B1 (2026-12-03)**:
    - **T1 (`actionBindings.js` + `bindings/`)**: Creado orquestador idempotente (`WeakSet`) `panel/js/agenda/ui/actionBindings.js` (`54` L) y 3 submódulos cohesionados (`agendaBindings.js` `51` L, `expedientesPagosBindings.js` `71` L, `formsInputsBindings.js` `87` L) conectados en `agenda/index.js`.
    - **T2–T3 (`panel/**/*.html` + `panel/js/**/*.js`)**: Migrados los `136` atributos HTML inline `on*=` (`86` en `panel/agenda.html` y 9 modales + `50` en plantillas de 11 módulos JS) hacia `data-action` / `data-backdrop-action` / `data-input-action` / `data-change-action` / `data-submit-action`, preservando `.onclick` DOM JS válidos en `citaState.js`/`colors.js`, eliminando listener duplicado de `#btnEliminarModal`, `escapeHtmlText` en `data-*` y `stop-propagation`.
    - **T4 (`_headers` + `?v=1.05`)**: Removido `'unsafe-inline'` de `script-src` en `/panel` y `/panel/*` manteniendo `style-src 'self' 'unsafe-inline'` (paleta de 24 colores), `frame-src 'none'`, aislamiento §6.7 y `Cache-Control: no-store...`, más cache-busting `?v=1.05` (`126` refs en `55` archivos).
    - **T5 (Blindaje y Suite Spec 030)**: Actualizados `verifySecurityHeaders.js` (`45/45`), `testBlindajeSpec025.js` (`10/10`) y `testErgonomiaUxSpec027.js` (`11/11`); creada `backend/scripts/testCspEstrictoPanelSpec030.js` (`6/6` checks, `ASR = 0%`) con dictamen **`✅ APROBADO`** de `auditor-calidad` y pre-vuelo `171/171` PASS de `devops`.
 
-4. **Spec 029: Visibilidad SEO / GEO / AEO / LLMO, Tarjeta Social y Accesibilidad — Ola 4 Frente A (2026-12-03)**:
+5. **Spec 029: Visibilidad SEO / GEO / AEO / LLMO, Tarjeta Social y Accesibilidad — Ola 4 Frente A (2026-12-03)**:
    - **T1 (`assets/og-image.jpg`)**: Generada tarjeta social `1200×630` px (`98 KB`, JPEG baseline) con retrato real `foto-laura.jpg`, logotipo `PSICOLAU`, Cédula `14852385` y modalidad 100% en línea en paleta oficial (`#FDFBF9`/`#EC5E86`/`#1E94A8`).
    - **T2 (`llms.txt` + `llms-full.txt` + `sitemap.xml` + `_headers`)**: Creados perfiles `llmstxt.org` con información factual verificada (cero `/panel` ni referencias presenciales), actualizados 10 `<lastmod>` (`2026-12-03`) en `sitemap.xml` y añadidos bloques `Content-Type: text/plain; charset=utf-8` en `_headers`.
    - **T3 (10 Páginas Públicas + `css/style.css`)**: Añadidos `geo.region="MX"`, `geo.placename`, `content-language`, `hreflang`, `og:image`/`twitter:image` (`1200×630`), `BreadcrumbList` en 9 páginas internas + `knowsAbout`/`areaServed` en `index.html`, alineación 100% en línea y `.skip-link` inlined (0 CSS bloqueantes).
@@ -91,9 +97,9 @@
 
 ## En qué quedó
 
-- **SPEC 032 IMPLEMENTADA, AUDITADA (`✅ APROBADO`) Y DESPLEGADA EN `origin/main`**:
-  - `185/185` `npm --prefix backend test` (`43` archivos, `30` suites), `22/22` `test:validators`, `47/47` `test:syntax`, `103/103` `test:imports`, `6/6` `test:cachebust` (`?v=1.06` en `140` refs), `0` secretos (`299` archivos + historial Git), `0/0` ESLint, `45/45` `verifySecurityHeaders.js` y `1` sola alerta en `npm audit --omit=dev` (`zod <4.6.6`, planificada para Spec 033).
+- **SPEC 033 IMPLEMENTADA, AUDITADA (`✅ APROBADO`) Y DESPLEGADA EN `origin/main`**:
+  - `191/191` `npm --prefix backend test` (`44` archivos, `31` suites), `22/22` `test:validators`, `47/47` `test:syntax`, `103/103` `test:imports`, `6/6` `test:cachebust` (`?v=1.06` en `140` refs), `0` secretos (`303` archivos + historial Git), `0/0` ESLint, `45/45` `verifySecurityHeaders.js` y **`0` vulnerabilidades en `npm audit`**.
 
 ## Próximo paso
 
-- Abrir una nueva sesión limpia con `$boot` (§8) para redactar e implementar **Spec 033** (migración controlada `zod v3 → v4`) y posteriormente **Spec 034** (consolidación DRY, higiene XSS/UX y descomposición en `panel/js/`).
+- Abrir una nueva sesión limpia con `$boot` (§8) para redactar e implementar **Spec 034** (consolidación DRY, higiene XSS/UX y descomposición en `panel/js/`).
