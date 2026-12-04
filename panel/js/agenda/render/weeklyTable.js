@@ -1,7 +1,7 @@
 // panel/js/agenda/render/weeklyTable.js
 // RF-02: Renderizado de la matriz semanal (EasyTable), franjas horarias, estadísticas y navegación de semanas
 
-import { renderAppointmentCard } from './appointmentCard.js?v=1.05';
+import { renderAppointmentCard } from './appointmentCard.js?v=1.06';
 
 function obtenerTarifaBaseConsulta() {
   return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')

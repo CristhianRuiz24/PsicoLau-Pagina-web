@@ -1,8 +1,8 @@
 // panel/js/expedientes/form/notaForm.js
 // RF-13: Formulario clínico para creación, edición y eliminación de notas de sesión con los 8 campos clínicos
 
-import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.05';
-import { getPacienteActivoExpediente, getNotasCacheExpediente, abrirExpedientePorId } from '../paciente.js?v=1.05';
+import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.06';
+import { getPacienteActivoExpediente, getNotasCacheExpediente, abrirExpedientePorId } from '../paciente.js?v=1.06';
 
 export function mostrarFormularioNuevaNota(fechaPrefill = null) {
   const formSeccion = document.getElementById('seccionFormNotaExpediente');

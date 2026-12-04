@@ -1,7 +1,7 @@
 // panel/js/agenda/ui/bindings/expedientesPagosBindings.js
 // Spec 030 (RF-1): Delegación de acciones de expedientes, notas clínicas, pagos, auditoría y reporte
 
-import { callGlobal } from './formsInputsBindings.js?v=1.05';
+import { callGlobal } from './formsInputsBindings.js?v=1.06';
 
 const EXPEDIENTES_PAGOS_ACTIONS = {
   // Directorio y expediente de paciente

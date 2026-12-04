@@ -1,8 +1,8 @@
 // panel/js/agenda/form/autocomplete.js
 // RF-05: Autocompletado inteligente de pacientes, detección de tarifas, Zoom, colores y cálculo de terapia grupal
 
-import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.05';
-import { parsearTelefono } from '../utils/phone.js?v=1.05';
+import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.06';
+import { parsearTelefono } from '../utils/phone.js?v=1.06';
 
 function obtenerTarifaBaseConsulta() {
   return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')

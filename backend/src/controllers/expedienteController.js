@@ -1,18 +1,22 @@
+/**
+ * expedienteController.js — Controlador de notas clínicas cifradas y fachada retrocompatible de directorio.
+ * Directorio y eliminación de pacientes delegados a directorioPacientesController.js (Spec 031 / RF-5).
+ */
+
 const prisma = require('../config/db');
 const { cifrar, descifrar, descifrarPaciente } = require('../utils/crypto');
 const { parseId, notaExpedienteSchema } = require('../utils/validators');
 const { registrarAuditoria } = require('../utils/auditLogger');
+const {
+  normalizar,
+  listarDirectorioPacientes,
+  eliminarPaciente
+} = require('./directorioPacientesController');
 
 // Lista de los 8 campos clínicos confidenciales que deben ser cifrados/descifrados
 const CAMPOS_CLINICOS = [
-  'estadoActual',
-  'insightPaciente',
-  'eventoPrincipal',
-  'intervenciones',
-  'formulacionClinica',
-  'tareasAsignadas',
-  'pendientesProximaSesion',
-  'resumenBreve'
+  'estadoActual', 'insightPaciente', 'eventoPrincipal', 'intervenciones',
+  'formulacionClinica', 'tareasAsignadas', 'pendientesProximaSesion', 'resumenBreve'
 ];
 const CAMPOS_CLINICOS_SET = new Set(CAMPOS_CLINICOS);
 
@@ -45,15 +49,18 @@ const cifrarPayloadExpediente = (body) => {
 };
 
 /**
- * Normaliza un string para comparaciones y búsquedas flexibles (remueve acentos, minúsculas, espacios).
+ * Obtiene las notas de sesión de un paciente ordenadas cronológicamente y descifradas en memoria.
  */
-const normalizar = (str) => {
-  if (!str) return '';
-  return String(str)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
+const obtenerNotasDescifradas = async (pacienteId) => {
+  const notas = await prisma.expediente.findMany({
+    where: { pacienteId },
+    orderBy: [{ fechaSesion: 'desc' }, { id: 'desc' }]
+  });
+  const totalNotas = notas.length;
+  return notas.map((n, idx) => ({
+    ...descifrarExpediente(n),
+    numeroSesion: totalNotas - idx
+  }));
 };
 
 /**
@@ -68,14 +75,7 @@ const obtenerExpedientePaciente = async (req, res) => {
 
   const paciente = await prisma.paciente.findUnique({
     where: { id: pacienteId },
-    select: {
-      id: true,
-      nombre: true,
-      telefono: true,
-      email: true,
-      enlaceZoom: true,
-      createdAt: true
-    }
+    select: { id: true, nombre: true, telefono: true, email: true, enlaceZoom: true, createdAt: true }
   });
 
   if (!paciente) {
@@ -88,23 +88,7 @@ const obtenerExpedientePaciente = async (req, res) => {
     return res.status(400).json({ success: false, message: 'Este registro corresponde a un evento de agenda y no posee expediente clínico' });
   }
 
-  const notas = await prisma.expediente.findMany({
-    where: { pacienteId },
-    orderBy: [
-      { fechaSesion: 'desc' },
-      { id: 'desc' }
-    ]
-  });
-
-  // Descifrado en memoria de todas las notas con asignación de número de sesión histórico
-  const totalNotas = notas.length;
-  const notasDescifradas = notas.map((n, idx) => {
-    const desc = descifrarExpediente(n);
-    return {
-      ...desc,
-      numeroSesion: totalNotas - idx
-    };
-  });
+  const notasDescifradas = await obtenerNotasDescifradas(pacienteId);
 
   await registrarAuditoria({
     usuarioId: req.usuario?.id ?? null,
@@ -136,7 +120,6 @@ const crearNotaExpediente = async (req, res) => {
   const validData = notaExpedienteSchema.parse(req.body);
   const fechaValida = new Date(validData.fechaSesion);
 
-  // Verificar que el paciente exista
   const paciente = await prisma.paciente.findUnique({
     where: { id: pacienteId }
   });
@@ -175,7 +158,7 @@ const crearNotaExpediente = async (req, res) => {
 };
 
 /**
- * PUT /api/pacientes/:id/expediente/:notaId
+ * PUT /api/expediente/:id
  * Actualiza una nota clínica existente re-cifrando los campos modificados.
  */
 const editarNotaExpediente = async (req, res) => {
@@ -248,25 +231,7 @@ const buscarEnExpediente = async (req, res) => {
   }
 
   const pacienteLimpio = descifrarPaciente(paciente);
-
-  // Traemos todas las notas de este paciente ordenadas cronológicamente
-  const notas = await prisma.expediente.findMany({
-    where: { pacienteId },
-    orderBy: [
-      { fechaSesion: 'desc' },
-      { id: 'desc' }
-    ]
-  });
-
-  // Descifrado en memoria y asignación de número de sesión histórico
-  const totalNotas = notas.length;
-  const notasDescifradas = notas.map((n, idx) => {
-    const desc = descifrarExpediente(n);
-    return {
-      ...desc,
-      numeroSesion: totalNotas - idx
-    };
-  });
+  const notasDescifradas = await obtenerNotasDescifradas(pacienteId);
 
   // Si no hay término de búsqueda, devolvemos todo
   if (!qNorm) {
@@ -280,9 +245,7 @@ const buscarEnExpediente = async (req, res) => {
   }
 
   // Filtrar en memoria por coincidencia insensible a mayúsculas y acentos:
-  // 1. Por número de sesión: "sesion 2", "sesión 2", "#2", "# 2", "sesion2", "2"
-  // 2. Por fecha formateada de la sesión (ej: "26 de agosto", "agosto 2026", "miercoles", "miércoles")
-  // 3. En los 8 campos clínicos
+  // 1. Número de sesión ("sesion 2", "#2"), 2. Fecha formateada, 3. 8 campos clínicos
   const resultados = notasDescifradas.filter(nota => {
     const numSesion = String(nota.numeroSesion || '');
     const sesionTokens = [
@@ -298,7 +261,6 @@ const buscarEnExpediente = async (req, res) => {
       return true;
     }
 
-    // Búsqueda por fecha
     const d = new Date(nota.fechaSesion);
     const fechaStr = d.toLocaleDateString('es-MX', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
     const fechaNorm = normalizar(fechaStr) + ' ' + nota.fechaSesion.toISOString().split('T')[0];
@@ -306,7 +268,6 @@ const buscarEnExpediente = async (req, res) => {
       return true;
     }
 
-    // Búsqueda en los 8 campos clínicos descifrados
     return Object.entries(nota).some(([campo, valor]) => {
       if (CAMPOS_CLINICOS_SET.has(campo) && valor && typeof valor === 'string') {
         return normalizar(valor).includes(qNorm);
@@ -325,7 +286,7 @@ const buscarEnExpediente = async (req, res) => {
 };
 
 /**
- * DELETE /api/pacientes/:id/expediente/:notaId
+ * DELETE /api/expediente/:id
  * Elimina una nota clínica específica.
  */
 const eliminarNotaExpediente = async (req, res) => {
@@ -357,129 +318,6 @@ const eliminarNotaExpediente = async (req, res) => {
   res.json({
     success: true,
     message: 'Nota clínica eliminada correctamente'
-  });
-};
-
-/**
- * GET /api/pacientes
- * Directorio general de pacientes con métricas de sesiones y citas para el buscador del panel.
- */
-const listarDirectorioPacientes = async (req, res) => {
-  const { q } = req.query;
-  const query = (q || '').trim();
-
-  const pacientes = await prisma.paciente.findMany({
-    select: {
-      id: true,
-      nombre: true,
-      telefono: true,
-      email: true,
-      enlaceZoom: true,
-      tarifaDefecto: true,
-      createdAt: true,
-      _count: {
-        select: {
-          expedientes: true,
-          citas: {
-            where: { estado_cita: { not: 'CANCELADA' } }
-          }
-        }
-      },
-      expedientes: {
-        take: 1,
-        orderBy: { fechaSesion: 'desc' },
-        select: { fechaSesion: true }
-      }
-    },
-    orderBy: { id: 'asc' }
-  });
-
-  const queryNorm = normalizar(query);
-  const descifrados = pacientes.map(p => descifrarPaciente(p));
-
-  // Excluir registros automáticos de bloqueos o grupales y aplicar filtro de búsqueda en texto plano
-  const filtrados = descifrados.filter(p => {
-    const nomUpper = (p.nombre || '').toUpperCase().trim();
-    if (nomUpper.startsWith('[BLOQUEO]') || nomUpper.startsWith('[GRUPAL]')) return false;
-    if (!queryNorm) return true;
-    return normalizar(p.nombre || '').includes(queryNorm) ||
-           normalizar(p.telefono || '').includes(queryNorm) ||
-           normalizar(p.email || '').includes(queryNorm);
-  });
-
-  // Ordenar alfabéticamente por nombre descifrado
-  filtrados.sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' }));
-
-  res.json({
-    success: true,
-    data: filtrados
-  });
-};
-
-/**
- * DELETE /api/pacientes/:id
- * Elimina un paciente completo y todos sus datos asociados (solo si no tiene citas activas).
- */
-const eliminarPaciente = async (req, res) => {
-  const pacienteId = parseId(req.params.id);
-  if (!pacienteId) {
-    return res.status(400).json({ success: false, message: 'ID de paciente inválido' });
-  }
-
-  const paciente = await prisma.paciente.findUnique({
-    where: { id: pacienteId }
-  });
-
-  if (!paciente) {
-    return res.status(404).json({ success: false, message: 'Paciente no encontrado' });
-  }
-
-  const pacienteDesc = descifrarPaciente(paciente);
-
-  // Regla de negocio estricta: Solo permitir eliminar expedientes de pacientes NO agendados (o con citas canceladas)
-  const citasActivas = await prisma.cita.count({
-    where: {
-      pacienteId,
-      estado_cita: { not: 'CANCELADA' }
-    }
-  });
-
-  if (citasActivas > 0) {
-    return res.status(400).json({
-      success: false,
-      message: `No se puede eliminar el expediente de "${pacienteDesc.nombre}" porque tiene ${citasActivas} cita(s) activa(s) en la agenda. Primero elimina o cancela sus citas en el calendario.`
-    });
-  }
-
-  // Transacción para eliminar notas de expediente, citas canceladas residuales y paciente
-  await prisma.$transaction(async (tx) => {
-    const citasResiduales = await tx.cita.findMany({
-      where: { pacienteId },
-      select: { id: true }
-    });
-    const citaIds = citasResiduales.map(c => c.id);
-
-    if (citaIds.length > 0) {
-      await tx.logNotificacion.deleteMany({
-        where: { citaId: { in: citaIds } }
-      });
-      await tx.cita.deleteMany({
-        where: { id: { in: citaIds } }
-      });
-    }
-
-    await tx.expediente.deleteMany({
-      where: { pacienteId }
-    });
-
-    await tx.paciente.delete({
-      where: { id: pacienteId }
-    });
-  });
-
-  res.json({
-    success: true,
-    message: `Expediente y paciente "${pacienteDesc.nombre}" eliminados permanentemente`
   });
 };
 

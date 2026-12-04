@@ -1,14 +1,14 @@
 // panel/js/agenda/ui/actionBindings.js
 // Spec 030 (RF-1): Orquestador idempotente de delegación universal de eventos en /panel
 
-import { manejarAccionAgenda } from './bindings/agendaBindings.js?v=1.05';
-import { manejarAccionExpedientesYPagos } from './bindings/expedientesPagosBindings.js?v=1.05';
+import { manejarAccionAgenda } from './bindings/agendaBindings.js?v=1.06';
+import { manejarAccionExpedientesYPagos } from './bindings/expedientesPagosBindings.js?v=1.06';
 import {
   manejarBackdrop,
   manejarEventoInput,
   manejarEventoChange,
   manejarEventoSubmit
-} from './bindings/formsInputsBindings.js?v=1.05';
+} from './bindings/formsInputsBindings.js?v=1.06';
 
 const initializedDocs = new WeakSet();
 

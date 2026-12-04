@@ -7,7 +7,15 @@
 ## En Progreso
 *Ninguna.*
 
-## Completadas Recientemente (Ventana Activa: Specs 020 a 030)
+## Completadas Recientemente (Ventana Activa: Specs 020 a 031)
+
+- [x] **[Spec 031: Descomposición Modular de Archivos > 450 Líneas (Ola 4 — Frente B2)](../specs/031-modularizacion-archivos-grandes/spec.md)** (2026-12-03):
+  - **T1**: Descompuesto `citaState.js` (`817` L) en `citaToggleActions.js` (`244` L), `citaModalActions.js` (`312` L) y fachada `citaState.js` (`308` L) con `0` ciclos ESM.
+  - **T2**: Descompuesto `detalleSesion.js` (`741` L) en `detalleExport.js` (`256` L), `detalleEdicion.js` (`202` L) y fachada `detalleSesion.js` (`319` L) preservando `abrirVentanaImpresion` sin `<iframe>`.
+  - **T3**: Extraído el modal de contraseña desde `app.js` (`485`→`329` L) hacia `panel/js/agenda/ui/passwordModal.js` (`161` L) integrado en `agenda/index.js` (`229` L), eliminando duplicación §6.10.
+  - **T4**: Descompuesto `agendaController.js` (`555`→`325` L) + `agendaEdicionController.js` (`249` L) con paridad total de exports.
+  - **T5**: Descompuestos `expedienteController.js` (`495`→`332` L) + `directorioPacientesController.js` (`149` L) y `emailService.js` (`455`→`170` L) + `emailTemplates.js` (`278` L).
+  - **T6**: Sincronizado `?v=1.06` (`60` archivos/`140` refs), creada `testModularidadSpec031.js` (`6/6`, máximo global `397` L), dictamen **`✅ APROBADO`** (`177/177` PASS) y pre-vuelo `devops`.
 
 - [x] **[Spec 030: CSP Estricto en `/panel` y Delegación Universal de Eventos (Ola 4 — Frente B1)](../specs/030-csp-estricto-panel-delegacion-eventos/spec.md)** (2026-12-03):
   - **T1**: Creados `panel/js/agenda/ui/actionBindings.js` (`54` L, `WeakSet`) y `bindings/{agendaBindings.js, expedientesPagosBindings.js, formsInputsBindings.js}` integrados en `agenda/index.js`.

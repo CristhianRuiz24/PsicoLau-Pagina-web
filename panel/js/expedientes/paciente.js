@@ -1,11 +1,11 @@
 // panel/js/expedientes/paciente.js
 // RF-11: Gestión del expediente clínico individual del paciente (apertura, cabecera cifrada, maximizar y navegación)
 
-import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.05';
-import { renderListaNotasExpediente } from './render/notasList.js?v=1.05';
-import { escapeHtmlText, sanitizarUrlSegura } from '../utils/escapeHtml.js?v=1.05';
-import { abrirDirectorioExpedientes, cerrarDirectorioExpedientes } from './directorio.js?v=1.05';
-import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.05';
+import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.06';
+import { renderListaNotasExpediente } from './render/notasList.js?v=1.06';
+import { escapeHtmlText, sanitizarUrlSegura } from '../utils/escapeHtml.js?v=1.06';
+import { abrirDirectorioExpedientes, cerrarDirectorioExpedientes } from './directorio.js?v=1.06';
+import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.06';
 
 let pacienteActivoExpediente = null;
 let notasCacheExpediente = [];

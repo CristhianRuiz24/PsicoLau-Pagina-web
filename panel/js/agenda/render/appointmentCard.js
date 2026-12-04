@@ -1,8 +1,8 @@
 // panel/js/agenda/render/appointmentCard.js
 // RF-03: Generación del HTML de tarjetas de cita (.appointment-block), badges y acciones rápidas
 
-import { getContrastColor } from '../utils/colors.js?v=1.05';
-import { obtenerNotasVisiblesCita } from '../utils/citaNotes.js?v=1.05';
+import { getContrastColor } from '../utils/colors.js?v=1.06';
+import { obtenerNotasVisiblesCita } from '../utils/citaNotes.js?v=1.06';
 
 function escapeHtmlText(str) {
   if (typeof window !== 'undefined' && typeof window.escapeHtml === 'function') {

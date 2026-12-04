@@ -11,8 +11,8 @@ graph TD
     subgraph Suite_Clinica ["Panel Administrativo (/panel)"]
         D[panel/index.html + js/login.js + js/errorHelper.js - Login Resiliente con Reintento]
         E[panel/agenda.html - Easy Table Semanal]
-        F[panel/js/agenda/ - ESM Entry Point + actionBindings.js / bindings/ + Submódulos]
-        F2[panel/js/expedientes/ - Dynamic import lazy-load + 6 Submódulos]
+        F[panel/js/agenda/ - ESM Entry Point + actionBindings / passwordModal / citaToggleActions / citaModalActions]
+        F2[panel/js/expedientes/ - Dynamic import lazy-load + detalleExport / detalleEdicion + Submódulos]
         F3[panel/partials/modals/ - 9 Modales HTML Lazy-Loaded vía fetch]
         F4[panel/css/components/ - 16 Componentes CSS vía @import]
         F5[panel/js/pagos/ - ESM Entry Point + 8 Submódulos de contabilidad y exportación]
@@ -23,10 +23,10 @@ graph TD
         G[index.js / Rutas API + errorHandler.js Sanitizado + /api/health/db Keep-Alive]
         H[authMiddleware - JWT 8h + Verificación tokenVersion]
         I[crypto.js - AES-256-GCM Pacientes, Expedientes y Cita.notas]
-        J[Controllers: agenda, pacientes, expedientes, pagos, auth, contacto, configuracion]
+        J[Controllers: agenda/agendaEdicion, pacientes/directorioPacientes, expedientes, pagos, auth, contacto, configuracion]
         O[agendaHelpers.js + auditLogger.js NOM-004 + recordatorioConfigService.js]
         P[logger.js - Sanitización y Seguridad en Producción]
-        K[emailService.js - Resend API / HTTPS]
+        K[emailService.js + emailTemplates.js - Resend API / HTTPS]
     end
 
     subgraph Base_de_Datos ["PostgreSQL (Supabase)"]
@@ -99,4 +99,5 @@ graph TD
 - **Seguridad Clínica Avanzada, Cifrado de Notas en Citas y Recordatorios — Ola 3 (2026-12-03, Spec 028)**: Control de versión JWT `Usuario.tokenVersion` con `POST /api/auth/logout` e invalidación atómica al cambiar contraseña; bitácora clínica inmutable NOM-004 (`LogAuditoriaClinica` + `auditLogger.js` asíncrono libre de PII/PHI sin UI visor); cifrado transparente `AES-256-GCM` de `Cita.notas` manteniendo el único textarea `#nc_notas` (`citaNotes.js` + `cifrarCita`/`descifrarCita` retrocompatible) con script Zero Data Loss `migrarNotasCitasSpec028.js` (`--dry-run` + `$transaction`) y DDL pre-despliegue `spec028_ddl_zero_data_loss.sql`; y políticas configurables `ConfiguracionRecordatorio` (`GET/PUT /api/configuracion/recordatorios` + modal `#modalConfigRecordatorios`) sincronizadas en WhatsApp (`whatsapp.js`) y correos de confirmación (`emailService.js`, `escapeHtml`), más cache-busting `?v=1.04`.
 - **Visibilidad SEO / GEO / AEO / LLMO, Tarjeta Social Dedicada y Accesibilidad Pública — Ola 4 Frente A (2026-12-03, Spec 029)**: Adopción del estándar `llmstxt.org` (`llms.txt` + `llms-full.txt`) con `Content-Type: text/plain; charset=utf-8` en `_headers`, tarjeta Open Graph dedicada `assets/og-image.jpg` (`1200×630`) con retrato real y paleta oficial, meta tags GEO/`hreflang` alineados al 100% en línea (México y habla hispana internacional), `BreadcrumbList` + `knowsAbout` JSON-LD en las 10 páginas públicas, actualización de `sitemap.xml` y enlace accesible `.skip-link` inlined preservando 0 peticiones CSS bloqueantes.
 - **CSP Estricto en `/panel` y Delegación Universal de Eventos — Ola 4 Frente B1 (2026-12-03, Spec 030)**: Eliminación completa de los `136` atributos HTML inline `on*=` en `panel/` (`86` en `agenda.html` y 9 partials de modales + `50` en plantillas de `11` módulos JS) mediante delegación centralizada idempotente (`WeakSet`) en `panel/js/agenda/ui/actionBindings.js` y `bindings/{agendaBindings.js, expedientesPagosBindings.js, formsInputsBindings.js}` (`data-action`, `data-backdrop-action`, `data-input-action`, `data-change-action`, `data-submit-action`, `stop-propagation`), preservando `.onclick` DOM JS en `citaState.js`/`colors.js`. Endurecimiento de `script-src` en `/panel` y `/panel/*` de `_headers` sin `'unsafe-inline'` (conservando `style-src 'self' 'unsafe-inline'` para la paleta de 24 colores, `frame-src 'none'`, aislamiento §6.7 y `Cache-Control: no-store...`), cache-busting `?v=1.05` y suite `testCspEstrictoPanelSpec030.js` (`ASR = 0%`).
+- **Descomposición Modular de Archivos > 450 Líneas — Ola 4 Frente B2 (2026-12-03, Spec 031)**: Refactorización por patrón fachada y grafo acíclico (DAG) de los 6 archivos `> 450` L hacia módulos cohesionados `<= 350` L: `citaState.js` (`308` L) + `citaToggleActions.js` (`244` L) + `citaModalActions.js` (`312` L); `detalleSesion.js` (`319` L) + `detalleExport.js` (`256` L) + `detalleEdicion.js` (`202` L); `app.js` (`329` L) + `passwordModal.js` (`161` L, eliminando duplicación §6.10 en `agenda/index.js`); `agendaController.js` (`325` L) + `agendaEdicionController.js` (`249` L); `expedienteController.js` (`332` L) + `directorioPacientesController.js` (`149` L); y `emailService.js` (`170` L) + `emailTemplates.js` (`278` L). Cache-busting `?v=1.06` (`140` refs) y guardia estructural DFS/techo `testModularidadSpec031.js` (`0` archivos `> 450` L, `0` ciclos ESM).
 

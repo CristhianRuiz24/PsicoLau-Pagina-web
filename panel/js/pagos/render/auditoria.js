@@ -1,7 +1,7 @@
 // --- Renderizado del Modal de Auditoría de Pagos y Cuentas por Cobrar ---
 
-import { detectarTipoCita } from '../utils/contabilidad.js?v=1.05';
-import { obtenerNotasVisiblesCita } from '../../agenda/utils/citaNotes.js?v=1.05';
+import { detectarTipoCita } from '../utils/contabilidad.js?v=1.06';
+import { obtenerNotasVisiblesCita } from '../../agenda/utils/citaNotes.js?v=1.06';
 
 function escapeHtml(str) {
   if (!str) return '';

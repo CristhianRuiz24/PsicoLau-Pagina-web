@@ -1,7 +1,7 @@
 // panel/js/agenda/ui/bindings/agendaBindings.js
 // Spec 030 (RF-1): Delegación de acciones de agenda, citas, modal nueva cita, recordatorios y auth
 
-import { callGlobal } from './formsInputsBindings.js?v=1.05';
+import { callGlobal } from './formsInputsBindings.js?v=1.06';
 
 const AGENDA_ACTIONS = {
   'limpiar-busqueda': () => callGlobal('limpiarBusqueda'),

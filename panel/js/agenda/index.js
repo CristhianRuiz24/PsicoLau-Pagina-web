@@ -2,26 +2,32 @@
 // RF-01, RF-21, RF-23: Punto de entrada principal ESM para la Suite de Agenda Clínica PsicoLau
 
 // 1. Importación de submódulos
-import { PALETA_COLORES, getColoresPersonalizados, guardarColorPersonalizado, renderSwatches, getContrastColor, obtenerSiguienteColorDisponible } from './utils/colors.js?v=1.05';
-import { parsearTelefono, actualizarPlaceholderTelefono } from './utils/phone.js?v=1.05';
-import { obtenerNotasVisiblesCita } from './utils/citaNotes.js?v=1.05';
-import { asegurarModal } from './utils/modalLoader.js?v=1.05';
-import { horasSlots, renderEasyTable, cambiarSemana, irHoy, setFiltroDias, actualizarUIFiltroDias, imprimirAgenda, actualizarIndicadorScrollTabla, centrarColumnaHoyEnMovil, desactivarModoEnfoque, irAFechaDeCita } from './render/weeklyTable.js?v=1.05';
-import { renderAppointmentCard } from './render/appointmentCard.js?v=1.05';
-import { establecerMontoCortesia, actualizarDatalistPacientes, manejarInputNombrePaciente, autoDetectarColorPaciente, calcularTotalGrupal } from './form/autocomplete.js?v=1.05';
-import { abrirModal, cerrarModal, seleccionarTipoRegistro, setModoFormulario, mostrarModalDirecto, toggleOpcionesRecurrencia, seleccionarEstadoModal } from './form/modal.js?v=1.05';
-import { initSubmitHandler, procesarSubmitCita } from './form/submitHandler.js?v=1.05';
-import { abrirZoomSesion, toggleCompletarCita, toggleCancelarCita, toggleReactivarCita, agendarEnCelda, editarCita, revisarCitaCancelada, reactivarCita, detectarCitasFuturasEnMemoria, pedirAlcanceSerie, eliminarCita, eliminarDefinitivamente } from './actions/citaState.js?v=1.05';
-import { toggleNotasSemana, cargarNotasConsultorio, guardarNotasConsultorio } from './ui/notasSemana.js?v=1.05';
-import { initActionBindings } from './ui/actionBindings.js?v=1.05';
+import { PALETA_COLORES, getColoresPersonalizados, guardarColorPersonalizado, renderSwatches, getContrastColor, obtenerSiguienteColorDisponible } from './utils/colors.js?v=1.06';
+import { parsearTelefono, actualizarPlaceholderTelefono } from './utils/phone.js?v=1.06';
+import { obtenerNotasVisiblesCita } from './utils/citaNotes.js?v=1.06';
+import { asegurarModal } from './utils/modalLoader.js?v=1.06';
+import { horasSlots, renderEasyTable, cambiarSemana, irHoy, setFiltroDias, actualizarUIFiltroDias, imprimirAgenda, actualizarIndicadorScrollTabla, centrarColumnaHoyEnMovil, desactivarModoEnfoque, irAFechaDeCita } from './render/weeklyTable.js?v=1.06';
+import { renderAppointmentCard } from './render/appointmentCard.js?v=1.06';
+import { establecerMontoCortesia, actualizarDatalistPacientes, manejarInputNombrePaciente, autoDetectarColorPaciente, calcularTotalGrupal } from './form/autocomplete.js?v=1.06';
+import { abrirModal, cerrarModal, seleccionarTipoRegistro, setModoFormulario, mostrarModalDirecto, toggleOpcionesRecurrencia, seleccionarEstadoModal } from './form/modal.js?v=1.06';
+import { initSubmitHandler, procesarSubmitCita } from './form/submitHandler.js?v=1.06';
+import { abrirZoomSesion, toggleCompletarCita, toggleCancelarCita, toggleReactivarCita, agendarEnCelda, editarCita, revisarCitaCancelada, reactivarCita, detectarCitasFuturasEnMemoria, pedirAlcanceSerie, eliminarCita, eliminarDefinitivamente } from './actions/citaState.js?v=1.06';
+import { toggleNotasSemana, cargarNotasConsultorio, guardarNotasConsultorio } from './ui/notasSemana.js?v=1.06';
+import { initActionBindings } from './ui/actionBindings.js?v=1.06';
 import {
   DEFAULT_CONFIG_RECORDATORIOS,
   cargarConfigRecordatoriosEnSegundoPlano,
   abrirModalConfigRecordatorios,
   cerrarModalConfigRecordatorios,
   guardarConfigRecordatorios
-} from './ui/recordatoriosConfig.js?v=1.05';
-import { iniciarIdleTimer, detenerIdleTimer } from '../utils/idleTimer.js?v=1.05';
+} from './ui/recordatoriosConfig.js?v=1.06';
+import {
+  abrirModalCambiarPassword,
+  cerrarModalCambiarPassword,
+  toggleVerPassword,
+  guardarCambioPassword
+} from './ui/passwordModal.js?v=1.06';
+import { iniciarIdleTimer, detenerIdleTimer } from '../utils/idleTimer.js?v=1.06';
 
 // 2. Exportación de funciones y constantes
 export {
@@ -82,60 +88,32 @@ export {
   abrirModalConfigRecordatorios,
   cerrarModalConfigRecordatorios,
   guardarConfigRecordatorios,
+  abrirModalCambiarPassword,
+  cerrarModalCambiarPassword,
+  toggleVerPassword,
+  guardarCambioPassword,
   iniciarIdleTimer,
   detenerIdleTimer
 };
 
-import { abrirModalDatosPago, abrirModalAuditoriaPagos } from '../pagos/index.js?v=1.05';
+import { abrirModalDatosPago, abrirModalAuditoriaPagos } from '../pagos/index.js?v=1.06';
 
 // 3. Lazy loaders para modales desacoplados
 export { abrirModalAuditoriaPagos, abrirModalDatosPago };
 
-export async function abrirModalCambiarPassword() {
-  await asegurarModal('modalCambiarPassword', '/panel/partials/modals/modal-cambiar-password.html');
-  const modal = document.getElementById('modalCambiarPassword');
-  const form = document.getElementById('formCambiarPassword');
-  if (form) form.reset();
-
-  const alerta = document.getElementById('alertaCambioPassword');
-  if (alerta) {
-    alerta.style.display = 'none';
-    alerta.textContent = '';
-  }
-
-  ['cp_passwordActual', 'cp_passwordNueva', 'cp_confirmarPassword'].forEach(id => {
-    const input = document.getElementById(id);
-    if (input) input.type = 'password';
-  });
-  ['icon_cp_actual', 'icon_cp_nueva', 'icon_cp_confirmar'].forEach(id => {
-    const icon = document.getElementById(id);
-    if (icon) icon.className = 'fa-regular fa-eye';
-  });
-
-  if (modal) modal.style.display = 'flex';
-  setTimeout(() => {
-    document.getElementById('cp_passwordActual')?.focus();
-  }, 100);
-}
-
-export function cerrarModalCambiarPassword() {
-  const modal = document.getElementById('modalCambiarPassword');
-  if (modal) modal.style.display = 'none';
-}
-
 export async function abrirDirectorioExpedientes() {
-  const expedientesModule = await import('../expedientes/index.js?v=1.05');
+  const expedientesModule = await import('../expedientes/index.js?v=1.06');
   return expedientesModule.abrirDirectorioExpedientes();
 }
 
 export async function abrirExpedientePorCita(citaId, event) {
   if (event) event.stopPropagation();
-  const expedientesModule = await import('../expedientes/index.js?v=1.05');
+  const expedientesModule = await import('../expedientes/index.js?v=1.06');
   return expedientesModule.abrirExpedientePorCita(citaId);
 }
 
 export async function abrirExpedientePorId(pacienteId) {
-  const expedientesModule = await import('../expedientes/index.js?v=1.05');
+  const expedientesModule = await import('../expedientes/index.js?v=1.06');
   return expedientesModule.abrirExpedientePorId(pacienteId);
 }
 
@@ -189,6 +167,8 @@ if (typeof window !== 'undefined') {
   window.abrirModalDatosPago = abrirModalDatosPago;
   window.abrirModalCambiarPassword = abrirModalCambiarPassword;
   window.cerrarModalCambiarPassword = cerrarModalCambiarPassword;
+  window.toggleVerPassword = toggleVerPassword;
+  window.guardarCambioPassword = guardarCambioPassword;
   window.abrirModalConfigRecordatorios = abrirModalConfigRecordatorios;
   window.cerrarModalConfigRecordatorios = cerrarModalConfigRecordatorios;
   window.guardarConfigRecordatorios = guardarConfigRecordatorios;

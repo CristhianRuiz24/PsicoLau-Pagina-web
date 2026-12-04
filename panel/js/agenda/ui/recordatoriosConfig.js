@@ -1,9 +1,9 @@
 // panel/js/agenda/ui/recordatoriosConfig.js
 // Spec 028 (RF-4): Configuración de políticas de puntualidad y cancelación/reagenda en el panel clínico
 
-import { asegurarModal } from '../utils/modalLoader.js?v=1.05';
-import { mostrarToast } from '../../utils/toastManager.js?v=1.05';
-import { detenerIdleTimer } from '../../utils/idleTimer.js?v=1.05';
+import { asegurarModal } from '../utils/modalLoader.js?v=1.06';
+import { mostrarToast } from '../../utils/toastManager.js?v=1.06';
+import { detenerIdleTimer } from '../../utils/idleTimer.js?v=1.06';
 
 const MINUTOS_PUNTUALIDAD_PERMITIDOS = new Set([0, 5, 10, 15]);
 const REGEX_CARACTERES_PROHIBIDOS = /[<>\{\}]/;
