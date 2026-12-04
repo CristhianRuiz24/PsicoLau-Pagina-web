@@ -1,14 +1,14 @@
 // panel/js/agenda/actions/citaState.js
 // RF-06: Gestión de estados de cita (completar, cancelar, reactivar), Zoom, WhatsApp, edición y eliminación (individual y series)
 
-import { renderSwatches } from '../utils/colors.js?v=1.04';
-import { parsearTelefono } from '../utils/phone.js?v=1.04';
-import { obtenerNotasVisiblesCita } from '../utils/citaNotes.js?v=1.04';
-import { renderEasyTable } from '../render/weeklyTable.js?v=1.04';
-import { abrirModal, cerrarModal, mostrarModalDirecto, seleccionarTipoRegistro, seleccionarEstadoModal, setModoFormulario } from '../form/modal.js?v=1.04';
-import { actualizarDatalistPacientes } from '../form/autocomplete.js?v=1.04';
-import { asegurarModal } from '../utils/modalLoader.js?v=1.04';
-import { mostrarToast } from '../../utils/toastManager.js?v=1.04';
+import { renderSwatches } from '../utils/colors.js?v=1.05';
+import { parsearTelefono } from '../utils/phone.js?v=1.05';
+import { obtenerNotasVisiblesCita } from '../utils/citaNotes.js?v=1.05';
+import { renderEasyTable } from '../render/weeklyTable.js?v=1.05';
+import { abrirModal, cerrarModal, mostrarModalDirecto, seleccionarTipoRegistro, seleccionarEstadoModal, setModoFormulario } from '../form/modal.js?v=1.05';
+import { actualizarDatalistPacientes } from '../form/autocomplete.js?v=1.05';
+import { asegurarModal } from '../utils/modalLoader.js?v=1.05';
+import { mostrarToast } from '../../utils/toastManager.js?v=1.05';
 
 function obtenerTarifaBaseConsulta() {
   return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
@@ -302,7 +302,7 @@ export async function editarCita(id) {
   if (footer) {
     footer.innerHTML = `
       <button type="submit" id="btnGuardarModal" class="btn" style="flex: 1.5;"><i class="fa-solid fa-check" style="margin-right: 4px;"></i> Guardar Cambios</button>
-      <button type="button" id="btnCancelarModal" class="btn" style="flex: 1; background: var(--gris-calido);" onclick="cerrarModal()">Cancelar</button>
+      <button type="button" id="btnCancelarModal" class="btn" style="flex: 1; background: var(--gris-calido);" data-action="cerrar-modal-cita">Cancelar</button>
     `;
   }
   
@@ -396,7 +396,7 @@ export async function editarCita(id) {
   if (editExtra) {
     editExtra.style.display = 'block';
     editExtra.innerHTML = `
-      <button type="button" id="btnEliminarModal" onclick="eliminarCita(document.getElementById('nc_id')?.value, event)" style="background: none; border: none; color: #dc2626; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+      <button type="button" id="btnEliminarModal" data-action="eliminar-cita-modal" style="background: none; border: none; color: #dc2626; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
         <i class="fa-solid fa-trash-can"></i> Eliminar esta cita
       </button>
     `;
@@ -507,7 +507,7 @@ export async function revisarCitaCancelada(id) {
       <button type="button" id="btnReactivarModal" class="btn" style="flex: 1.5; background: #16a34a;">
         <i class="fa-solid fa-rotate-left" style="margin-right: 4px;"></i> Reactivar en Agenda
       </button>
-      <button type="button" class="btn" style="flex: 1; background: var(--gris-calido);" onclick="cerrarModal()">Cerrar</button>
+      <button type="button" class="btn" style="flex: 1; background: var(--gris-calido);" data-action="cerrar-modal-cita">Cerrar</button>
     `;
     const btnReact = document.getElementById('btnReactivarModal');
     if (btnReact) {
@@ -797,22 +797,6 @@ export async function eliminarDefinitivamente(id, event) {
     console.error('Error al eliminar definitivamente cita:', error);
     mostrarToast('Error de conexión al intentar eliminar definitivamente la cita', 'error', 4000);
   }
-}
-
-// Delegación de eventos global para botón de eliminar en modal
-if (typeof document !== 'undefined') {
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#btnEliminarModal');
-    if (btn) {
-      e.preventDefault();
-      e.stopPropagation();
-      const idInput = document.getElementById('nc_id');
-      const id = idInput ? idInput.value : null;
-      if (id) {
-        eliminarCita(id, e);
-      }
-    }
-  });
 }
 
 // Compatibilidad global

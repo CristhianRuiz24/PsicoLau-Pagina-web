@@ -149,7 +149,7 @@ window.filtrarCitasEnTabla = function(query) {
         const numNotas = p._count ? p._count.expedientes : 0;
         const numCitas = p._count ? p._count.citas : 0;
         html += `
-          <div class="search-result-item" onclick="abrirExpedientePorId(${p.id})" title="Abrir expediente clínico de ${escapeHtml(p.nombre)}">
+          <div class="search-result-item" data-action="abrir-expediente-por-id" data-id="${Number(p.id)}" title="Abrir expediente clínico de ${escapeHtml(p.nombre)}">
             <div style="flex: 1; min-width: 0; padding-right: 8px;">
               <div class="item-title">
                 <i class="fa-solid fa-user-check" style="color: var(--turquesa); font-size: 0.85rem;"></i>
@@ -194,9 +194,11 @@ window.filtrarCitasEnTabla = function(query) {
         const esCancelada = c.estado_cita === 'CANCELADA';
         const esCompletada = c.estado_cita === 'REALIZADA' || c.estado_cita === 'CONFIRMADA';
 
-        const clickAccion = esCancelada ? `revisarCitaCancelada(${c.id})` : `irAFechaDeCita('${c.fechaHora}', ${Number(c.id)})`;
+        const dataAccionCita = esCancelada
+          ? `data-action="revisar-cita-cancelada" data-id="${Number(c.id)}"`
+          : `data-action="ir-a-fecha-cita" data-id="${Number(c.id)}" data-fecha="${escapeHtml(c.fechaHora || '')}"`;
         const btnExpediente = (!esBloqueo && c.paciente && c.paciente.id)
-          ? `<button type="button" class="btn-jump" onclick="event.stopPropagation(); abrirExpedientePorId(${c.paciente.id});" style="background: #fdf2f8; color: var(--rosa-coral); border-color: #fbcfe8;" title="Ver expediente clínico de ${escapeHtml(nombre)}"><i class="fa-solid fa-folder-open"></i></button>`
+          ? `<button type="button" class="btn-jump" data-action="abrir-expediente-por-id" data-id="${Number(c.paciente.id)}" data-stop-propagation="true" style="background: #fdf2f8; color: var(--rosa-coral); border-color: #fbcfe8;" title="Ver expediente clínico de ${escapeHtml(nombre)}"><i class="fa-solid fa-folder-open"></i></button>`
           : '';
 
         const btnTexto = esCancelada 
@@ -204,7 +206,7 @@ window.filtrarCitasEnTabla = function(query) {
           : `<button type="button" class="btn-jump"><span>Ir a cita</span> <i class="fa-solid fa-arrow-right"></i></button>`;
 
         html += `
-          <div class="search-result-item ${esCancelada ? 'is-cancelled' : ''}" onclick="${clickAccion}" title="${esCancelada ? 'Ver detalle de la cita cancelada' : `Ir a la semana del ${fechaTxt}`}">
+          <div class="search-result-item ${esCancelada ? 'is-cancelled' : ''}" ${dataAccionCita} title="${esCancelada ? 'Ver detalle de la cita cancelada' : `Ir a la semana del ${fechaTxt}`}">
             <div style="flex: 1; min-width: 0; padding-right: 8px;">
               <div class="item-title">
                 <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: ${esCancelada ? '#94a3b8' : color}; flex-shrink: 0;"></span>

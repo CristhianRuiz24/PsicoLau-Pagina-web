@@ -2,25 +2,26 @@
 // RF-01, RF-21, RF-23: Punto de entrada principal ESM para la Suite de Agenda Clínica PsicoLau
 
 // 1. Importación de submódulos
-import { PALETA_COLORES, getColoresPersonalizados, guardarColorPersonalizado, renderSwatches, getContrastColor, obtenerSiguienteColorDisponible } from './utils/colors.js?v=1.04';
-import { parsearTelefono, actualizarPlaceholderTelefono } from './utils/phone.js?v=1.04';
-import { obtenerNotasVisiblesCita } from './utils/citaNotes.js?v=1.04';
-import { asegurarModal } from './utils/modalLoader.js?v=1.04';
-import { horasSlots, renderEasyTable, cambiarSemana, irHoy, setFiltroDias, actualizarUIFiltroDias, imprimirAgenda, actualizarIndicadorScrollTabla, centrarColumnaHoyEnMovil, desactivarModoEnfoque, irAFechaDeCita } from './render/weeklyTable.js?v=1.04';
-import { renderAppointmentCard } from './render/appointmentCard.js?v=1.04';
-import { establecerMontoCortesia, actualizarDatalistPacientes, manejarInputNombrePaciente, autoDetectarColorPaciente, calcularTotalGrupal } from './form/autocomplete.js?v=1.04';
-import { abrirModal, cerrarModal, seleccionarTipoRegistro, setModoFormulario, mostrarModalDirecto, toggleOpcionesRecurrencia, seleccionarEstadoModal } from './form/modal.js?v=1.04';
-import { initSubmitHandler, procesarSubmitCita } from './form/submitHandler.js?v=1.04';
-import { abrirZoomSesion, toggleCompletarCita, toggleCancelarCita, toggleReactivarCita, agendarEnCelda, editarCita, revisarCitaCancelada, reactivarCita, detectarCitasFuturasEnMemoria, pedirAlcanceSerie, eliminarCita, eliminarDefinitivamente } from './actions/citaState.js?v=1.04';
-import { toggleNotasSemana, cargarNotasConsultorio, guardarNotasConsultorio } from './ui/notasSemana.js?v=1.04';
+import { PALETA_COLORES, getColoresPersonalizados, guardarColorPersonalizado, renderSwatches, getContrastColor, obtenerSiguienteColorDisponible } from './utils/colors.js?v=1.05';
+import { parsearTelefono, actualizarPlaceholderTelefono } from './utils/phone.js?v=1.05';
+import { obtenerNotasVisiblesCita } from './utils/citaNotes.js?v=1.05';
+import { asegurarModal } from './utils/modalLoader.js?v=1.05';
+import { horasSlots, renderEasyTable, cambiarSemana, irHoy, setFiltroDias, actualizarUIFiltroDias, imprimirAgenda, actualizarIndicadorScrollTabla, centrarColumnaHoyEnMovil, desactivarModoEnfoque, irAFechaDeCita } from './render/weeklyTable.js?v=1.05';
+import { renderAppointmentCard } from './render/appointmentCard.js?v=1.05';
+import { establecerMontoCortesia, actualizarDatalistPacientes, manejarInputNombrePaciente, autoDetectarColorPaciente, calcularTotalGrupal } from './form/autocomplete.js?v=1.05';
+import { abrirModal, cerrarModal, seleccionarTipoRegistro, setModoFormulario, mostrarModalDirecto, toggleOpcionesRecurrencia, seleccionarEstadoModal } from './form/modal.js?v=1.05';
+import { initSubmitHandler, procesarSubmitCita } from './form/submitHandler.js?v=1.05';
+import { abrirZoomSesion, toggleCompletarCita, toggleCancelarCita, toggleReactivarCita, agendarEnCelda, editarCita, revisarCitaCancelada, reactivarCita, detectarCitasFuturasEnMemoria, pedirAlcanceSerie, eliminarCita, eliminarDefinitivamente } from './actions/citaState.js?v=1.05';
+import { toggleNotasSemana, cargarNotasConsultorio, guardarNotasConsultorio } from './ui/notasSemana.js?v=1.05';
+import { initActionBindings } from './ui/actionBindings.js?v=1.05';
 import {
   DEFAULT_CONFIG_RECORDATORIOS,
   cargarConfigRecordatoriosEnSegundoPlano,
   abrirModalConfigRecordatorios,
   cerrarModalConfigRecordatorios,
   guardarConfigRecordatorios
-} from './ui/recordatoriosConfig.js?v=1.04';
-import { iniciarIdleTimer, detenerIdleTimer } from '../utils/idleTimer.js?v=1.04';
+} from './ui/recordatoriosConfig.js?v=1.05';
+import { iniciarIdleTimer, detenerIdleTimer } from '../utils/idleTimer.js?v=1.05';
 
 // 2. Exportación de funciones y constantes
 export {
@@ -73,6 +74,7 @@ export {
   eliminarCita,
   eliminarDefinitivamente,
   toggleNotasSemana,
+  initActionBindings,
   cargarNotasConsultorio,
   guardarNotasConsultorio,
   DEFAULT_CONFIG_RECORDATORIOS,
@@ -84,7 +86,7 @@ export {
   detenerIdleTimer
 };
 
-import { abrirModalDatosPago, abrirModalAuditoriaPagos } from '../pagos/index.js?v=1.04';
+import { abrirModalDatosPago, abrirModalAuditoriaPagos } from '../pagos/index.js?v=1.05';
 
 // 3. Lazy loaders para modales desacoplados
 export { abrirModalAuditoriaPagos, abrirModalDatosPago };
@@ -122,18 +124,18 @@ export function cerrarModalCambiarPassword() {
 }
 
 export async function abrirDirectorioExpedientes() {
-  const expedientesModule = await import('../expedientes/index.js?v=1.04');
+  const expedientesModule = await import('../expedientes/index.js?v=1.05');
   return expedientesModule.abrirDirectorioExpedientes();
 }
 
 export async function abrirExpedientePorCita(citaId, event) {
   if (event) event.stopPropagation();
-  const expedientesModule = await import('../expedientes/index.js?v=1.04');
+  const expedientesModule = await import('../expedientes/index.js?v=1.05');
   return expedientesModule.abrirExpedientePorCita(citaId);
 }
 
 export async function abrirExpedientePorId(pacienteId) {
-  const expedientesModule = await import('../expedientes/index.js?v=1.04');
+  const expedientesModule = await import('../expedientes/index.js?v=1.05');
   return expedientesModule.abrirExpedientePorId(pacienteId);
 }
 
@@ -229,6 +231,7 @@ if (typeof window !== 'undefined') {
 // Inicializar automáticamente el manejador del formulario de citas y el temporizador de inactividad
 function inicializarAgendaModulos() {
   if (typeof document === 'undefined') return;
+  initActionBindings(document);
   initSubmitHandler();
   if (typeof localStorage !== 'undefined' && localStorage.getItem('psicolau_token')) {
     iniciarIdleTimer();

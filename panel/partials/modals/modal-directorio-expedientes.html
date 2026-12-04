@@ -9,14 +9,14 @@
           </h3>
           <p style="font-size: 0.84rem; color: #64748b; margin: 0.25rem 0 0 0;">Acceso confidencial al historial de sesiones de cada paciente</p>
         </div>
-        <button type="button" class="btn-close-modal" onclick="cerrarDirectorioExpedientes()" title="Cerrar modal">&times;</button>
+        <button type="button" class="btn-close-modal" data-action="cerrar-directorio-expedientes" title="Cerrar modal">&times;</button>
       </div>
 
       <!-- Barra de Búsqueda Rápida en Directorio -->
       <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; align-items: center;">
         <div style="position: relative; flex: 1;">
           <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 0.9rem;"></i>
-          <input type="text" id="busquedaDirectorioInput" placeholder="Buscar paciente por nombre, teléfono o correo..." oninput="filtrarDirectorioExpedientes(this.value)" autocomplete="off" style="width: 100%; padding: 0.75rem 0.75rem 0.75rem 2.2rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; outline: none;">
+          <input type="text" id="busquedaDirectorioInput" placeholder="Buscar paciente por nombre, teléfono o correo..." data-input-action="filtrar-directorio-expedientes" autocomplete="off" style="width: 100%; padding: 0.75rem 0.75rem 0.75rem 2.2rem; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; outline: none;">
         </div>
         <span id="directorioTotalPacientes" style="font-size: 0.8rem; font-weight: 700; background: #f1f5f9; color: #475569; padding: 0.5rem 0.8rem; border-radius: 6px; white-space: nowrap;">0 pacientes</span>
       </div>
@@ -28,7 +28,7 @@
 
       <!-- Pie del Modal -->
       <div style="display: flex; justify-content: flex-end; align-items: center; padding-top: 0.8rem; border-top: 1px solid #f1f5f9; margin-top: 0.8rem;">
-        <button type="button" class="btn" style="background: var(--gris-calido); width: auto; padding: 0.5rem 1.4rem;" onclick="cerrarDirectorioExpedientes()">Cerrar</button>
+        <button type="button" class="btn" style="background: var(--gris-calido); width: auto; padding: 0.5rem 1.4rem;" data-action="cerrar-directorio-expedientes">Cerrar</button>
       </div>
     </div>
   </div>

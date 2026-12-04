@@ -1,7 +1,7 @@
 // --- Exportador a Archivo CSV para Excel con UTF-8 BOM ---
 
-import { detectarTipoCita, obtenerMontoSesion, obtenerCitasReportePeriodo } from '../utils/contabilidad.js?v=1.04';
-import { getMesReporte, getAnioReporte } from '../utils/periodo.js?v=1.04';
+import { detectarTipoCita, obtenerMontoSesion, obtenerCitasReportePeriodo } from '../utils/contabilidad.js?v=1.05';
+import { getMesReporte, getAnioReporte } from '../utils/periodo.js?v=1.05';
 
 const MESES_NOMBRES = [
   'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',

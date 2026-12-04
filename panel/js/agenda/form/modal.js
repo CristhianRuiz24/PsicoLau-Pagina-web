@@ -1,9 +1,9 @@
 // panel/js/agenda/form/modal.js
 // RF-04: Control del modal de Agendar / Editar Cita, tipos de registro, campos condicionales y recurrencias
 
-import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.04';
-import { actualizarDatalistPacientes, calcularTotalGrupal, limpiarEstadoAutocompletado } from './autocomplete.js?v=1.04';
-import { asegurarModal } from '../utils/modalLoader.js?v=1.04';
+import { renderSwatches, obtenerSiguienteColorDisponible } from '../utils/colors.js?v=1.05';
+import { actualizarDatalistPacientes, calcularTotalGrupal, limpiarEstadoAutocompletado } from './autocomplete.js?v=1.05';
+import { asegurarModal } from '../utils/modalLoader.js?v=1.05';
 
 function obtenerTarifaBaseConsulta() {
   return (typeof window !== 'undefined' && typeof window.getTarifaBaseConsulta === 'function')
@@ -262,7 +262,7 @@ export async function abrirModal(fecha = null, hora = null) {
   if (footer) {
     footer.innerHTML = `
       <button type="submit" id="btnGuardarModal" class="btn" style="flex: 1.5;"><i class="fa-solid fa-check" style="margin-right: 4px;"></i> Confirmar y Guardar</button>
-      <button type="button" id="btnCancelarModal" class="btn" style="flex: 1; background: var(--gris-calido);" onclick="cerrarModal()">Cancelar</button>
+      <button type="button" id="btnCancelarModal" class="btn" style="flex: 1; background: var(--gris-calido);" data-action="cerrar-modal-cita">Cancelar</button>
     `;
   }
 
@@ -339,7 +339,7 @@ export function cerrarModal() {
   if (editExtra) {
     editExtra.style.display = 'none';
     editExtra.innerHTML = `
-      <button type="button" id="btnEliminarModal" onclick="eliminarCita(document.getElementById('nc_id')?.value, event)" style="background: none; border: none; color: #dc2626; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+      <button type="button" id="btnEliminarModal" data-action="eliminar-cita-modal" style="background: none; border: none; color: #dc2626; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
         <i class="fa-solid fa-trash-can"></i> Eliminar esta cita
       </button>
     `;
@@ -349,7 +349,7 @@ export function cerrarModal() {
   if (footer) {
     footer.innerHTML = `
       <button type="submit" id="btnGuardarModal" class="btn" style="flex: 1.5;"><i class="fa-solid fa-check" style="margin-right: 4px;"></i> Confirmar y Guardar</button>
-      <button type="button" id="btnCancelarModal" class="btn" style="flex: 1; background: var(--gris-calido);" onclick="cerrarModal()">Cancelar</button>
+      <button type="button" id="btnCancelarModal" class="btn" style="flex: 1; background: var(--gris-calido);" data-action="cerrar-modal-cita">Cancelar</button>
     `;
   }
 

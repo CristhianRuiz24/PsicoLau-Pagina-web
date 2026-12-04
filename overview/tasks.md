@@ -7,7 +7,14 @@
 ## En Progreso
 *Ninguna.*
 
-## Completadas Recientemente (Ventana Activa: Specs 020 a 029)
+## Completadas Recientemente (Ventana Activa: Specs 020 a 030)
+
+- [x] **[Spec 030: CSP Estricto en `/panel` y Delegación Universal de Eventos (Ola 4 — Frente B1)](../specs/030-csp-estricto-panel-delegacion-eventos/spec.md)** (2026-12-03):
+  - **T1**: Creados `panel/js/agenda/ui/actionBindings.js` (`54` L, `WeakSet`) y `bindings/{agendaBindings.js, expedientesPagosBindings.js, formsInputsBindings.js}` integrados en `agenda/index.js`.
+  - **T2**: Migrados los `86` atributos inline `on*=` en `panel/agenda.html` (`27`) y 9 partials (`59`) hacia `data-*action`, `data-backdrop-action` y `data-*`.
+  - **T3**: Migrados los `50` atributos inline `on*=` en plantillas de `11` módulos de `panel/js/`, preservando `.onclick` DOM JS en `citaState.js`/`colors.js`, `stop-propagation` en tarjetas y eliminando listener duplicado de `#btnEliminarModal`.
+  - **T4**: Endurecido `script-src` en `/panel` y `/panel/*` de `_headers` sin `'unsafe-inline'` (preservando `style-src 'self' 'unsafe-inline'` y §6.7) + cache-busting `?v=1.05` (`55` archivos / `126` refs).
+  - **T5**: Actualizados `verifySecurityHeaders.js` (`45/45`), `testBlindajeSpec025.js` (`10/10`), `testErgonomiaUxSpec027.js` (`11/11`), creada `testCspEstrictoPanelSpec030.js` (`6/6`, `ASR = 0%`) con `171/171` PASS en `npm --prefix backend test`, dictamen **`✅ APROBADO`** de `auditor-calidad` y pre-vuelo `devops`.
 
 - [x] **[Spec 029: Visibilidad SEO / GEO / AEO / LLMO, Tarjeta Social Dedicada y Accesibilidad Pública (Ola 4 — Frente A)](../specs/029-visibilidad-seo-geo-llmo-accesibilidad/spec.md)** (2026-12-03):
   - **T1**: Generada tarjeta `assets/og-image.jpg` (`1200×630` px, `98 KB`) combinando retrato oficial `foto-laura.jpg`, logotipo `PSICOLAU`, Cédula `14852385` y modalidad 100% en línea en paleta oficial.

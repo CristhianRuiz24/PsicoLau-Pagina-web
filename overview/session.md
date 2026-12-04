@@ -4,9 +4,15 @@
 
 ---
 
-## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 029)
+## Qué se logró en esta sesión (Ventana Activa: Specs 020 a 030)
 
-1. **Spec 029: Visibilidad SEO / GEO / AEO / LLMO, Tarjeta Social y Accesibilidad — Ola 4 Frente A (2026-12-03)**:
+1. **Spec 030: CSP Estricto en `/panel` y Delegación Universal de Eventos — Ola 4 Frente B1 (2026-12-03)**:
+   - **T1 (`actionBindings.js` + `bindings/`)**: Creado orquestador idempotente (`WeakSet`) `panel/js/agenda/ui/actionBindings.js` (`54` L) y 3 submódulos cohesionados (`agendaBindings.js` `51` L, `expedientesPagosBindings.js` `71` L, `formsInputsBindings.js` `87` L) conectados en `agenda/index.js`.
+   - **T2–T3 (`panel/**/*.html` + `panel/js/**/*.js`)**: Migrados los `136` atributos HTML inline `on*=` (`86` en `panel/agenda.html` y 9 modales + `50` en plantillas de 11 módulos JS) hacia `data-action` / `data-backdrop-action` / `data-input-action` / `data-change-action` / `data-submit-action`, preservando `.onclick` DOM JS válidos en `citaState.js`/`colors.js`, eliminando listener duplicado de `#btnEliminarModal`, `escapeHtmlText` en `data-*` y `stop-propagation`.
+   - **T4 (`_headers` + `?v=1.05`)**: Removido `'unsafe-inline'` de `script-src` en `/panel` y `/panel/*` manteniendo `style-src 'self' 'unsafe-inline'` (paleta de 24 colores), `frame-src 'none'`, aislamiento §6.7 y `Cache-Control: no-store...`, más cache-busting `?v=1.05` (`126` refs en `55` archivos).
+   - **T5 (Blindaje y Suite Spec 030)**: Actualizados `verifySecurityHeaders.js` (`45/45`), `testBlindajeSpec025.js` (`10/10`) y `testErgonomiaUxSpec027.js` (`11/11`); creada `backend/scripts/testCspEstrictoPanelSpec030.js` (`6/6` checks, `ASR = 0%`) con dictamen **`✅ APROBADO`** de `auditor-calidad` y pre-vuelo `171/171` PASS de `devops`.
+
+2. **Spec 029: Visibilidad SEO / GEO / AEO / LLMO, Tarjeta Social y Accesibilidad — Ola 4 Frente A (2026-12-03)**:
    - **T1 (`assets/og-image.jpg`)**: Generada tarjeta social `1200×630` px (`98 KB`, JPEG baseline) con retrato real `foto-laura.jpg`, logotipo `PSICOLAU`, Cédula `14852385` y modalidad 100% en línea en paleta oficial (`#FDFBF9`/`#EC5E86`/`#1E94A8`).
    - **T2 (`llms.txt` + `llms-full.txt` + `sitemap.xml` + `_headers`)**: Creados perfiles `llmstxt.org` con información factual verificada (cero `/panel` ni referencias presenciales), actualizados 10 `<lastmod>` (`2026-12-03`) en `sitemap.xml` y añadidos bloques `Content-Type: text/plain; charset=utf-8` en `_headers`.
    - **T3 (10 Páginas Públicas + `css/style.css`)**: Añadidos `geo.region="MX"`, `geo.placename`, `content-language`, `hreflang`, `og:image`/`twitter:image` (`1200×630`), `BreadcrumbList` en 9 páginas internas + `knowsAbout`/`areaServed` en `index.html`, alineación 100% en línea y `.skip-link` inlined (0 CSS bloqueantes).
@@ -72,9 +78,9 @@
 
 ## En qué quedó
 
-- **SPEC 029 IMPLEMENTADA, AUDITADA (`✅ APROBADO`) Y DESPLEGADA EN `origin/main`**:
-  - `assets/og-image.jpg` (`1200×630`, `98 KB`), `llms.txt`, `llms-full.txt`, 19/19 bloques JSON-LD válidos, `.skip-link`, `11/11` `testSeoGeoLlmoSpec029.js`, `22/22` `verifySecurityHeaders.js`, `6/6` `test:cachebust` (`?v=1.04` en `120` refs), `38/38` `test:syntax`, `83/83` `test:imports`, `0` secretos (`275` archivos), `0/0` ESLint y `165/165` `npm --prefix backend test` en Dev.
+- **SPEC 030 IMPLEMENTADA, AUDITADA (`✅ APROBADO`) Y DESPLEGADA EN `origin/main`**:
+  - `0` inline `on*=` y `0` `<script>` inline en `/panel`, `_headers` con `script-src 'self' https://static.cloudflareinsights.com;` en `/panel` y `/panel/*`, `45/45` `verifySecurityHeaders.js`, `6/6` `test:cachebust` (`?v=1.05` en `126` refs), `42/42` `test:syntax`, `89/89` `test:imports`, `0` secretos (`283` archivos), `0/0` ESLint y `171/171` `npm --prefix backend test` (`41` archivos) en Dev.
 
 ## Próximo paso
 
-- Abrir una nueva sesión limpia con `$boot` para evaluar el arranque del **Frente B de la Ola 4 (Spec 030: modularización de archivos `> 450` L y CSP estricto en `/panel`)**.
+- Abrir una nueva sesión limpia con `$boot` para iniciar **Spec 031** (descomposición modular de archivos `> 450` L: `citaState.js`, `detalleSesion.js`, `agendaController.js`, `expedienteController.js`, `app.js`, `emailService.js`).

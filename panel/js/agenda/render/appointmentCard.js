@@ -1,8 +1,8 @@
 // panel/js/agenda/render/appointmentCard.js
 // RF-03: Generación del HTML de tarjetas de cita (.appointment-block), badges y acciones rápidas
 
-import { getContrastColor } from '../utils/colors.js?v=1.04';
-import { obtenerNotasVisiblesCita } from '../utils/citaNotes.js?v=1.04';
+import { getContrastColor } from '../utils/colors.js?v=1.05';
+import { obtenerNotasVisiblesCita } from '../utils/citaNotes.js?v=1.05';
 
 function escapeHtmlText(str) {
   if (typeof window !== 'undefined' && typeof window.escapeHtml === 'function') {
@@ -58,28 +58,28 @@ export function renderAppointmentCard(cita, terminoBusqueda = '') {
   }
 
   return `
-    <div id="cita-block-${cita.id}" class="${blockClass}" style="background-color: ${color}; color: ${textColor};" onclick="event.stopPropagation()">
+    <div id="cita-block-${cita.id}" class="${blockClass}" style="background-color: ${color}; color: ${textColor};" data-action="stop-propagation">
       <div style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 3px;">
         <span class="time-badge">${cTime}</span>
         <div class="card-actions-capsule">
           ${esCancelada ? `
-            <button type="button" class="btn-check-cancelada" onclick="toggleReactivarCita(${cita.id}, event)" title="Cita cancelada (clic para reactivar)">
+            <button type="button" class="btn-check-cancelada" data-action="toggle-reactivar-cita" data-id="${Number(cita.id)}" title="Cita cancelada (clic para reactivar)">
               <i class="fa-solid fa-circle-xmark"></i>
             </button>
             ${!esGrupal ? `
-              <button type="button" class="card-btn" onclick="abrirExpedientePorCita(${cita.id}, event)" title="Expediente clínico del paciente (notas y sesiones)" style="color: var(--rosa-coral);">
+              <button type="button" class="card-btn" data-action="abrir-expediente-por-cita" data-id="${Number(cita.id)}" title="Expediente clínico del paciente (notas y sesiones)" style="color: var(--rosa-coral);">
                 <i class="fa-solid fa-folder-open"></i>
               </button>
             ` : ''}
           ` : (!esBloqueo ? `
-            <button type="button" class="btn-check-completada ${esCompletada ? 'completed' : 'pending'}" onclick="toggleCompletarCita(${cita.id}, event)" title="${esCompletada ? (esGrupal ? 'Sesión grupal realizada (clic para desmarcar)' : 'Sesión realizada (clic para desmarcar)') : (esGrupal ? 'Marcar sesión grupal como realizada' : 'Marcar sesión como realizada / completada')}">
+            <button type="button" class="btn-check-completada ${esCompletada ? 'completed' : 'pending'}" data-action="toggle-completar-cita" data-id="${Number(cita.id)}" title="${esCompletada ? (esGrupal ? 'Sesión grupal realizada (clic para desmarcar)' : 'Sesión realizada (clic para desmarcar)') : (esGrupal ? 'Marcar sesión grupal como realizada' : 'Marcar sesión como realizada / completada')}">
               <i class="${esCompletada ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'}"></i>
             </button>
-            <button type="button" class="btn-cancel-quick" onclick="toggleCancelarCita(${cita.id}, event)" title="Marcar cita como cancelada (paciente avisó que no asistirá)">
+            <button type="button" class="btn-cancel-quick" data-action="toggle-cancelar-cita" data-id="${Number(cita.id)}" title="Marcar cita como cancelada (paciente avisó que no asistirá)">
               <i class="fa-solid fa-xmark"></i>
             </button>
             ${!esGrupal ? `
-              <button type="button" class="card-btn" onclick="abrirExpedientePorCita(${cita.id}, event)" title="Expediente clínico del paciente (notas y sesiones)" style="color: var(--rosa-coral);">
+              <button type="button" class="card-btn" data-action="abrir-expediente-por-cita" data-id="${Number(cita.id)}" title="Expediente clínico del paciente (notas y sesiones)" style="color: var(--rosa-coral);">
                 <i class="fa-solid fa-folder-open"></i>
               </button>
             ` : ''}
@@ -101,35 +101,35 @@ export function renderAppointmentCard(cita, terminoBusqueda = '') {
       <!-- Barra de Acciones Rápidas (Zoom, WA, Cobro, Reactivar, Editar, Borrar) -->
       <div class="card-quick-actions-bar">
         ${esCancelada ? `
-          <button type="button" class="card-btn btn-reactivar" onclick="toggleReactivarCita(${cita.id}, event)" style="color: #16a34a;" title="Reactivar cita en la agenda activa">
+          <button type="button" class="card-btn btn-reactivar" data-action="toggle-reactivar-cita" data-id="${Number(cita.id)}" style="color: #16a34a;" title="Reactivar cita en la agenda activa">
             <i class="fa-solid fa-rotate-left"></i>
           </button>
         ` : (!esBloqueo ? `
-          <button type="button" class="card-btn btn-zoom" onclick="abrirZoomSesion(${cita.id}, event)" title="${cita.paciente && cita.paciente.enlaceZoom ? (esGrupal ? 'Entrar a la sala grupal de Zoom' : (esEvaluacion ? 'Entrar a la evaluación de Zoom (' + nombreLimpio + ')' : 'Entrar a la sesión de Zoom (' + nombreLimpio + ')')) : 'Configurar enlace de Zoom'}" style="color: ${cita.paciente && cita.paciente.enlaceZoom ? '#2563eb' : '#94a3b8'};">
+          <button type="button" class="card-btn btn-zoom" data-action="abrir-zoom-sesion" data-id="${Number(cita.id)}" title="${cita.paciente && cita.paciente.enlaceZoom ? (esGrupal ? 'Entrar a la sala grupal de Zoom' : (esEvaluacion ? 'Entrar a la evaluación de Zoom (' + nombreLimpio + ')' : 'Entrar a la sesión de Zoom (' + nombreLimpio + ')')) : 'Configurar enlace de Zoom'}" style="color: ${cita.paciente && cita.paciente.enlaceZoom ? '#2563eb' : '#94a3b8'};">
             <i class="fa-solid fa-video"></i>
           </button>
           ${!esGrupal ? `
-            <button type="button" class="card-btn btn-wa" onclick="enviarWhatsAppRecordatorio(${cita.id}, event)" title="Recordatorio de cita por WhatsApp" style="color: #16a34a;">
+            <button type="button" class="card-btn btn-wa" data-action="enviar-whatsapp-recordatorio" data-id="${Number(cita.id)}" title="Recordatorio de cita por WhatsApp" style="color: #16a34a;">
               <i class="fa-brands fa-whatsapp"></i>
             </button>
           ` : ''}
           ${!esPagado && !esGrupal ? `
-            <button type="button" class="card-btn btn-cobro" onclick="enviarWhatsAppCobro(${cita.id}, event)" title="Recordar pago y enviar datos bancarios por WhatsApp" style="color: #ea580c;">
+            <button type="button" class="card-btn btn-cobro" data-action="enviar-whatsapp-cobro" data-id="${Number(cita.id)}" title="Recordar pago y enviar datos bancarios por WhatsApp" style="color: #ea580c;">
               <i class="fa-solid fa-file-invoice-dollar"></i>
             </button>
           ` : ''}
         ` : '')}
-        <button type="button" class="card-btn btn-edit" onclick="editarCita(${cita.id})" style="color: #334155;" title="${esGrupal ? 'Editar sesión grupal' : (esEvaluacion ? 'Editar evaluación' : 'Editar cita')}">
+        <button type="button" class="card-btn btn-edit" data-action="editar-cita" data-id="${Number(cita.id)}" style="color: #334155;" title="${esGrupal ? 'Editar sesión grupal' : (esEvaluacion ? 'Editar evaluación' : 'Editar cita')}">
           <i class="fa-solid fa-pen"></i>
         </button>
-        <button type="button" class="card-btn btn-del" onclick="eliminarCita(${cita.id}, event)" style="color: #dc2626;" title="${esGrupal ? 'Borrar sesión grupal' : (esEvaluacion ? 'Borrar evaluación' : 'Borrar cita de la agenda')}">
+        <button type="button" class="card-btn btn-del" data-action="eliminar-cita" data-id="${Number(cita.id)}" style="color: #dc2626;" title="${esGrupal ? 'Borrar sesión grupal' : (esEvaluacion ? 'Borrar evaluación' : 'Borrar cita de la agenda')}">
           <i class="fa-solid fa-trash-can"></i>
         </button>
       </div>
       
       ${!esBloqueo && !esCancelada ? `
         <div style="margin-top: 4px;">
-          <button type="button" class="mini-pay-btn ${payClass}" onclick="togglePagoDirecto(${cita.id}, event)" title="Clic para alternar estado de pago">
+          <button type="button" class="mini-pay-btn ${payClass}" data-action="toggle-pago-directo" data-id="${Number(cita.id)}" title="Clic para alternar estado de pago">
             <i class="fa-solid ${esPagado ? 'fa-circle-check' : 'fa-clock'}"></i> ${payLabel}
           </button>
         </div>

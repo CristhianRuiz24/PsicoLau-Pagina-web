@@ -1,9 +1,9 @@
 // panel/js/expedientes/directorio.js
 // RF-10: Directorio general de expedientes clínicos, filtrado interactivo y eliminación de fichas de pacientes
 
-import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.04';
-import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.04';
-import { escapeHtmlText } from '../utils/escapeHtml.js?v=1.04';
+import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.05';
+import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.05';
+import { escapeHtmlText } from '../utils/escapeHtml.js?v=1.05';
 
 export async function cargarDirectorioEnSegundoPlano() {
   try {
@@ -104,7 +104,7 @@ export function renderDirectorioPacientes(pacientes, query = '') {
       : null;
 
     html += `
-      <div class="directorio-card" onclick="abrirExpedientePorId(${pacienteId})">
+      <div class="directorio-card" data-action="abrir-expediente-por-id" data-id="${pacienteId}">
         <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
           <div style="flex: 1; min-width: 0;">
             <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
@@ -132,16 +132,16 @@ export function renderDirectorioPacientes(pacientes, query = '') {
           </div>
 
           <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-            <button type="button" class="btn btn-ver-expediente-directorio" onclick="event.stopPropagation(); abrirExpedientePorId(${pacienteId});">
+            <button type="button" class="btn btn-ver-expediente-directorio" data-action="abrir-expediente-por-id" data-id="${pacienteId}" data-stop-propagation="true">
               <span>Abrir Expediente</span>
               <i class="fa-solid fa-arrow-right"></i>
             </button>
             ${numCitas === 0 ? `
-              <button type="button" class="btn btn-borrar-paciente-directorio" data-nombre="${escapeHtmlText(p.nombre)}" onclick="event.stopPropagation(); eliminarPacienteDirectorio(${pacienteId}, this.dataset.nombre, ${numCitas});" title="Eliminar paciente y expediente (sin citas agendadas)">
+              <button type="button" class="btn btn-borrar-paciente-directorio" data-nombre="${escapeHtmlText(p.nombre)}" data-action="eliminar-paciente-directorio" data-id="${pacienteId}" data-citas-count="${numCitas}" data-stop-propagation="true" title="Eliminar paciente y expediente (sin citas agendadas)">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
             ` : `
-              <button type="button" class="btn btn-borrar-paciente-directorio is-disabled" data-nombre="${escapeHtmlText(p.nombre)}" onclick="event.stopPropagation(); eliminarPacienteDirectorio(${pacienteId}, this.dataset.nombre, ${numCitas});" title="No se puede borrar: paciente con citas agendadas">
+              <button type="button" class="btn btn-borrar-paciente-directorio is-disabled" data-nombre="${escapeHtmlText(p.nombre)}" data-action="eliminar-paciente-directorio" data-id="${pacienteId}" data-citas-count="${numCitas}" data-stop-propagation="true" title="No se puede borrar: paciente con citas agendadas">
                 <i class="fa-solid fa-lock" style="font-size: 0.75rem; color: #94a3b8;"></i>
               </button>
             `}

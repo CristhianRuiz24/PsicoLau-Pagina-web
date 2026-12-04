@@ -6,7 +6,7 @@
         <h3 style="color: var(--rosa-coral); font-size: 1.25rem; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
           <i class="fa-solid fa-credit-card" style="color: var(--turquesa);"></i> Datos de Cobro
         </h3>
-        <button type="button" class="btn-close-modal" onclick="cerrarModalDatosPago()" title="Cerrar modal">&times;</button>
+        <button type="button" class="btn-close-modal" data-action="cerrar-datos-pago" title="Cerrar modal">&times;</button>
       </div>
 
       <div class="datos-pago-tip-box">
@@ -14,7 +14,7 @@
         Estos datos se insertarán automáticamente en los mensajes de WhatsApp cuando envíes recordatorios de cobro o pidas comprobantes.
       </div>
 
-      <form id="formDatosPago" onsubmit="guardarDatosPago(event)">
+      <form id="formDatosPago" data-submit-action="guardar-datos-pago">
         <div class="form-group">
           <label for="dp_banco"><i class="fa-solid fa-building-columns" style="color: var(--turquesa); margin-right: 4px;"></i> Banco / Institución</label>
           <input type="text" id="dp_banco" placeholder="Ej: BBVA, Santander, Nu, Hey Banco, Banorte..." style="width: 100%;">
@@ -45,7 +45,7 @@
 
         <div style="display: flex; gap: 0.8rem; margin-top: 1.2rem;">
           <button type="submit" class="btn" style="flex: 1.5;"><i class="fa-solid fa-floppy-disk" style="margin-right: 4px;"></i> Guardar Datos de Cobro</button>
-          <button type="button" class="btn" style="flex: 1; background: var(--gris-calido);" onclick="cerrarModalDatosPago()">Cancelar</button>
+          <button type="button" class="btn" style="flex: 1; background: var(--gris-calido);" data-action="cerrar-datos-pago">Cancelar</button>
         </div>
       </form>
     </div>

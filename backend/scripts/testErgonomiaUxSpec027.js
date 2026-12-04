@@ -1123,10 +1123,15 @@ describe('Suite Integral Spec 027 — Ergonomía y UX Clínica', () => {
   test('RF-6: app.js pasa (c.fechaHora, Number(c.id)) en resultados de búsqueda y respeta window.irAFechaDeCita existente', () => {
     const appSrc = leerArchivo('panel/js/app.js');
 
+    assert.equal(
+      /\bonclick\s*=/i.test(appSrc),
+      false,
+      'app.js no debe contener atributos HTML inline onclick='
+    );
     assert.match(
       appSrc,
-      /irAFechaDeCita\('\$\{c\.fechaHora\}',\s*\$\{Number\(c\.id\)\}\)/,
-      'app.js debe pasar (c.fechaHora, Number(c.id)) en el buscador global'
+      /data-action="ir-a-fecha-cita"\s+data-id="\$\{Number\(c\.id\)\}"\s+data-fecha="\$\{escapeHtml\(c\.fechaHora\s*\|\|\s*''\)\}"/,
+      'app.js debe emitir data-action="ir-a-fecha-cita" con data-id y data-fecha escapado en el buscador global'
     );
     assert.match(
       appSrc,
@@ -1182,9 +1187,22 @@ describe('Suite Integral Spec 027 — Ergonomía y UX Clínica', () => {
     );
 
     windowMock.filtrarCitasEnTabla('Carolina');
+    assert.equal(
+      /\bonclick\s*=/i.test(panelResultados.innerHTML),
+      false,
+      'El resultado de búsqueda no debe emitir atributos HTML inline onclick='
+    );
     assert.ok(
-      panelResultados.innerHTML.includes("irAFechaDeCita('2026-12-18T16:00:00.000Z', 42)"),
-      'El resultado de búsqueda debe invocar irAFechaDeCita con (c.fechaHora, Number(c.id))'
+      panelResultados.innerHTML.includes('data-action="ir-a-fecha-cita"'),
+      'El resultado de búsqueda debe incluir data-action="ir-a-fecha-cita"'
+    );
+    assert.ok(
+      panelResultados.innerHTML.includes('data-id="42"'),
+      'El resultado de búsqueda debe incluir data-id="42"'
+    );
+    assert.ok(
+      panelResultados.innerHTML.includes('data-fecha="2026-12-18T16:00:00.000Z"'),
+      'El resultado de búsqueda debe incluir data-fecha="2026-12-18T16:00:00.000Z"'
     );
   });
 

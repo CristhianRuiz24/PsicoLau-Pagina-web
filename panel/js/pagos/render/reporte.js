@@ -1,7 +1,7 @@
 // --- Renderizado del Reporte Contable Mensual y Tarjetas de KPIs ---
 
-import { detectarTipoCita, obtenerMontoSesion, formatearMoneda, obtenerCitasReportePeriodo } from '../utils/contabilidad.js?v=1.04';
-import { getMesReporte, getAnioReporte } from '../utils/periodo.js?v=1.04';
+import { detectarTipoCita, obtenerMontoSesion, formatearMoneda, obtenerCitasReportePeriodo } from '../utils/contabilidad.js?v=1.05';
+import { getMesReporte, getAnioReporte } from '../utils/periodo.js?v=1.05';
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -137,7 +137,7 @@ export function renderReporteMensual() {
           }
         </td>
         <td style="padding: 0.65rem 0.8rem; text-align: center;">
-          <button type="button" onclick="togglePagoDesdeReporte(${c.id})" title="Clic para alternar estado de pago" style="cursor: pointer; border: none; background: none; padding: 0;">
+          <button type="button" data-action="toggle-pago-reporte" data-id="${Number(c.id)}" title="Clic para alternar estado de pago" style="cursor: pointer; border: none; background: none; padding: 0;">
             ${esPagado 
               ? `<span style="font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; background: #dcfce7; color: #166534; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;"><i class="fa-solid fa-circle-check"></i> Pagado</span>`
               : `<span style="font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; background: #fee2e2; color: #991b1b; font-weight: 700; display: inline-flex; align-items: center; gap: 3px;"><i class="fa-solid fa-clock"></i> Por pagar</span>`

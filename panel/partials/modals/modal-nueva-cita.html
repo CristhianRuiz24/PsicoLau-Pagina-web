@@ -10,23 +10,23 @@
           </h3>
           <div id="modalSubtitulo" style="display: none; margin-top: 5px;"></div>
         </div>
-        <button type="button" onclick="cerrarModal()" class="btn-close-modal" title="Cerrar modal">
+        <button type="button" data-action="cerrar-modal-cita" class="btn-close-modal" title="Cerrar modal">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <!-- Selector de Tipo de Registro: Cita Individual vs Evaluación vs Terapia Grupal vs Bloqueo Personal -->
       <div id="seccionTabsTipo" class="event-type-tabs" style="display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap;">
-        <button type="button" id="tabTipoCita" class="tab-btn active" onclick="seleccionarTipoRegistro('CITA')" style="flex: 1; min-width: 105px;">
+        <button type="button" id="tabTipoCita" class="tab-btn active" data-action="seleccionar-tipo-registro" data-tipo="CITA" style="flex: 1; min-width: 105px;">
           <i class="fa-solid fa-user-doctor"></i> Cita Individual
         </button>
-        <button type="button" id="tabTipoEvaluacion" class="tab-btn" onclick="seleccionarTipoRegistro('EVALUACION')" style="flex: 1; min-width: 105px;">
+        <button type="button" id="tabTipoEvaluacion" class="tab-btn" data-action="seleccionar-tipo-registro" data-tipo="EVALUACION" style="flex: 1; min-width: 105px;">
           <i class="fa-solid fa-brain"></i> Evaluación
         </button>
-        <button type="button" id="tabTipoGrupal" class="tab-btn" onclick="seleccionarTipoRegistro('GRUPAL')" style="flex: 1; min-width: 105px;">
+        <button type="button" id="tabTipoGrupal" class="tab-btn" data-action="seleccionar-tipo-registro" data-tipo="GRUPAL" style="flex: 1; min-width: 105px;">
           <i class="fa-solid fa-people-group"></i> Terapia Grupal
         </button>
-        <button type="button" id="tabTipoBloqueo" class="tab-btn" onclick="seleccionarTipoRegistro('BLOQUEO')" style="flex: 1; min-width: 105px;">
+        <button type="button" id="tabTipoBloqueo" class="tab-btn" data-action="seleccionar-tipo-registro" data-tipo="BLOQUEO" style="flex: 1; min-width: 105px;">
           <i class="fa-solid fa-ban"></i> Bloquear Horario
         </button>
       </div>
@@ -44,7 +44,7 @@
               <i class="fa-solid fa-circle-check"></i> Paciente registrado
             </span>
           </div>
-          <input type="text" id="nc_nombre" required placeholder="Escribe el nombre del paciente..." oninput="manejarInputNombrePaciente(this.value)" onchange="manejarInputNombrePaciente(this.value)" autocomplete="off">
+          <input type="text" id="nc_nombre" required placeholder="Escribe el nombre del paciente..." data-input-action="manejar-input-nombre-paciente" data-change-action="manejar-input-nombre-paciente" autocomplete="off">
         </div>
 
         <!-- Campos de Contacto Individual (Ocultos si es Grupal o Bloqueo) -->
@@ -56,7 +56,7 @@
           <div class="form-group">
             <label for="nc_telefono"><i class="fa-brands fa-whatsapp" style="color: #16a34a; margin-right: 4px;"></i> WhatsApp / Teléfono <span style="font-size: 0.8rem; color: #64748b; font-weight: normal;">(opcional)</span></label>
             <div style="display: flex; gap: 0.35rem;">
-              <select id="nc_prefijo" onchange="actualizarPlaceholderTelefono(this.value)" style="width: 95px; padding: 0.72rem 0.3rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.84rem; background: #f8fafc; font-weight: 600; cursor: pointer; flex-shrink: 0;">
+              <select id="nc_prefijo" data-change-action="actualizar-placeholder-telefono" style="width: 95px; padding: 0.72rem 0.3rem; border: 1px solid #ddd; border-radius: 8px; font-size: 0.84rem; background: #f8fafc; font-weight: 600; cursor: pointer; flex-shrink: 0;">
                 <option value="+52" selected>🇲🇽 +52</option>
                 <option value="+1">🇺🇸/🇨🇦 +1</option>
                 <option value="+34">🇪🇸 +34</option>
@@ -145,7 +145,7 @@
             <label for="nc_monto" style="margin: 0; font-weight: 500;">
               <i class="fa-solid fa-coins" style="color: #eab308; margin-right: 4px;"></i> Tarifa / Monto de la sesión ($ MXN) *
             </label>
-            <button type="button" class="btn-quick-cortesia" onclick="establecerMontoCortesia()" style="font-size: 0.75rem; padding: 2px 8px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; color: #475569; font-weight: 600;">
+            <button type="button" class="btn-quick-cortesia" data-action="establecer-monto-cortesia" style="font-size: 0.75rem; padding: 2px 8px; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; cursor: pointer; color: #475569; font-weight: 600;">
               <i class="fa-solid fa-gift" style="color: var(--rosa-coral);"></i> $0 Cortesía
             </button>
           </div>
@@ -158,11 +158,11 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">
               <div>
                 <label for="nc_cuota_persona" style="font-size: 0.76rem; font-weight: 600; color: #4b5563; display: block; margin-bottom: 0.2rem;">Cuota por persona ($):</label>
-                <input type="number" id="nc_cuota_persona" step="any" min="0" value="150" placeholder="150" oninput="calcularTotalGrupal()" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem; font-weight: 600;">
+                <input type="number" id="nc_cuota_persona" step="any" min="0" value="150" placeholder="150" data-input-action="calcular-total-grupal" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem; font-weight: 600;">
               </div>
               <div>
                 <label for="nc_num_participantes" style="font-size: 0.76rem; font-weight: 600; color: #4b5563; display: block; margin-bottom: 0.2rem;">N° participantes:</label>
-                <input type="number" id="nc_num_participantes" step="1" min="1" placeholder="6" oninput="calcularTotalGrupal()" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem; font-weight: 600;">
+                <input type="number" id="nc_num_participantes" step="1" min="1" placeholder="6" data-input-action="calcular-total-grupal" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem; font-weight: 600;">
               </div>
             </div>
             <small style="color: #7c3aed; font-size: 0.72rem; display: block; margin-top: 0.35rem;">
@@ -189,7 +189,7 @@
         <div id="seccionRecurrencia" class="form-group" style="background: #f8fafc; padding: 0.8rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 1.2rem;">
           <div style="display: flex; align-items: center; justify-content: space-between;">
             <label style="margin: 0; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.4rem;">
-              <input type="checkbox" id="nc_repetir" onchange="toggleOpcionesRecurrencia(this.checked)" style="width: 16px; height: 16px; cursor: pointer;">
+              <input type="checkbox" id="nc_repetir" data-change-action="toggle-opciones-recurrencia" style="width: 16px; height: 16px; cursor: pointer;">
               <span><i class="fa-solid fa-repeat" style="color: var(--turquesa);"></i> Programar cita recurrente</span>
             </label>
           </div>
@@ -223,13 +223,13 @@
             <i class="fa-solid fa-traffic-light" style="color: var(--turquesa); margin-right: 4px;"></i> Estado de la sesión:
           </label>
           <div class="estado-cita-selector">
-            <button type="button" class="btn-estado-opt active" data-estado="PENDIENTE" onclick="seleccionarEstadoModal('PENDIENTE')">
+            <button type="button" class="btn-estado-opt active" data-estado="PENDIENTE" data-action="seleccionar-estado-modal">
               <i class="fa-solid fa-clock"></i> <span>Pendiente</span>
             </button>
-            <button type="button" class="btn-estado-opt" data-estado="REALIZADA" onclick="seleccionarEstadoModal('REALIZADA')">
+            <button type="button" class="btn-estado-opt" data-estado="REALIZADA" data-action="seleccionar-estado-modal">
               <i class="fa-solid fa-circle-check"></i> <span>Realizada</span>
             </button>
-            <button type="button" class="btn-estado-opt" data-estado="CANCELADA" onclick="seleccionarEstadoModal('CANCELADA')">
+            <button type="button" class="btn-estado-opt" data-estado="CANCELADA" data-action="seleccionar-estado-modal">
               <i class="fa-solid fa-circle-xmark"></i> <span>Cancelada</span>
             </button>
           </div>
@@ -246,14 +246,14 @@
         </div>
 
         <div id="editExtraActions" style="display: none; margin-bottom: 1.2rem; text-align: right;">
-          <button type="button" id="btnEliminarModal" onclick="eliminarCita(document.getElementById('nc_id')?.value, event)" style="background: none; border: none; color: #dc2626; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+          <button type="button" id="btnEliminarModal" data-action="eliminar-cita-modal" style="background: none; border: none; color: #dc2626; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
             <i class="fa-solid fa-trash-can"></i> Eliminar esta cita
           </button>
         </div>
 
         <div id="modalFooterActions" style="display: flex; gap: 0.8rem;">
           <button type="submit" id="btnGuardarModal" class="btn" style="flex: 1.5;"><i class="fa-solid fa-check" style="margin-right: 4px;"></i> Confirmar y Guardar</button>
-          <button type="button" id="btnCancelarModal" class="btn" style="flex: 1; background: var(--gris-calido);" onclick="cerrarModal()">Cancelar</button>
+          <button type="button" id="btnCancelarModal" class="btn" style="flex: 1; background: var(--gris-calido);" data-action="cerrar-modal-cita">Cancelar</button>
         </div>
       </form>
     </div>

@@ -9,15 +9,15 @@
           </h3>
           <p id="auditSubtitulo" style="font-size: 0.84rem; color: #64748b; margin: 0.25rem 0 0 0;">Control de sesiones pendientes por cobrar</p>
         </div>
-        <button type="button" class="btn-close-modal" onclick="cerrarModalAuditoriaPagos()" title="Cerrar modal">&times;</button>
+        <button type="button" class="btn-close-modal" data-action="cerrar-auditoria-pagos" title="Cerrar modal">&times;</button>
       </div>
 
       <!-- Filtros: Esta Semana vs Todo el Historial -->
       <div class="audit-tabs-row">
-        <button type="button" id="tabAuditSemana" class="audit-tab-btn active" onclick="cambiarFiltroAuditoria('SEMANA')">
+        <button type="button" id="tabAuditSemana" class="audit-tab-btn active" data-action="cambiar-filtro-auditoria" data-filtro="SEMANA">
           <i class="fa-solid fa-calendar-week"></i> Esta Semana
         </button>
-        <button type="button" id="tabAuditTodas" class="audit-tab-btn" onclick="cambiarFiltroAuditoria('TODAS')">
+        <button type="button" id="tabAuditTodas" class="audit-tab-btn" data-action="cambiar-filtro-auditoria" data-filtro="TODAS">
           <i class="fa-solid fa-layer-group"></i> Todo el Historial
         </button>
       </div>
@@ -29,8 +29,8 @@
 
       <!-- Pie del Modal -->
       <div class="modal-auditoria-footer" style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.8rem; border-top: 1px solid #f1f5f9;">
-        <button type="button" class="btn" style="background: var(--gris-calido); width: auto; padding: 0.5rem 1.4rem;" onclick="cerrarModalAuditoriaPagos()">Cerrar</button>
-        <button type="button" class="btn" style="background: var(--turquesa); width: auto; padding: 0.5rem 1.2rem; font-size: 0.85rem;" onclick="cerrarModalAuditoriaPagos(); abrirModalDatosPago();">
+        <button type="button" class="btn" style="background: var(--gris-calido); width: auto; padding: 0.5rem 1.4rem;" data-action="cerrar-auditoria-pagos">Cerrar</button>
+        <button type="button" class="btn" style="background: var(--turquesa); width: auto; padding: 0.5rem 1.2rem; font-size: 0.85rem;" data-action="abrir-datos-pago-desde-auditoria">
           <i class="fa-solid fa-gear" style="margin-right: 4px;"></i> Configurar Datos de Pago
         </button>
       </div>

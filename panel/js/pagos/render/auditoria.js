@@ -1,7 +1,7 @@
 // --- Renderizado del Modal de Auditoría de Pagos y Cuentas por Cobrar ---
 
-import { detectarTipoCita } from '../utils/contabilidad.js?v=1.04';
-import { obtenerNotasVisiblesCita } from '../../agenda/utils/citaNotes.js?v=1.04';
+import { detectarTipoCita } from '../utils/contabilidad.js?v=1.05';
+import { obtenerNotasVisiblesCita } from '../../agenda/utils/citaNotes.js?v=1.05';
 
 function escapeHtml(str) {
   if (!str) return '';
@@ -110,10 +110,10 @@ export function renderAuditoriaPagos() {
           </div>
         </div>
         <div class="audit-card-actions">
-          <button type="button" class="btn-audit-whatsapp" onclick="enviarWhatsAppCobro(${c.id}, event)" title="Enviar recordatorio cordial de cobro con datos bancarios">
+          <button type="button" class="btn-audit-whatsapp" data-action="enviar-whatsapp-cobro" data-id="${Number(c.id)}" title="Enviar recordatorio cordial de cobro con datos bancarios">
             <i class="fa-brands fa-whatsapp"></i> <span>Pedir Pago</span>
           </button>
-          <button type="button" class="btn-audit-pay-toggle" onclick="togglePagoDesdeAuditoria(${c.id})" title="Marcar como pagada">
+          <button type="button" class="btn-audit-pay-toggle" data-action="toggle-pago-auditoria" data-id="${Number(c.id)}" title="Marcar como pagada">
             <i class="fa-solid fa-check"></i> <span>Pagado</span>
           </button>
         </div>

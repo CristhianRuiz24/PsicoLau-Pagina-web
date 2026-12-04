@@ -110,16 +110,16 @@ describe('Suite Integral Spec 025 — Blindaje XSS, CSP, Anti-Caché, Guardias C
         `${nombreArchivo} no debe interpolar query sin escapeHtmlText`
       );
 
-      // Prohibir nombres interpolados dentro de literales JS en manejadores onclick
+      // Prohibir atributos HTML inline onclick= (Spec 030 CSP estricto) y exigir patrón declarativo
       assert.equal(
-        /onclick="[^"]*eliminarPacienteDirectorio\([^)]*\$\{[^}]*nombre/i.test(codigo),
+        /\bonclick\s*=/i.test(codigo),
         false,
-        `${nombreArchivo} no debe interpolar nombres dentro de argumentos JS en onclick`
+        `${nombreArchivo} debe tener 0 ocurrencias de onclick=`
       );
       assert.match(
         codigo,
-        /data-nombre="\$\{escapeHtmlText\((?:p|paciente)\.nombre\)\}"[^>]*onclick="[^"]*this\.dataset\.nombre/,
-        `${nombreArchivo} debe pasar el nombre de forma segura vía data-nombre + this.dataset.nombre`
+        /data-nombre="\$\{escapeHtmlText\((?:p|paciente)\.nombre\)\}"[^>]*data-action="eliminar-paciente-directorio"[^>]*data-id="\$\{[^}]+\}"/,
+        `${nombreArchivo} debe usar patrón declarativo CSP estricto con data-nombre escapado, data-action="eliminar-paciente-directorio" y data-id`
       );
     }
 

@@ -1,11 +1,11 @@
 // panel/js/expedientes/paciente.js
 // RF-11: Gestión del expediente clínico individual del paciente (apertura, cabecera cifrada, maximizar y navegación)
 
-import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.04';
-import { renderListaNotasExpediente } from './render/notasList.js?v=1.04';
-import { escapeHtmlText, sanitizarUrlSegura } from '../utils/escapeHtml.js?v=1.04';
-import { abrirDirectorioExpedientes, cerrarDirectorioExpedientes } from './directorio.js?v=1.04';
-import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.04';
+import { getAuthHeaders, getApiUrl } from './utils/api.js?v=1.05';
+import { renderListaNotasExpediente } from './render/notasList.js?v=1.05';
+import { escapeHtmlText, sanitizarUrlSegura } from '../utils/escapeHtml.js?v=1.05';
+import { abrirDirectorioExpedientes, cerrarDirectorioExpedientes } from './directorio.js?v=1.05';
+import { asegurarModal } from '../agenda/utils/modalLoader.js?v=1.05';
 
 let pacienteActivoExpediente = null;
 let notasCacheExpediente = [];
@@ -139,7 +139,7 @@ export function actualizarCabeceraExpediente(paciente, totalNotas) {
       `;
     } else {
       contenedorBtnEliminar.innerHTML = `
-        <button type="button" class="btn" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; width: auto; padding: 0.45rem 1rem; font-size: 0.84rem; font-weight: 600;" data-nombre="${escapeHtmlText(paciente.nombre)}" onclick="eliminarPacienteDirectorio(${Number(paciente.id)}, this.dataset.nombre, 0)" title="Eliminar paciente y expediente permanentemente">
+        <button type="button" class="btn" style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; width: auto; padding: 0.45rem 1rem; font-size: 0.84rem; font-weight: 600;" data-nombre="${escapeHtmlText(paciente.nombre)}" data-action="eliminar-paciente-directorio" data-id="${Number(paciente.id)}" data-citas-count="0" title="Eliminar paciente y expediente permanentemente">
           <i class="fa-solid fa-trash-can" style="margin-right: 4px;"></i> Eliminar Expediente de este Paciente
         </button>
       `;

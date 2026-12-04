@@ -1,10 +1,10 @@
 // panel/js/expedientes/ui/detalleSesion.js
 // RF-14: Vista cómoda y ampliada de sesión individual, edición in-situ, impresión PDF y descarga .txt
 
-import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.04';
-import { escapeHtmlText, renderListaNotasExpediente } from '../render/notasList.js?v=1.04';
-import { getPacienteActivoExpediente, getNotasCacheExpediente } from '../paciente.js?v=1.04';
-import { asegurarModal } from '../../agenda/utils/modalLoader.js?v=1.04';
+import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.05';
+import { escapeHtmlText, renderListaNotasExpediente } from '../render/notasList.js?v=1.05';
+import { getPacienteActivoExpediente, getNotasCacheExpediente } from '../paciente.js?v=1.05';
+import { asegurarModal } from '../../agenda/utils/modalLoader.js?v=1.05';
 
 let notaActivaDetalleId = null;
 let esDetalleMaximizado = false;
@@ -109,31 +109,31 @@ export function actualizarBotonesBarraDetalle(modoEdicion) {
 
   if (modoEdicion) {
     container.innerHTML = `
-      <button type="button" class="btn" style="width: auto; padding: 0.55rem 1.1rem; font-size: 0.86rem; background: var(--turquesa); color: white; font-weight: 700;" onclick="guardarEdicionInSituDetalle(event)" id="btnGuardarDetalleInSitu">
+      <button type="button" class="btn" style="width: auto; padding: 0.55rem 1.1rem; font-size: 0.86rem; background: var(--turquesa); color: white; font-weight: 700;" data-action="guardar-edicion-detalle-submit" id="btnGuardarDetalleInSitu">
         <i class="fa-solid fa-floppy-disk" style="margin-right: 4px;"></i> Guardar Cambios
       </button>
-      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.95rem; font-size: 0.86rem; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;" onclick="cancelarEdicionInSituDetalle()">
+      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.95rem; font-size: 0.86rem; background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1;" data-action="cancelar-edicion-detalle">
         <i class="fa-solid fa-xmark" style="margin-right: 4px;"></i> Cancelar
       </button>
-      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.85rem; font-size: 0.85rem; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1;" onclick="toggleAgrandarDetalleSesion()" title="Agrandar o reducir tamaño">
+      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.85rem; font-size: 0.85rem; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1;" data-action="toggle-agrandar-detalle-sesion" title="Agrandar o reducir tamaño">
         <i class="fa-solid fa-expand" id="iconAgrandarDetalle"></i>
       </button>
     `;
   } else {
     container.innerHTML = `
-      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.95rem; font-size: 0.85rem; background: #0284c7; color: white;" onclick="imprimirNotaActualDetalle()" title="Imprimir o guardar en PDF únicamente esta sesión">
+      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.95rem; font-size: 0.85rem; background: #0284c7; color: white;" data-action="imprimir-nota-actual-detalle" title="Imprimir o guardar en PDF únicamente esta sesión">
         <i class="fa-solid fa-file-pdf" style="margin-right: 4px;"></i> Imprimir PDF
       </button>
-      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.95rem; font-size: 0.85rem; background: #475569; color: white;" onclick="descargarNotaActualTxt()" title="Descargar nota en archivo de texto (.txt)">
+      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.95rem; font-size: 0.85rem; background: #475569; color: white;" data-action="descargar-nota-actual-txt" title="Descargar nota en archivo de texto (.txt)">
         <i class="fa-solid fa-file-lines" style="margin-right: 4px;"></i> Guardar .txt
       </button>
-      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.95rem; font-size: 0.85rem; background: #f8fafc; color: var(--texto-oscuro); border: 1px solid #cbd5e1;" onclick="editarNotaDesdeDetalle()" title="Editar nota clínica en esta misma vista">
+      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.95rem; font-size: 0.85rem; background: #f8fafc; color: var(--texto-oscuro); border: 1px solid #cbd5e1;" data-action="editar-nota-desde-detalle" title="Editar nota clínica en esta misma vista">
         <i class="fa-solid fa-pen-to-square" style="color: var(--turquesa); margin-right: 4px;"></i> Editar
       </button>
-      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.85rem; font-size: 0.85rem; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1;" onclick="toggleAgrandarDetalleSesion()" title="Agrandar o reducir tamaño">
+      <button type="button" class="btn" style="width: auto; padding: 0.55rem 0.85rem; font-size: 0.85rem; background: #f8fafc; color: #475569; border: 1px solid #cbd5e1;" data-action="toggle-agrandar-detalle-sesion" title="Agrandar o reducir tamaño">
         <i class="fa-solid fa-expand" id="iconAgrandarDetalle"></i>
       </button>
-      <button type="button" class="btn-close-modal" onclick="cerrarDetalleSesion()" title="Cerrar vista">&times;</button>
+      <button type="button" class="btn-close-modal" data-action="cerrar-detalle-sesion" title="Cerrar vista">&times;</button>
     `;
   }
 }
@@ -153,7 +153,7 @@ export function editarNotaDesdeDetalle() {
   const fechaIso = d.toISOString().split('T')[0];
 
   let html = `
-    <form id="formEdicionInSituDetalle" onsubmit="guardarEdicionInSituDetalle(event)" style="display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem 0;">
+    <form id="formEdicionInSituDetalle" data-submit-action="guardar-edicion-detalle" style="display: flex; flex-direction: column; gap: 1rem; padding: 0.5rem 0;">
       <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
         <div>
           <label style="display: block; font-size: 0.82rem; font-weight: 700; color: #334155; margin-bottom: 0.3rem;">
@@ -221,7 +221,7 @@ export function editarNotaDesdeDetalle() {
       </div>
 
       <div style="display: flex; justify-content: flex-end; gap: 0.6rem; padding-top: 1rem; border-top: 1px solid #e2e8f0; margin-top: 0.5rem;">
-        <button type="button" class="btn" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; width: auto; padding: 0.6rem 1.2rem;" onclick="cancelarEdicionInSituDetalle()">Cancelar</button>
+        <button type="button" class="btn" style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; width: auto; padding: 0.6rem 1.2rem;" data-action="cancelar-edicion-detalle">Cancelar</button>
         <button type="submit" class="btn" style="background: var(--turquesa); color: white; width: auto; padding: 0.6rem 1.6rem; font-weight: 700;" id="btnGuardarDetalleInSituSubmit">
           <i class="fa-solid fa-floppy-disk" style="margin-right: 4px;"></i> Guardar Cambios
         </button>

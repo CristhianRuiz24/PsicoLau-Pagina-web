@@ -1,8 +1,8 @@
 // panel/js/expedientes/render/notasList.js
 // RF-12: Renderizado cronológico de notas de sesión (.nota-expediente-card con 8 campos clínicos) y búsqueda interactiva
 
-import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.04';
-import { escapeHtml, escapeHtmlText } from '../../utils/escapeHtml.js?v=1.04';
+import { getAuthHeaders, getApiUrl } from '../utils/api.js?v=1.05';
+import { escapeHtml, escapeHtmlText } from '../../utils/escapeHtml.js?v=1.05';
 
 export { escapeHtml, escapeHtmlText };
 
@@ -38,7 +38,7 @@ export function renderListaNotasExpediente(notas, query = '') {
           ${query ? `No hay coincidencias para "<strong>${escapeHtmlText(query)}</strong>" en este expediente.` : 'Comienza a documentar las sesiones terapéuticas de Laura con este paciente.'}
         </p>
         ${!query ? `
-          <button type="button" class="btn" style="width: auto; padding: 0.6rem 1.4rem; font-size: 0.92rem;" onclick="mostrarFormularioNuevaNota()">
+          <button type="button" class="btn" style="width: auto; padding: 0.6rem 1.4rem; font-size: 0.92rem;" data-action="mostrar-formulario-nota">
             <i class="fa-solid fa-plus" style="margin-right: 4px;"></i> Registrar Primera Sesión
           </button>
         ` : ''}
@@ -72,7 +72,7 @@ export function renderListaNotasExpediente(notas, query = '') {
       <div class="nota-expediente-card" id="nota-exp-${nota.id}">
         <!-- Cabecera de la Nota -->
         <div class="nota-card-header">
-          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; cursor: pointer;" onclick="abrirDetalleSesion(${nota.id})" title="Clic para agrandar y ver sesión completa">
+          <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; cursor: pointer;" data-action="abrir-detalle-sesion" data-id="${Number(nota.id)}" title="Clic para agrandar y ver sesión completa">
             <span class="badge-numero-sesion">
               <i class="fa-solid fa-hashtag"></i> Sesión ${sesionNumero}
             </span>
@@ -83,26 +83,26 @@ export function renderListaNotasExpediente(notas, query = '') {
           </div>
 
           <div class="nota-actions-group">
-            <button type="button" class="btn-nota-action enlarge" onclick="abrirDetalleSesion(${nota.id})" title="Agrandar expediente para ver esta sesión con máxima comodidad">
+            <button type="button" class="btn-nota-action enlarge" data-action="abrir-detalle-sesion" data-id="${Number(nota.id)}" title="Agrandar expediente para ver esta sesión con máxima comodidad">
               <i class="fa-solid fa-expand"></i> <span>Agrandar</span>
             </button>
-            <button type="button" class="btn-nota-action print" onclick="imprimirNotaIndividual(${nota.id})" title="Imprimir PDF de esta sesión únicamente">
+            <button type="button" class="btn-nota-action print" data-action="imprimir-nota-individual" data-id="${Number(nota.id)}" title="Imprimir PDF de esta sesión únicamente">
               <i class="fa-solid fa-file-pdf" style="color: #0284c7;"></i>
             </button>
-            <button type="button" class="btn-nota-action file" onclick="descargarNotaIndividualTxt(${nota.id})" title="Guardar archivo .txt de esta sesión">
+            <button type="button" class="btn-nota-action file" data-action="descargar-nota-individual-txt" data-id="${Number(nota.id)}" title="Guardar archivo .txt de esta sesión">
               <i class="fa-solid fa-file-lines" style="color: #475569;"></i>
             </button>
-            <button type="button" class="btn-nota-action edit" onclick="editarNotaExpedienteModal(${nota.id})" title="Editar nota clínica">
+            <button type="button" class="btn-nota-action edit" data-action="editar-nota-expediente-modal" data-id="${Number(nota.id)}" title="Editar nota clínica">
               <i class="fa-solid fa-pen-to-square"></i>
             </button>
-            <button type="button" class="btn-nota-action delete" onclick="eliminarNotaExpedienteConfirm(${nota.id})" title="Eliminar nota clínica">
+            <button type="button" class="btn-nota-action delete" data-action="eliminar-nota-expediente-confirm" data-id="${Number(nota.id)}" title="Eliminar nota clínica">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </div>
         </div>
 
         ${resumen ? `
-          <div class="nota-resumen-box" onclick="abrirDetalleSesion(${nota.id})" style="cursor: pointer;" title="Clic para agrandar y ver sesión completa">
+          <div class="nota-resumen-box" data-action="abrir-detalle-sesion" data-id="${Number(nota.id)}" style="cursor: pointer;" title="Clic para agrandar y ver sesión completa">
             <i class="fa-solid fa-quote-left" style="color: var(--turquesa); opacity: 0.6; margin-right: 6px;"></i>
             <span>${resaltarTexto(resumen, query)}</span>
           </div>
@@ -160,7 +160,7 @@ export function renderListaNotasExpediente(notas, query = '') {
         </div>
 
         <div class="nota-footer-meta">
-          <span onclick="abrirDetalleSesion(${nota.id})" style="cursor: pointer; color: var(--turquesa); font-weight: 600;">
+          <span data-action="abrir-detalle-sesion" data-id="${Number(nota.id)}" style="cursor: pointer; color: var(--turquesa); font-weight: 600;">
             <i class="fa-solid fa-arrow-up-right-from-square" style="margin-right: 3px;"></i> Ver sesión ampliada
           </span>
           <span><i class="fa-solid fa-lock" style="color: #16a34a; margin-right: 3px;"></i> Cifrado AES-256-GCM</span>
